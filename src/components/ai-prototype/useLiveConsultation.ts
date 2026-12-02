@@ -2,19 +2,22 @@
 
 import { useCallback, useRef, useState } from "react";
 import { createAiClient } from "@/lib/ai/client";
-import { parseResponse, type AssistantResponse, type BriefFields, type Component } from "@/lib/ai/contract";
+import { parseResponse, type AssistantResponse, type BriefFields } from "@/lib/ai/contract";
 import { ended, NOTICE_VERSION, outcomeOf, touched, trackSession, type Clock, type SessionTimes } from "@/lib/ai/live";
 import { demoDays, separateContact, type Contact } from "@/lib/ai/actions";
-import { parseProposals, type Proposal } from "@/lib/ai/proposals";
-import { newSession, respond, type Scenario, type Session } from "@/lib/ai/mockConsultant";
+import type { Proposal } from "@/lib/ai/proposals";
+import { newSession, type Scenario, type Session } from "@/lib/ai/mockConsultant";
 import type { Consultation, Message, Problem, Reply } from "./useConsultation";
 
 /**
  * The conversation connected to the website's gateway and, behind it, the CMS with its FAKE provider.
  *
- * From the server: the words of each answer, the session, limits, cost control and every failure.
- * Made here in the browser, and labelled so: the brief, suggested replies, cards, contact and
- * booking steps. They are design simulations and are dropped when the service provides them.
+ * From the server: the words of each answer, the session, limits, cost control and every failure,
+ * and the components and actions of an answer, drawn only after parseResponse has checked them
+ * against the closed list in contract.ts. Anything else is plain text.
+ * Not generated here any more: cards, suggested replies or a brief made up in the browser. What is
+ * left is the visitor's own brief editing and the two labelled local steps (message to the team,
+ * demonstration times), which the visitor opens and which do not use AI.
  */
 export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void): Consultation {
   const [client] = useState(() => createAiClient());
@@ -104,23 +107,8 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       if (outcome.problem === "session_expired") over();
       return done({ state: "problem", problem: outcome.problem, retry: outcome.retry, retryAfter: response.error?.retry_after }, "The reply did not arrive");
     }
-    // SIMULATED, from the same words: what cards a later service might send with this answer
-    const sim = respond(simulation.current, work.said);
-    const parsed = parseResponse(sim.response);
-    simulation.current = sim.session;
-    setBrief(sim.session.brief);
-    if (parsed?.components.some((c: Component) => c.type === "project_brief")) setConfirmed(false);
-    done(
-      {
-        state: "done",
-        text: response.text,
-        response,
-        synthetic: true,
-        simulated: { components: parsed?.components ?? [], actions: parsed?.actions ?? [] },
-        proposals: parseProposals(sim.proposals),
-      },
-      `CodeShaper AI: ${response.text}`,
-    );
+    // only what the server sent and the contract accepted (response.components, response.actions)
+    done({ state: "done", text: response.text, response }, `CodeShaper AI: ${response.text}`);
   };
 
   const send = (text: string) => {
@@ -200,7 +188,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
         if (!response) return [];
         const outcome = outcomeOf(response);
         const reply: Reply = {
-          id: nextId.current + 1, from: "assistant", asked: m.text, requestId: m.request_id, text: response.text, synthetic: true,
+          id: nextId.current + 1, from: "assistant", asked: m.text, requestId: m.request_id, text: response.text,
           ...(outcome.state === "done" ? { state: "done", response } : outcome.state === "cancelled" ? { state: "cancelled", retry: outcome.retry } : { state: "problem", problem: outcome.problem, retry: outcome.retry }),
         };
         const said: Message = { id: nextId.current, from: "visitor", text: m.text };
