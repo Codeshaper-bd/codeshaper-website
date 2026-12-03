@@ -1,252 +1,322 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type Dispatch } from "react";
-import { deviceSpeaker, mockSpeaker, mockTranscriber } from "@/lib/voice/adapters";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { createVoiceClient, type VoiceOptions } from "@/lib/voice/client";
-import { askMicrophone, microphoneSupported, record, watch, type Recording } from "@/lib/voice/microphone";
-import { playReply, unlockAudio, type Player } from "@/lib/voice/player";
-import { base64, createBargeIn } from "@/lib/voice/wav";
-import { at, estimate, type Viseme, type VisemeFrame } from "@/lib/voice/visemes";
-import type { VoiceEvent, VoiceModel } from "@/lib/ai/voiceMachine";
+import { capture, type Capture, type Heard } from "@/lib/voice/capture";
+import { askMicrophone, microphoneSupported, watch } from "@/lib/voice/microphone";
+import { unlockAudio } from "@/lib/voice/player";
+import { createSpeaker } from "@/lib/voice/speaker";
+import { createBargeIn } from "@/lib/voice/wav";
+import { initialLive, liveReducer, type Dictation, type DictationError } from "@/lib/ai/liveMachine";
+
+/** Without the gateway nothing is asked of any server: the test transcriber and the silent voice only. */
+const LOCAL: VoiceOptions = { enabled: true, stt: "mock", tts: "mock", language: "en", utterance_seconds: 30, silence_ms: 1500, avatar: false, avatar_model: null, avatar_quality: "auto" };
+const localClient: ReturnType<typeof createVoiceClient> = {
+  options: async () => LOCAL,
+  reserve: async () => ({ id: "local", seconds: 30 }),
+  transcribe: async () => null,
+  speak: async () => null,
+  settle: () => {},
+};
+
+type Reply = { id: number; state: string; text: string; requestId?: string; local?: boolean };
 
 /**
- * Drives the voice states from the speech adapters and the voice budget, when connected. The screen and the
- * state machine are the same as the scripted prototype's. Anything that cannot run ends in "type instead".
+ * Everything audible in the conversation: dictation into the message box, live voice, and reading a reply
+ * aloud. One of them at a time owns the microphone or the speaker. Anything that cannot run leaves the
+ * conversation exactly as it was, in text.
  */
-export function useVoiceEngine({ connected, active, voice, dispatch, sample, reply }: {
+export function useVoiceEngine({ connected, active, reply, busy, hold, sample, send, dictated }: {
   connected: boolean;
+  /** the canvas is open and the first-use note accepted */
   active: boolean;
-  voice: VoiceModel;
-  dispatch: Dispatch<VoiceEvent>;
+  /** the latest assistant reply */
+  reply?: Reply;
+  busy: boolean;
+  /** words are being written: live voice does not listen over them */
+  hold: boolean;
   sample: () => string;
-  reply?: { state: string; text: string; requestId?: string };
+  send: (text: string) => boolean;
+  dictated: (text: string) => void;
 }) {
-  const api = useMemo(() => createVoiceClient(), []);
-  const [options, setOptions] = useState<VoiceOptions | null | "loading">("loading");
+  const api = useMemo(() => (connected ? createVoiceClient() : localClient), [connected]);
+  const speaker = useMemo(() => createSpeaker(api), [api]);
+  const [options, setOptions] = useState<VoiceOptions | null>(null);
   const [level, setLevel] = useState(0);
-  const [partial, setPartial] = useState("");
-  const [limit, setLimit] = useState(false);
-  /** the last turn held no words: said plainly, not as an error */
-  const [silent, setSilent] = useState(false);
-  /** a real attempt that did not work: said plainly, text carries on */
-  const [trouble, setTrouble] = useState<"listen" | "speak" | null>(null);
-  /** the piece of the reply being heard, shown as its caption */
   const [caption, setCaption] = useState("");
-  const recording = useRef<Recording | null>(null);
-  const wav = useRef<Uint8Array | null>(null);
-  const player = useRef<Player | null>(null);
-  const stt = useRef<ReturnType<typeof mockTranscriber> | null>(null);
-  const tts = useRef<ReturnType<typeof mockSpeaker> | null>(null);
-  const heard = useRef("");
-  /** lips for the voices that report no timing: worked out from the spelling */
-  const guess = useRef<{ frames: VisemeFrame[]; from: number } | null>(null);
-  const said = useRef(sample);
-  said.current = sample;
+  const [live, dispatch] = useReducer(liveReducer, initialLive);
+  const [dictation, setDictation] = useState<Dictation>("off");
+  const [dictationError, setDictationError] = useState<DictationError>(null);
+  const [permitted, setPermitted] = useState(false);
+  const [reading, setReading] = useState<number | null>(null);
+  const [unread, setUnread] = useState<{ id: number; why: "failed" | "limit" } | null>(null);
+  /** the last live turn held no words, or its reply could not be spoken */
+  const [note, setNote] = useState<"" | "silent" | "unspoken">("");
+
+  const turn = useRef<Capture | null>(null);
+  const dictating = useRef<Capture | null>(null);
+  const before = useRef<number>(-1);
+  const calls = useRef({ send, sample, dictated, reply });
+  calls.current = { send, sample, dictated, reply };
 
   useEffect(() => {
-    if (!connected || !active) return;
+    if (!active) return;
     let gone = false;
     void api.options().then((o) => !gone && setOptions(o));
-    // asks the browser to load its voices before the first reply
     window.speechSynthesis?.getVoices();
     return () => {
       gone = true;
     };
-  }, [api, connected, active]);
+  }, [api, active]);
 
-  const opts = options === "loading" ? null : options;
-  /** the visitor's microphone is really used */
-  const real = opts?.stt === "server";
-  const cannot = !!opts && (opts.stt === "unavailable" || (real && !microphoneSupported()));
-  const ready = connected && !!opts?.enabled && !cannot;
-  const serverVoice = opts?.tts === "server";
+  const real = options?.stt === "server";
+  const canListen = !!options?.enabled && options.stt !== "unavailable" && (!real || (typeof window !== "undefined" && microphoneSupported()));
+  const serverVoice = options?.tts === "server";
 
-  const interim = useRef("");
-  // listening: reserve, transcribe until silence or the limit, settle
-  const listening = voice.state === "listening";
+  const dropTurn = () => {
+    turn.current?.cancel();
+    turn.current = null;
+  };
+  const cancelDictation = useCallback(() => {
+    dictating.current?.cancel();
+    dictating.current = null;
+    setDictation("off");
+    setLevel(0);
+  }, []);
+  const stopAll = useCallback(() => {
+    cancelDictation();
+    dropTurn();
+    speaker.stop();
+    dispatch({ type: "END" });
+    setCaption("");
+    setNote("");
+  }, [cancelDictation, speaker]);
+
+  // closed, or left the page: nothing keeps recording or playing
   useEffect(() => {
-    if (!ready || !listening || !opts) return;
-    let gone = false;
-    let held: string | null = null;
-    const from = Date.now();
-    setPartial("");
-    setSilent(false);
-    heard.current = "";
-    // what the previous turn heard is not this turn's
-    interim.current = "";
-    setTrouble(null);
-    wav.current = null;
-    if (opts.stt === "server") {
-      const r = (recording.current = record(
-        { level: setLevel, end: () => dispatch({ type: "STOP" }), failed: () => dispatch({ type: "STOP" }) },
-        { silenceMs: opts.silence_ms, maxMs: opts.utterance_seconds * 1000 },
-      ));
-      return () => {
-        // stopped or cancelled: the microphone is released either way
-        wav.current = r.take();
-        setLevel(0);
-      };
-    }
-    const adapter = (stt.current = mockTranscriber(() => said.current()));
-    void api.reserve("listen").then((r) => {
-      if (gone) return r && api.settle(r.id, 0);
-      if (!r) {
-        setLimit(true);
-        return dispatch({ type: "CANCEL" });
-      }
-      held = r.id;
-      adapter.start(
-        {
-          level: setLevel,
-          partial: setPartial,
-          done: (text) => {
-            heard.current = text;
-            dispatch({ type: "STOP" });
-          },
-          failed: () => {
-            heard.current = "";
-            dispatch({ type: "STOP" });
-          },
-        },
-        { silenceMs: opts.silence_ms, maxMs: r.seconds * 1000 },
-      );
-    });
-    return () => {
-      gone = true;
-      // the visitor pressed stop: keep what was heard so far
-      adapter.finish();
-      adapter.abort();
-      setLevel(0);
-      if (held) api.settle(held, (Date.now() - from) / 1000);
+    if (!active) stopAll();
+  }, [active, stopAll]);
+  useEffect(() => stopAll, [stopAll]);
+  const on = live.phase !== "off";
+  useEffect(() => {
+    const hidden = () => {
+      if (!document.hidden) return;
+      cancelDictation();
+      speaker.stop();
+      if (!on) return;
+      dispatch({ type: "MUTE" });
+      // a reply cut off by leaving the tab is over, not still playing
+      dispatch({ type: "INTERRUPT" });
     };
-  }, [ready, listening, opts, api, dispatch]);
+    document.addEventListener("visibilitychange", hidden);
+    return () => document.removeEventListener("visibilitychange", hidden);
+  }, [on, speaker, cancelDictation]);
 
-  interim.current = partial;
+  // ── live voice: listen ──
+  const listening = live.phase === "listening" && !live.muted && !hold;
   useEffect(() => {
-    if (!ready) return;
-    if (voice.state === "stopped") dispatch({ type: "TRANSCRIBE" });
-    if (voice.state === "transcribing" && real) {
-      const audio = wav.current;
-      if (!audio) {
-        setSilent(true);
-        return dispatch({ type: "CANCEL" });
-      }
-      let gone = false;
-      void api.transcribe(base64(audio)).then((r) => {
-        if (gone) return;
-        wav.current = null;
-        if (!r) return dispatch({ type: "TRANSCRIPTION_FAILED" });
-        if (r.text) return dispatch({ type: "TRANSCRIBED", text: r.text });
-        setSilent(true);
-        dispatch({ type: "CANCEL" });
-      });
-      return () => {
-        gone = true;
-      };
-    }
-    if (voice.state === "transcribing") {
-      const text = heard.current || interim.current;
-      if (text) return dispatch({ type: "TRANSCRIBED", text });
-      // stopped before anything was said: back to the start, nothing failed
-      setSilent(true);
-      dispatch({ type: "CANCEL" });
-    }
-  }, [ready, real, voice.state, api, dispatch]);
-
-  // speaking: the finished reply, once; stop, mute and interrupting are the visitor's
-  const speaking = voice.state === "speaking" || voice.state === "muted";
-  const text = reply?.state === "done" ? reply.text : "";
-  const replyId = reply?.state === "done" ? reply.requestId : undefined;
-  useEffect(() => {
-    if (!ready || !speaking || !text || !opts) return;
-    const requestId = replyId;
-    if (opts.tts === "server" && requestId) {
-      setTrouble(null);
-      let frame = 0;
-      const p = (player.current = playReply((part) => api.speak(requestId, part), {
-        part: setCaption,
-        done: () => dispatch({ type: "DONE" }),
-        failed: () => {
-          setTrouble("speak");
-          dispatch({ type: "DONE" });
-        },
-      }));
-      // no sound possible here: the reply is on screen
-      if (!p) return dispatch({ type: "DONE" });
-      const paint = () => {
-        setLevel(p.level());
-        frame = requestAnimationFrame(paint);
-      };
-      frame = requestAnimationFrame(paint);
-      return () => {
-        cancelAnimationFrame(frame);
-        p.stop();
-        player.current = null;
-        setLevel(0);
-        setCaption("");
-      };
-    }
-    let gone = false;
-    let held: string | null = null;
-    const from = Date.now();
-    const adapter = (tts.current = (opts.tts === "device" ? deviceSpeaker() : null) ?? mockSpeaker());
-    void api.reserve("speak").then((r) => {
-      if (gone) return r && api.settle(r.id, 0);
-      // out of voice time: the reply is on screen as text
-      if (!r) return setLimit(true);
-      held = r.id;
-      guess.current = { frames: estimate(text), from: performance.now() };
-      adapter.speak(text, { level: setLevel, done: () => dispatch({ type: "DONE" }) });
-      window.setTimeout(() => !gone && (adapter.stop(), dispatch({ type: "DONE" })), r.seconds * 1000);
+    if (!listening || !options) return;
+    setNote((n) => (n === "silent" ? "" : n));
+    const mine: Capture = capture({
+      api, options, silenceMs: options.silence_ms, sample: () => calls.current.sample(), level: setLevel,
+      ended: () => void finish(),
     });
-    return () => {
-      gone = true;
-      adapter.stop();
-      guess.current = null;
-      setLevel(0);
-      if (held) api.settle(held, (Date.now() - from) / 1000);
+    let taken = false;
+    const finish = async () => {
+      if (turn.current !== mine || taken) return;
+      taken = true;
+      const heard = mine.take();
+      dispatch({ type: "HEARD" });
+      const result: Heard = await heard;
+      // ended, muted or typed over while it was being written down
+      if (turn.current !== mine) return;
+      turn.current = null;
+      if (result.kind === "text") {
+        before.current = calls.current.reply?.id ?? -1;
+        return dispatch(calls.current.send(result.text) ? { type: "SENT" } : { type: "FAIL", error: "transcription" });
+      }
+      if (result.kind === "nothing") {
+        setNote("silent");
+        return dispatch({ type: "NOTHING" });
+      }
+      dispatch({ type: "FAIL", error: result.kind === "limit" ? "limit" : "transcription" });
     };
-  }, [ready, speaking, text, replyId, opts, api, dispatch]);
+    turn.current = mine;
+    finishTurn.current = finish;
+    return () => {
+      // muted, typing or ended before it finished: nothing is sent
+      if (!taken && turn.current === mine) dropTurn();
+    };
+  }, [listening, options, api]);
+  const finishTurn = useRef<() => Promise<void>>(async () => {});
 
-  // talking over the reply: only where the visitor already allowed the microphone, and not while muted
-  const listenOver = ready && real && serverVoice && voice.state === "speaking" && voice.permitted;
+  // ── live voice: the reply ──
+  useEffect(() => {
+    if (!on || !reply) return;
+    // a retry, or a suggested reply tapped, while voice was waiting
+    if (busy && (live.phase === "idle" || live.phase === "listening" || live.phase === "error")) {
+      before.current = -1;
+      dropTurn();
+      return dispatch({ type: "TYPED" });
+    }
+    if (live.phase !== "thinking" || reply.id === before.current) return;
+    if (reply.state === "done") dispatch({ type: "REPLY" });
+    if (reply.state === "problem" || reply.state === "cancelled") dispatch({ type: "NO_REPLY" });
+  }, [on, busy, live.phase, reply]);
+
+  const speaking = live.phase === "speaking";
+  const replyKey = reply?.state === "done" ? reply.id : null;
+  useEffect(() => {
+    const r = calls.current.reply;
+    if (!speaking || !options || !r || replyKey === null) return;
+    setNote("");
+    speaker.speak({ key: `live:${r.id}`, text: r.text, requestId: r.requestId }, options, {
+      level: setLevel,
+      caption: setCaption,
+      end: (how) => {
+        // the test transcriber hears sample words whatever happens, so it waits to be asked again
+        if (how === "done") dispatch({ type: options.stt === "server" ? "SPOKEN" : "NO_REPLY" });
+        if (how === "failed") {
+          setNote("unspoken");
+          dispatch({ type: "NO_REPLY" });
+        }
+        if (how === "limit") dispatch({ type: "FAIL", error: "limit" });
+      },
+    });
+    return () => speaker.stop();
+  }, [speaking, replyKey, options, speaker]);
+
+  // talking over the reply, only where the microphone is really in use and not muted
+  const listenOver = real && serverVoice && speaking && !live.muted && !hold;
   useEffect(() => {
     if (!listenOver) return;
     const over = createBargeIn();
     return watch((l, at) => over(l, at) && dispatch({ type: "INTERRUPT" }));
-  }, [listenOver, dispatch]);
+  }, [listenOver]);
 
-  const muted = voice.state === "muted";
-  useEffect(() => {
-    tts.current?.mute(muted);
-    player.current?.mute(muted);
-  }, [muted]);
+  // ── dictation ──
+  const record = useCallback(() => {
+    if (!options) return;
+    const mine: Capture = capture({
+      api, options, silenceMs: Math.max(2500, options.silence_ms), sample: () => calls.current.sample(), level: setLevel,
+      ended: () => void finishDictation(),
+    });
+    dictating.current = mine;
+    setDictation("recording");
+  }, [api, options]); // eslint-disable-line react-hooks/exhaustive-deps -- finishDictation is stable
+  const finishDictation = useCallback(async () => {
+    const mine = dictating.current;
+    if (!mine) return;
+    const heard = mine.take();
+    setDictation("transcribing");
+    const result = await heard;
+    if (dictating.current !== mine) return;
+    dictating.current = null;
+    setDictation("off");
+    // into the box, to be read, changed and sent by the visitor
+    if (result.kind === "text") return calls.current.dictated(result.text);
+    setDictationError(result.kind === "limit" ? "limit" : "transcription");
+  }, []);
+
+  const readAloud = (r: Reply) => {
+    if (!options) return;
+    unlockAudio();
+    setUnread(null);
+    setReading(r.id);
+    speaker.speak({ key: `read:${r.id}`, text: r.text, requestId: r.requestId }, options, {
+      level: () => {},
+      caption: () => {},
+      end: (how) => {
+        setReading((now) => (now === r.id ? null : now));
+        if (how === "failed" || how === "limit") setUnread({ id: r.id, why: how });
+      },
+    });
+  };
+
+  const startDictation = () => {
+    if (!canListen || on) return;
+    unlockAudio();
+    speaker.stop();
+    setDictationError(null);
+    if (real && !permitted) return setDictation("permission");
+    record();
+  };
+  const startLive = () => {
+    if (!options) return;
+    unlockAudio();
+    cancelDictation();
+    speaker.stop();
+    setDictationError(null);
+    dispatch({ type: "START", permitted: !real || permitted });
+    if (!canListen) dispatch({ type: "FAIL", error: "transcription" });
+  };
+  const allow = async () => {
+    unlockAudio();
+    const ok = await askMicrophone();
+    setPermitted(ok);
+    if (live.phase === "permission") return dispatch(ok ? { type: "ALLOW" } : { type: "FAIL", error: "mic_denied" });
+    if (dictation !== "permission") return;
+    if (ok) return record();
+    setDictation("off");
+    setDictationError("mic_denied");
+  };
 
   return {
-    connected,
-    // only once asked for: before consent nothing is fetched, and the notice must show
-    loading: connected && active && options === "loading",
-    unavailable: connected && options !== "loading" && (!opts?.enabled || cannot),
-    live: ready,
-    limit,
-    silent,
-    level,
-    partial,
-    spoken: opts?.tts === "device" || serverVoice,
+    /** voice may be offered at all */
+    available: !!options?.enabled,
+    /** the service answered: no voice here */
+    off: options?.enabled === false,
+    micOpen: real && (listening || listenOver),
+    canListen,
+    canRead: !!options?.enabled && !on && dictation === "off",
     real,
     serverVoice,
-    trouble,
+    spoken: options?.tts === "device" || serverVoice,
+    level,
     caption,
-    language: opts?.language ?? "en",
-    /** from a click or tap, so that sound may start later */
-    unlock: () => void unlockAudio(),
-    askMicrophone,
-    /** the mouth shape being heard now, for the avatar */
-    mouth: (): Viseme => player.current?.mouth() ?? (guess.current ? at(guess.current.frames, performance.now() - guess.current.from) : "rest"),
-    avatar: !!opts?.avatar,
-    avatarModel: opts?.avatar_model ?? null,
-    avatarLow: opts?.avatar_quality === "low",
-    finish: () => (real ? dispatch({ type: "STOP" }) : stt.current?.finish()),
+    live,
+    note,
+    dictation,
+    dictationError,
+    clearDictationError: () => setDictationError(null),
+    startDictation,
+    stopDictation: () => void finishDictation(),
+    cancelDictation,
+    allow,
+    startLive,
+    endLive: stopAll,
+    stopTurn: () => void finishTurn.current(),
+    toggleMute: () => {
+      if (!live.muted) dropTurn();
+      dispatch({ type: live.muted ? "UNMUTE" : "MUTE" });
+    },
+    interrupt: () => {
+      unlockAudio();
+      dispatch({ type: "INTERRUPT" });
+    },
+    listen: () => {
+      unlockAudio();
+      setNote("");
+      dispatch({ type: "LISTEN" });
+    },
+    /** call before a written message is sent */
+    typed: () => {
+      speaker.stop();
+      if (!on) return;
+      unlockAudio();
+      before.current = calls.current.reply?.id ?? -1;
+      dropTurn();
+      dispatch({ type: "TYPED" });
+    },
+    readAloud,
+    stopReading: () => speaker.stop(),
+    reading,
+    unread,
+    mouth: () => speaker.mouth(),
+    /** a reviewed model only; the test head needs a developer to ask for it */
+    avatar: !!options?.avatar && (!!options.avatar_model || process.env.NEXT_PUBLIC_AI_AVATAR_TEST === "1"),
+    avatarModel: options?.avatar_model ?? null,
+    avatarLow: options?.avatar_quality === "low",
   };
 }
 export type VoiceEngine = ReturnType<typeof useVoiceEngine>;

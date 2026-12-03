@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, Check, Copy, RotateCcw } from "lucide-react";
+import { ArrowDown, Check, Copy, RotateCcw, Square, Volume2 } from "lucide-react";
+import type { VoiceEngine } from "./useVoiceEngine";
 import MarkSvg from "@/components/brand/MarkSvg";
 import { BRIEF_LABELS } from "@/lib/ai/contract";
 import { splitQuestion, visibleWhileStreaming } from "@/lib/ai/present";
@@ -143,10 +144,28 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-type TurnProps = { reply: Reply; latest: boolean; chat: Consultation; cards: CardActions; actions: Actions; held: Holders; onSend: (text: string) => void };
+type TurnProps = { reply: Reply; latest: boolean; chat: Consultation; cards: CardActions; actions: Actions; held: Holders; onSend: (text: string) => void; voice?: VoiceEngine };
+
+/** Reads one reply aloud, or stops it. The same voice and the same limits as live voice. */
+function ReadAloud({ reply, voice }: { reply: Reply; voice: VoiceEngine }) {
+  // a paid voice can only read what the service itself answered
+  if (!voice.canRead || (voice.serverVoice && !reply.requestId)) return null;
+  const on = voice.reading === reply.id;
+  const label = on ? "Stop reading" : "Read aloud";
+  return (
+    <span className="inline-flex items-center">
+      <button type="button" data-read={on ? "playing" : "ready"} onClick={() => (on ? voice.stopReading() : voice.readAloud(reply))} aria-label={label} title={voice.spoken ? label : `${label} (silent test voice)`} className={ICON}>
+        {on ? <Square size={12} fill="currentColor" aria-hidden /> : <Volume2 size={15} aria-hidden />}
+      </button>
+      <span role="status" className="text-[12.5px] text-content-muted">
+        {on && !voice.spoken ? "Reading (silent test voice)" : voice.unread?.id === reply.id ? (voice.unread.why === "limit" ? "Voice time is used up" : "Could not be read aloud") : ""}
+      </span>
+    </span>
+  );
+}
 
 /** Only the latest reply can be tried again: an older one would be answered out of order. */
-function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps) {
+function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: TurnProps) {
   const done = reply.state === "done";
   const problem = reply.problem ? (PROBLEMS[reply.problem] ?? FALLBACK) : null;
   // a retry is offered only where it makes sense and the server has not ruled it out
@@ -238,8 +257,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
       {reply.stopping && <p className={`mt-1 ${META}`}>Stopping. A call already made may still be charged.</p>}
       {done && reply.synthetic && <p className={`mt-1 ${META}`}>Synthetic reply from the test service{reply.response?.replayed ? " (saved copy, not charged again)" : ""}.</p>}
       {done && !reply.local && (
-        <div className="mt-1">
+        <div className="mt-1 flex flex-wrap items-center">
           <CopyButton text={reply.text} />
+          {voice && <ReadAloud reply={reply} voice={voice} />}
         </div>
       )}
       {suggestions.length > 0 && (
@@ -257,9 +277,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
   );
 }
 
-type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; children?: React.ReactNode };
+type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; voice?: VoiceEngine; children?: React.ReactNode };
 
-export default function Conversation({ chat, cards, actions, onSend, children }: Props) {
+export default function Conversation({ chat, cards, actions, onSend, voice, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const [away, setAway] = useState(false);
@@ -304,6 +324,12 @@ export default function Conversation({ chat, cards, actions, onSend, children }:
     return () => cancelAnimationFrame(frame);
   }, [last]);
 
+  const docked = !!voice && voice.live.phase !== "off";
+  useEffect(() => {
+    const el = box.current;
+    if (el && docked) el.scrollTop = el.scrollHeight;
+  }, [docked]);
+
   const onScroll = () => {
     const el = box.current;
     if (el) setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160);
@@ -332,7 +358,7 @@ export default function Conversation({ chat, cards, actions, onSend, children }:
                 {m.from === "visitor" ? (
                   <VisitorTurn text={m.text} latest={m.id === latestVisitor} note={m.kept ? "Contact details were kept out of the AI conversation" : undefined} />
                 ) : (
-                  <Answer reply={m} latest={m.id === last?.id} chat={chat} cards={cards} actions={actions} held={held} onSend={onSend} />
+                  <Answer reply={m} latest={m.id === last?.id} chat={chat} cards={cards} actions={actions} held={held} onSend={onSend} voice={voice} />
                 )}
               </li>
             ))}

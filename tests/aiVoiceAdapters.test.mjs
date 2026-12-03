@@ -4,7 +4,6 @@ import { createSilenceDetector } from "../src/lib/voice/silence.ts";
 import { localVoice, mockSpeaker, mockTranscriber } from "../src/lib/voice/adapters.ts";
 import { at, estimate } from "../src/lib/voice/visemes.ts";
 import { parseOptions, parseReservation } from "../src/lib/voice/client.ts";
-import { initialVoice, voiceReducer } from "../src/lib/ai/voiceMachine.ts";
 
 /** time that moves only when told */
 const clock = () => {
@@ -64,13 +63,6 @@ test("the mock voice finishes once and stop is final", () => {
 test("only an on-device voice may speak", () => {
   assert.equal(localVoice([{ localService: false, lang: "en-US" }]), null);
   assert.equal(localVoice([{ localService: false, lang: "en-US" }, { localService: true, lang: "en-GB" }]).lang, "en-GB");
-});
-
-test("interrupting a reply goes straight to listening, from muted too, and from nowhere else", () => {
-  const speaking = { ...initialVoice, state: "speaking", permitted: true };
-  assert.equal(voiceReducer(speaking, { type: "INTERRUPT" }).state, "listening");
-  assert.equal(voiceReducer({ ...speaking, state: "muted" }, { type: "INTERRUPT" }).state, "listening");
-  assert.equal(voiceReducer(initialVoice, { type: "INTERRUPT" }), initialVoice);
 });
 
 test("mouth shapes cover the text in order and rest outside it", () => {
