@@ -56,7 +56,8 @@ export function securityHeaderRules(env = process.env) {
   const common = [
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    // the microphone stays refused unless this build is told to offer real voice
+    { key: "Permissions-Policy", value: `camera=(), microphone=(${env.AI_MICROPHONE === "1" ? "self" : ""}), geolocation=()` },
     // browsers ignore it over plain http; without includeSubDomains, other subdomains are not affected
     ...(env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
   ];

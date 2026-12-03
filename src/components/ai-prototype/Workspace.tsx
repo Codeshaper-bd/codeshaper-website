@@ -104,7 +104,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const lastReply = chat.messages.findLast((m) => m.from === "assistant");
   const engine = useVoiceEngine({
     connected: CONNECTED, active: open && view === "voice" && accepted, voice, dispatch, sample: () => voiceSample(chat.session()),
-    reply: lastReply?.from === "assistant" ? { state: lastReply.state, text: lastReply.text } : undefined,
+    reply: lastReply?.from === "assistant" ? { state: lastReply.state, text: lastReply.text, requestId: "requestId" in lastReply ? lastReply.requestId : undefined } : undefined,
   });
 
   const leaveVoice = () => {
@@ -486,7 +486,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
 
         {view === "text" && (
           <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice uses a test transcriber." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
+            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
           </div>
         )}
 

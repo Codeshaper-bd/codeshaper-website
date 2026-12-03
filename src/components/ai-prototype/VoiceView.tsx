@@ -29,7 +29,7 @@ const COPY: Record<VoiceState, { title: string; hint: string }> = {
 };
 const ERRORS = {
   mic_denied: { title: "The microphone is blocked", hint: "Allow it in your browser settings, or continue by typing." },
-  transcription: { title: "We could not make out the words", hint: "Try again, or type your message instead." },
+  transcription: { title: "That could not be written down", hint: "Try again, or type your message instead." },
   reply: { title: "The reply did not arrive", hint: "Switch to text to see what happened and try again." },
 };
 /** The voice screen's one main action: a size up, as it is often reached for without looking. */
@@ -59,17 +59,23 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
   const main = useRef<HTMLDivElement>(null);
   const reply = chat.messages.findLast((m): m is Reply => m.from === "assistant");
   const connectedCopy: Partial<Record<VoiceState, { title: string; hint: string }>> = {
-    permission: { title: "Getting ready", hint: "Test transcription: your microphone is not opened." },
+    permission: engine.real
+      ? { title: "May we use your microphone?", hint: "It is on while you speak, and while a reply is read so you can interrupt. Only your turn is sent to our speech service, Deepgram, to be written down; we do not keep the recording." }
+      : { title: "Getting ready", hint: "Test transcription: your microphone is not opened." },
     listening: { title: "Listening", hint: "It stops when you pause, or stop it yourself." },
     transcribing: { title: "Writing down what was said", hint: "" },
     review: { title: "Check your words", hint: "Nothing is used until you send it." },
-    speaking: { title: "Replying", hint: engine.spoken ? "You can interrupt at any time." : "Silent test voice. The reply is shown as captions." },
+    speaking: { title: "Replying", hint: engine.serverVoice ? "Start talking, or press the button, to interrupt." : engine.spoken ? "You can interrupt at any time." : "Silent test voice. The reply is shown as captions." },
   };
   const copy = state === "error" && voice.error ? ERRORS[voice.error] : ((engine.live ? connectedCopy[state] : undefined) ?? COPY[state]);
   // connected, there is no pretend permission prompt: nothing asks for the microphone
   useEffect(() => {
-    if (engine.live && state === "permission") dispatch({ type: denyMicrophone ? "DENY" : "ALLOW" });
-  }, [engine.live, state, denyMicrophone, dispatch]);
+    if (engine.live && !engine.real && state === "permission") dispatch({ type: denyMicrophone ? "DENY" : "ALLOW" });
+  }, [engine.live, engine.real, state, denyMicrophone, dispatch]);
+  const allow = async () => {
+    engine.unlock();
+    dispatch({ type: (await engine.askMicrophone()) ? "ALLOW" : "DENY" });
+  };
 
   // keyboard users stay with the controls as these change
   useEffect(() => {
@@ -124,12 +130,17 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
         {!notice && <VoiceVisual look={look} state={state} size={size} level={engine.live && (state === "listening" || spoken) ? engine.level : undefined} />}
         <p className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-content-muted">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full border border-content-muted" />
-          {engine.live ? "Test voice: your microphone is not used" : "Simulated voice: your microphone is not used"}
+          {engine.real ? (state === "listening" ? "Your microphone is on" : "Test service") : engine.live ? "Test voice: your microphone is not used" : "Simulated voice: your microphone is not used"}
         </p>
 
         {engine.silent && state === "ready" && !notice && (
           <p role="status" data-nothing-heard className="mt-3 text-[14px] text-content">
             Nothing was heard. Start again when you are ready, or type instead.
+          </p>
+        )}
+        {engine.trouble === "speak" && !notice && (
+          <p role="status" className="mt-3 text-[14px] text-content">
+            The reply could not be read out. It is in the transcript as text.
           </p>
         )}
         {engine.limit && !notice && (
@@ -164,22 +175,32 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
 
             {state === "review" && (
               <label className={`mt-3 w-full max-w-[520px] text-left ${FIELD_LABEL}`}>
-                {engine.live ? "Test transcript. Edit anything that is wrong." : "Sample transcript (simulated). Edit anything that is wrong."}
+                {engine.real ? "What we heard. Edit anything that is wrong." : engine.live ? "Test transcript. Edit anything that is wrong." : "Sample transcript (simulated). Edit anything that is wrong."}
                 <textarea rows={3} maxLength={1500} value={voice.transcript} onChange={(e) => dispatch({ type: "EDIT", text: e.target.value })} className={`${AREA} !text-[16px]`} />
               </label>
             )}
             {spoken && reply?.text && (
               <p data-caption className="mt-4 max-h-44 w-full max-w-[560px] overflow-y-auto text-balance text-[15.5px] leading-[1.65] text-content" tabIndex={0}>
-                {reply.text}
+                {engine.caption || reply.text}
               </p>
             )}
             <div className="mt-6 flex w-full flex-col items-center justify-center gap-2 sm:flex-row">
               {state === "ready" && (
-                <button type="button" data-primary className={MAIN} onClick={() => dispatch({ type: "START" })}>
+                <button type="button" data-primary className={MAIN} onClick={() => { engine.unlock(); dispatch({ type: "START" }); }}>
                   <Mic size={16} aria-hidden /> Start recording
                 </button>
               )}
-              {state === "permission" && (
+              {state === "permission" && engine.real && (
+                <>
+                  <button type="button" data-primary className={MAIN} onClick={() => void allow()}>
+                    <Mic size={16} aria-hidden /> Allow the microphone
+                  </button>
+                  <button type="button" className={LINK} onClick={() => dispatch({ type: "CANCEL" })}>
+                    Not now
+                  </button>
+                </>
+              )}
+              {state === "permission" && !engine.live && (
                 <>
                   <button type="button" data-primary className={MAIN} onClick={() => dispatch({ type: denyMicrophone ? "DENY" : "ALLOW" })}>
                     Simulate allowing it
@@ -207,6 +228,7 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
                     className={MAIN}
                     disabled={!voice.transcript.trim() || chat.busy}
                     onClick={() => {
+                      engine.unlock();
                       if (chat.send(voice.transcript)) dispatch({ type: "CONFIRM" });
                     }}
                   >

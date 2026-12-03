@@ -11,10 +11,10 @@ import { createLimiter, type Bucket } from "../rateLimit.ts";
 import { ERROR_CODES, parseResponse, RETRIES, type AssistantResponse, type ErrorCode, type ResponseError } from "./contract.ts";
 import { pagePath, parsePage } from "./pageContext.ts";
 import { readEvents } from "./sse.ts";
-import { parseOptions, parseReservation } from "../voice/client.ts";
+import { parseOptions, parseReservation, parseSpeech, parseTranscript } from "../voice/client.ts";
 import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "context";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "voice.transcribe" | "voice.speak" | "context";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -27,11 +27,13 @@ type Deps = {
 const COOKIE = "__Host-cs_ai";
 const COOKIE_RULES = "HttpOnly; Secure; SameSite=Strict";
 const BODY_MAX = 16_000;
+/** one utterance as base64 WAV; only the transcription route may be this large */
+const AUDIO_MAX = 2_700_000;
 const ANSWER_MAX = 64_000;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
-type Route = { method: "GET" | "POST" | "DELETE"; path: (id: string) => string; bucket: Bucket; fields?: (b: Record<string, unknown>) => boolean; timeoutMs: number };
+type Route = { method: "GET" | "POST" | "DELETE"; path: (id: string) => string; bucket: Bucket; fields?: (b: Record<string, unknown>) => boolean; timeoutMs: number; bodyMax?: number };
 
 const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const contactShape = (c: unknown) =>
@@ -64,6 +66,9 @@ const ROUTES: Record<Operation, Route> = {
   "voice.options": { method: "GET", path: () => "voice", bucket: "aiVoice", timeoutMs: 5_000 },
   "voice.reserve": { method: "POST", path: () => "voice/reserve", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["kind"]) && (b.kind === "listen" || b.kind === "speak") },
   "voice.settle": { method: "POST", path: () => "voice/settle", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["id", "seconds"]) && typeof b.id === "string" && /^[0-9A-Za-z]{26}$/.test(b.id) && Number.isInteger(b.seconds) && (b.seconds as number) >= 0 && (b.seconds as number) <= 60 },
+  // real speech: the visitor's audio goes through and is not stored; only the assistant's own reply can be read out
+  "voice.transcribe": { method: "POST", path: () => "voice/transcribe", bucket: "aiSpeech", timeoutMs: 30_000, bodyMax: AUDIO_MAX + 100, fields: (b) => only(b, ["audio"]) && typeof b.audio === "string" && b.audio.length <= AUDIO_MAX && /^[A-Za-z0-9+/]+=*$/.test(b.audio) },
+  "voice.speak": { method: "POST", path: () => "voice/speak", bucket: "aiSpeech", timeoutMs: 30_000, fields: (b) => only(b, ["request_id", "part"]) && typeof b.request_id === "string" && UUID.test(b.request_id) && Number.isInteger(b.part) && (b.part as number) >= 0 && (b.part as number) <= 5 },
   // what the visitor confirms (an inquiry, a booking): ordinary requests, never a model call
   "booking.availability": {
     method: "POST", path: () => "booking/availability", bucket: "ai", timeoutMs: 15_000,
@@ -108,8 +113,8 @@ function fromOurPage(request: Request, changes: boolean): boolean {
   }
 }
 
-async function readBody(request: Request): Promise<string | null> {
-  if (Number(request.headers.get("content-length") ?? 0) > BODY_MAX) return null;
+async function readBody(request: Request, max = BODY_MAX): Promise<string | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > max) return null;
   const reader = request.body?.getReader();
   if (!reader) return "";
   const parts: Uint8Array[] = [];
@@ -118,7 +123,7 @@ async function readBody(request: Request): Promise<string | null> {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > BODY_MAX) {
+    if (size > max) {
       await reader.cancel();
       return null;
     }
@@ -164,7 +169,7 @@ export function createGateway(deps: Deps = {}) {
     let body = "";
     let wantsStream = false;
     if (route.fields) {
-      const raw = await readBody(request);
+      const raw = await readBody(request, route.bodyMax);
       if (raw === null) return refuse("too_large");
       let data: unknown;
       try {
@@ -277,6 +282,14 @@ export function createGateway(deps: Deps = {}) {
       case "voice.reserve": {
         const reservation = parseReservation(data.reservation);
         return reservation ? reply({ reservation }) : invalid();
+      }
+      case "voice.transcribe": {
+        const transcript = parseTranscript(data.transcript);
+        return transcript ? reply({ transcript }) : invalid();
+      }
+      case "voice.speak": {
+        const speech = parseSpeech(data.speech);
+        return speech ? reply({ speech }) : invalid();
       }
       case "voice.settle":
         return data.ok === true ? reply({ ok: true }) : invalid();

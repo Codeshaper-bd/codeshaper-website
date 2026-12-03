@@ -82,8 +82,8 @@ test("mouth shapes cover the text in order and rest outside it", () => {
 });
 
 test("voice settings and reservations that do not fit are refused", () => {
-  assert.ok(parseOptions({ enabled: true, tts: "mock", utterance_seconds: 30, silence_ms: 1500, avatar: false }));
-  assert.equal(parseOptions({ enabled: true, tts: "cloud", utterance_seconds: 30, silence_ms: 1500, avatar: false }), null);
+  assert.ok(parseOptions({ enabled: true, stt: "mock", tts: "mock", language: "en", utterance_seconds: 30, silence_ms: 1500, avatar: false }));
+  assert.equal(parseOptions({ enabled: true, stt: "mock", tts: "cloud", language: "en", utterance_seconds: 30, silence_ms: 1500, avatar: false }), null);
   assert.equal(parseReservation({ id: "x", seconds: 5 }), null);
   assert.equal(parseReservation({ id: "0".repeat(26), seconds: 600 }), null);
 });

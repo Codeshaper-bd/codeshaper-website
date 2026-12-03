@@ -24,6 +24,21 @@ export function estimate(text: string, msPerLetter = 70): VisemeFrame[] {
   return out;
 }
 
+/** Real timing from the speech engine: one entry per character, in seconds. */
+export function fromMarks(marks: { chars: string[]; starts: number[]; ends: number[] }): VisemeFrame[] {
+  const out: VisemeFrame[] = [];
+  marks.chars.forEach((c, i) => {
+    const start = marks.starts[i] * 1000;
+    const end = Math.max(start, marks.ends[i] * 1000);
+    // scripts other than Latin have no spelling rule here: the mouth opens for any letter
+    const viseme = /\p{L}/u.test(c) && !/[a-z]/i.test(c) ? "open" : shapeOf(c.toLowerCase());
+    const last = out.at(-1);
+    if (last && last.viseme === viseme && start - last.end < 1) last.end = end;
+    else out.push({ viseme, start, end });
+  });
+  return out;
+}
+
 export function at(frames: VisemeFrame[], ms: number): Viseme {
   let lo = 0;
   let hi = frames.length - 1;
