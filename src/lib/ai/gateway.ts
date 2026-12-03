@@ -10,8 +10,9 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createLimiter, type Bucket } from "../rateLimit.ts";
 import { ERROR_CODES, parseResponse, RETRIES, type AssistantResponse, type ErrorCode, type ResponseError } from "./contract.ts";
 import { readEvents } from "./sse.ts";
+import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -30,6 +31,9 @@ const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
 type Route = { method: "GET" | "POST" | "DELETE"; path: (id: string) => string; bucket: Bucket; fields?: (b: Record<string, unknown>) => boolean; timeoutMs: number };
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const contactShape = (c: unknown) =>
+  typeof c === "object" && c !== null && !Array.isArray(c) && Object.keys(c).every((k) => ["name", "email", "phone", "message"].includes(k)) && Object.values(c).every((v) => typeof v === "string" && v.length <= 2000);
 const only = (b: Record<string, unknown>, keys: string[]) => Object.keys(b).every((k) => keys.includes(k));
 const nothing = (b: Record<string, unknown>) => only(b, []);
 
@@ -52,6 +56,20 @@ const ROUTES: Record<Operation, Route> = {
   },
   "messages.show": { method: "GET", path: (id) => `messages/${id}`, bucket: "ai", timeoutMs: 10_000 },
   "messages.cancel": { method: "POST", path: (id) => `messages/${id}/cancel`, bucket: "ai", fields: nothing, timeoutMs: 10_000 },
+  // what the visitor confirms (an inquiry, a booking): ordinary requests, never a model call
+  "booking.availability": {
+    method: "POST", path: () => "booking/availability", bucket: "ai", timeoutMs: 15_000,
+    fields: (b) => only(b, ["timezone", "meeting_type"]) && typeof b.timezone === "string" && /^[A-Za-z_+\-/0-9]{1,40}$/.test(b.timezone) && ["undefined", "string"].includes(typeof b.meeting_type) && (b.meeting_type === undefined || /^[a-z0-9_-]{1,20}$/.test(b.meeting_type as string)),
+  },
+  "actions.prepare": {
+    method: "POST", path: () => "actions", bucket: "aiAction", timeoutMs: 15_000,
+    fields: (b) =>
+      only(b, ["action_id", "kind", "contact", "include_brief", "slot", "timezone", "meeting_type"]) && typeof b.action_id === "string" && UUID.test(b.action_id) && (b.kind === "inquiry" || b.kind === "booking") &&
+      typeof b.include_brief === "boolean" && contactShape(b.contact) &&
+      (b.kind === "booking" ? typeof b.slot === "string" && INSTANT.test(b.slot) && typeof b.timezone === "string" && /^[A-Za-z_+\-/0-9]{1,40}$/.test(b.timezone) && ["undefined", "string"].includes(typeof b.meeting_type) : b.slot === undefined && b.timezone === undefined && b.meeting_type === undefined),
+  },
+  "actions.show": { method: "GET", path: (id) => `actions/${id}`, bucket: "ai", timeoutMs: 10_000 },
+  "actions.confirm": { method: "POST", path: (id) => `actions/${id}/confirm`, bucket: "aiAction", timeoutMs: 30_000, fields: (b) => only(b, ["approval"]) && typeof b.approval === "string" && /^[0-9a-f]{64}$/.test(b.approval) },
 };
 
 const STATUS: Partial<Record<ErrorCode, number>> = { invalid_request: 422, too_large: 413, forbidden: 403, not_found: 404, session_expired: 401, rate_limited: 429, ai_disabled: 503, unavailable: 503 };
@@ -129,7 +147,7 @@ export function createGateway(deps: Deps = {}) {
 
     const route = ROUTES[operation];
     if (request.method !== route.method) return refuse("invalid_request", 405);
-    if (operation.startsWith("messages.") && operation !== "messages.send" && !UUID.test(id)) return refuse("not_found");
+    if ((operation === "messages.show" || operation === "messages.cancel" || operation === "actions.show" || operation === "actions.confirm") && !UUID.test(id)) return refuse("not_found");
     const changes = route.method !== "GET";
     if (!fromOurPage(request, changes)) return refuse("forbidden");
     if (route.method === "POST" && (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json") return refuse("invalid_request", 415);
@@ -194,6 +212,14 @@ export function createGateway(deps: Deps = {}) {
     } catch {
       /* handled below */
     }
+    const isAction = operation.startsWith("actions.") || operation === "booking.availability";
+    if (!upstream.ok && isAction) {
+      // an action's refusal carries what the visitor needs next (fields, fresh times, the new preview)
+      const refused = parseActionError(data);
+      if (refused) return reply({ error: refused }, upstream.status, refused.code === "session_expired" ? clearCookie : undefined);
+      log(`${operation}: the CMS answered ${upstream.status}`);
+      return refuse("unavailable", 502);
+    }
     if (!upstream.ok) {
       const error = isRec(data) && isRec(data.error) ? data.error : null;
       if (error && (ERROR_CODES as readonly unknown[]).includes(error.code)) {
@@ -235,6 +261,16 @@ export function createGateway(deps: Deps = {}) {
       }
       case "messages.cancel":
         return reply({ ok: true }, 202);
+      case "booking.availability": {
+        const availability = parseAvailability(data.availability);
+        return availability ? reply({ availability }) : invalid();
+      }
+      case "actions.prepare":
+      case "actions.show":
+      case "actions.confirm": {
+        const action = parseAction(data.action);
+        return action ? reply({ action }) : invalid();
+      }
       default: {
         const answer = parseResponse(data);
         return answer ? reply(answer) : invalid();

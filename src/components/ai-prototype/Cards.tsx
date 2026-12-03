@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
-import { BRIEF_LABELS, BRIEF_LIMITS, briefValue, hasBrief, type BriefFields, type BriefKey, type Component } from "@/lib/ai/contract";
+import { BRIEF_LABELS, BRIEF_LIMITS, briefValue, emptyBrief, hasBrief, type BriefFields, type BriefKey, type Component } from "@/lib/ai/contract";
 import { Icon } from "@/lib/icons";
 // types only: founders.ts reads server-only content, so the people come in as data
 import type { Founder } from "@/lib/founders";
@@ -15,7 +15,7 @@ import { AREA, FIELD_LABEL, GHOST, LINK, META, PRIMARY, SECONDARY, SURFACE, TITL
  * the background. Each is drawn from checked data and the website's own content; text from the
  * assistant is only ever placed as text. Few at first, more on request.
  */
-export type CardActions = { founders: Founder[]; brief: BriefFields; confirmed: boolean; onSaveBrief: (b: BriefFields) => void; onConfirmBrief: () => void; onContact: () => void; onBook: () => void };
+export type CardActions = { founders: Founder[]; brief: BriefFields; confirmed: boolean; onSaveBrief: (b: BriefFields) => void; onConfirmBrief: () => void; onContact: () => void; onBook: () => void; /** connected: the brief on the card is the server's and is changed by saying so */ server?: boolean };
 
 function useNarrow() {
   const [narrow, setNarrow] = useState(false);
@@ -122,7 +122,7 @@ const SHOWN: BriefKey[] = ["goal", "users", "features", "platforms", "integratio
  * The draft brief as a short document: only what is known. Corrections are usually said in a
  * message; the same fields can also be edited here. Nothing is confirmed until the visitor says so.
  */
-function BriefCard({ brief, confirmed, onSaveBrief, onConfirmBrief, onContact }: CardActions) {
+function BriefCard({ brief, confirmed, onSaveBrief, onConfirmBrief, onContact, server }: CardActions) {
   const [edit, setEdit] = useState<Record<string, string> | null>(null);
   const known = SHOWN.filter((k) => briefValue(brief, k));
   const start = () => setEdit(Object.fromEntries(known.map((k) => [k, k === "features" ? brief.features.join("\n") : briefValue(brief, k)])));
@@ -144,7 +144,7 @@ function BriefCard({ brief, confirmed, onSaveBrief, onConfirmBrief, onContact }:
         <h3 className={`font-medium ${META}`}>Project brief</h3>
         <span role="status" className={`inline-flex items-center gap-1.5 ${META}`}>
           <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${confirmed ? "bg-success" : "bg-warning"}`} />
-          {confirmed ? "Confirmed by you" : "Draft prepared by the assistant"}
+          {server ? "What you have told us" : confirmed ? "Confirmed by you" : "Draft prepared by the assistant"}
         </span>
       </div>
       {edit ? (
@@ -198,7 +198,7 @@ function BriefCard({ brief, confirmed, onSaveBrief, onConfirmBrief, onContact }:
               ))}
           </dl>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
-            {confirmed ? (
+            {confirmed || server ? (
               <button type="button" className={PRIMARY} onClick={onContact}>
                 Send to the team
               </button>
@@ -207,9 +207,11 @@ function BriefCard({ brief, confirmed, onSaveBrief, onConfirmBrief, onContact }:
                 Looks right
               </button>
             )}
-            <button type="button" className={GHOST} onClick={start}>
-              Edit
-            </button>
+            {!server && (
+              <button type="button" className={GHOST} onClick={start}>
+                Edit
+              </button>
+            )}
             <span className={`ml-auto ${META}`}>Or just say what to change.</span>
           </div>
         </>
@@ -258,6 +260,10 @@ export default function Card({ component, actions }: { component: Component; act
       );
     case "project_brief":
       // always the brief as it stands now, including the visitor's own edits
+      if (actions.server) {
+        const served = { ...emptyBrief(), ...component.fields };
+        return hasBrief(served) ? <BriefCard {...actions} brief={served} /> : null;
+      }
       return hasBrief(actions.brief) ? <BriefCard {...actions} /> : null;
     case "consultation":
       return (

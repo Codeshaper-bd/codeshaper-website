@@ -57,7 +57,7 @@ function over(box: DOMRect, composer: DOMRect) {
 export default function Workspace({ open, handoff, founders, onClose, onTaken }: Props) {
   const [announcement, setAnnouncement] = useState("");
   const announce = useCallback((t: string) => setAnnouncement(t), []);
-  const actions = useActions(announce);
+  const actions = useActions(announce, CONNECTED);
   const chat = useChat(announce, actions.prefill);
   /** why the session could not start, shown under the note */
   const [refused, setRefused] = useState<Problem | null>(null);
@@ -228,6 +228,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     onConfirmBrief: chat.confirmBrief,
     onContact: () => step("contact"),
     onBook: () => step("booking"),
+    server: CONNECTED,
   };
   const fresh = () => {
     setMenu(false);
@@ -435,7 +436,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
 
         {view === "text" && (
           <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Brief, cards, contact, booking and voice are simulated." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
+            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is simulated." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
           </div>
         )}
 
