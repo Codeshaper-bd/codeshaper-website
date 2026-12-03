@@ -31,7 +31,9 @@ const RIBBONS = [
   { d: ribbon(24, 5, 4.9), width: 1, opacity: 0.25, speed: 2 },
 ];
 
-export default function VoiceVisual({ look, state, size }: { look: VoiceStyle; state: VoiceState; size: "full" | "medium" | "compact" }) {
+export default function VoiceVisual({ look, state, size, level }: { look: VoiceStyle; state: VoiceState; size: "full" | "medium" | "compact"; level?: number }) {
+  // measured (or test) loudness swells the orb; without it the loops carry the motion
+  const swell = level === undefined ? undefined : { scale: String(1 + level * 0.09), transition: "scale 120ms linear" };
   const fit = size === "full" ? "" : styles[size];
   if (look === "wave") {
     return (
@@ -47,7 +49,7 @@ export default function VoiceVisual({ look, state, size }: { look: VoiceStyle; s
     );
   }
   return (
-    <div aria-hidden data-visual="orb" data-state={state} className={`${styles.orb} ${fit}`}>
+    <div aria-hidden data-visual="orb" data-state={state} data-level={level === undefined ? undefined : level.toFixed(2)} style={swell} className={`${styles.orb} ${fit}`}>
       <span className={styles.shadow} />
       <span className={styles.halo} />
       <span className={styles.sphere}>

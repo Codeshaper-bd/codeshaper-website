@@ -7,6 +7,7 @@ import type { VoiceEvent, VoiceModel, VoiceState } from "@/lib/ai/voiceMachine";
 import { AREA, FIELD_LABEL, GHOST, LINK, PRIMARY, SECONDARY } from "./ui";
 import type { Consultation, Reply } from "./useConsultation";
 import VoiceVisual, { type VoiceStyle } from "./VoiceVisual";
+import type { VoiceEngine } from "./useVoiceEngine";
 
 /**
  * The voice screen, SIMULATED: no microphone is opened, no sound is played or sent. Each state is
@@ -48,15 +49,27 @@ type Props = {
   step?: React.ReactNode;
   onBook: () => void;
   onText: (draft?: string) => void;
+  engine: VoiceEngine;
 };
 
-export default function VoiceView({ voice, dispatch, chat, look, failTranscription, denyMicrophone, notice, step, onBook, onText }: Props) {
+export default function VoiceView({ voice, dispatch, chat, look, failTranscription, denyMicrophone, notice, step, onBook, onText, engine }: Props) {
   const { state } = voice;
   const [seconds, setSeconds] = useState(0);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const main = useRef<HTMLDivElement>(null);
   const reply = chat.messages.findLast((m): m is Reply => m.from === "assistant");
-  const copy = state === "error" && voice.error ? ERRORS[voice.error] : COPY[state];
+  const connectedCopy: Partial<Record<VoiceState, { title: string; hint: string }>> = {
+    permission: { title: "Getting ready", hint: "Test transcription: your microphone is not opened." },
+    listening: { title: "Listening", hint: "It stops when you pause, or stop it yourself." },
+    transcribing: { title: "Writing down what was said", hint: "" },
+    review: { title: "Check your words", hint: "Nothing is used until you send it." },
+    speaking: { title: "Replying", hint: engine.spoken ? "You can interrupt at any time." : "Silent test voice. The reply is shown as captions." },
+  };
+  const copy = state === "error" && voice.error ? ERRORS[voice.error] : ((engine.live ? connectedCopy[state] : undefined) ?? COPY[state]);
+  // connected, there is no pretend permission prompt: nothing asks for the microphone
+  useEffect(() => {
+    if (engine.live && state === "permission") dispatch({ type: denyMicrophone ? "DENY" : "ALLOW" });
+  }, [engine.live, state, denyMicrophone, dispatch]);
 
   // keyboard users stay with the controls as these change
   useEffect(() => {
@@ -73,6 +86,7 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
   }, [state]);
 
   useEffect(() => {
+    if (engine.connected) return;
     if (state === "stopped") {
       const t = window.setTimeout(() => dispatch({ type: "TRANSCRIBE" }), 600);
       return () => clearTimeout(t);
@@ -82,7 +96,7 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
       return () => clearTimeout(t);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the sample is read once, when this state begins
-  }, [state, failTranscription]);
+  }, [state, failTranscription, engine.connected]);
 
   // follow the shared conversation: reply started, failed, then "spoken" for as long as it would take to say
   useEffect(() => {
@@ -94,10 +108,10 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
   }, [state, reply?.state, dispatch]);
   const spoken = state === "speaking" || state === "muted";
   useEffect(() => {
-    if (!spoken || reply?.state !== "done") return;
+    if (engine.connected || !spoken || reply?.state !== "done") return;
     const t = window.setTimeout(() => dispatch({ type: "DONE" }), Math.min(9000, 1500 + reply.text.split(" ").length * 220));
     return () => clearTimeout(t);
-  }, [spoken, reply?.state, reply?.text, dispatch]);
+  }, [spoken, reply?.state, reply?.text, dispatch, engine.connected]);
 
   const said = chat.messages.filter((m) => m.from === "visitor" || m.text);
   // cards appear once the visitor is no longer speaking or checking words
@@ -107,13 +121,27 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
   return (
     <div ref={main} data-voice={state} data-lenis-prevent className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
       <div data-stacked={showStep} className="mx-auto flex w-full max-w-[720px] flex-1 flex-col items-center justify-center px-5 py-5 text-center [@media(max-height:540px)]:justify-start data-[stacked=true]:justify-start">
-        {!notice && <VoiceVisual look={look} state={state} size={size} />}
+        {!notice && <VoiceVisual look={look} state={state} size={size} level={engine.live && (state === "listening" || spoken) ? engine.level : undefined} />}
         <p className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-content-muted">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full border border-content-muted" />
-          Simulated voice: your microphone is not used
+          {engine.live ? "Test voice: your microphone is not used" : "Simulated voice: your microphone is not used"}
         </p>
 
-        {notice ?? (
+        {engine.limit && !notice && (
+          <p role="alert" className="mt-3 max-w-sm text-[13.5px] text-content">
+            Voice time for now is used up. Everything continues in text.
+          </p>
+        )}
+        {engine.unavailable || engine.loading ? (
+          <div role="status" className="mt-4">
+            <h2 className="font-urbanist text-[20px] font-bold text-content">{engine.loading ? "Checking voice" : "Voice is not available"}</h2>
+            {engine.unavailable && (
+              <button type="button" data-primary className={`${MAIN} mt-4`} onClick={() => onText()}>
+                <Keyboard size={15} aria-hidden /> Type instead
+              </button>
+            )}
+          </div>
+        ) : (notice ?? (
           <>
             <div role="status" className="mt-4">
               <h2 className="font-urbanist text-[20px] font-bold leading-tight tracking-[-0.01em] text-content sm:text-[22px]">{copy.title}</h2>
@@ -121,13 +149,17 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
             </div>
             {state === "listening" && (
               <p className="mt-2 font-mono text-[13px] tabular-nums text-content-muted" aria-hidden>
-                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")} simulated
+                {String(Math.floor(seconds / 60)).padStart(2, "0")}:{String(seconds % 60).padStart(2, "0")} {engine.live ? "" : "simulated"}
               </p>
+            )}
+
+            {engine.live && state === "listening" && engine.partial && (
+              <p data-caption className="mt-3 w-full max-w-[560px] text-balance text-[15.5px] leading-[1.65] text-content">{engine.partial}</p>
             )}
 
             {state === "review" && (
               <label className={`mt-3 w-full max-w-[520px] text-left ${FIELD_LABEL}`}>
-                Sample transcript (simulated). Edit anything that is wrong.
+                {engine.live ? "Test transcript. Edit anything that is wrong." : "Sample transcript (simulated). Edit anything that is wrong."}
                 <textarea rows={3} maxLength={1500} value={voice.transcript} onChange={(e) => dispatch({ type: "EDIT", text: e.target.value })} className={`${AREA} !text-[16px]`} />
               </label>
             )}
@@ -195,6 +227,9 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
               )}
               {spoken && (
                 <>
+                  <button type="button" className={SECONDARY} onClick={() => dispatch({ type: "INTERRUPT" })}>
+                    <Mic size={15} aria-hidden /> Interrupt and speak
+                  </button>
                   <button type="button" data-primary className={MAIN} onClick={() => dispatch({ type: "STOP_PLAYBACK" })}>
                     <Square size={13} fill="currentColor" aria-hidden /> Stop playback
                   </button>
@@ -229,7 +264,7 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
               )}
             </div>
           </>
-        )}
+        ))}
         {showStep && <div className="mt-5 w-full max-w-[640px] text-left">{step}</div>}
         {transcriptOpen && (
           <ol aria-label="Transcript" tabIndex={0} className="mt-5 max-h-56 w-full max-w-[560px] space-y-2 overflow-y-auto border-y border-border py-3 text-left text-[14.5px] leading-relaxed">

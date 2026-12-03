@@ -10,9 +10,10 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createLimiter, type Bucket } from "../rateLimit.ts";
 import { ERROR_CODES, parseResponse, RETRIES, type AssistantResponse, type ErrorCode, type ResponseError } from "./contract.ts";
 import { readEvents } from "./sse.ts";
+import { parseOptions, parseReservation } from "../voice/client.ts";
 import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -56,6 +57,10 @@ const ROUTES: Record<Operation, Route> = {
   },
   "messages.show": { method: "GET", path: (id) => `messages/${id}`, bucket: "ai", timeoutMs: 10_000 },
   "messages.cancel": { method: "POST", path: (id) => `messages/${id}/cancel`, bucket: "ai", fields: nothing, timeoutMs: 10_000 },
+  // voice settings and seconds: no audio and no words
+  "voice.options": { method: "GET", path: () => "voice", bucket: "aiVoice", timeoutMs: 5_000 },
+  "voice.reserve": { method: "POST", path: () => "voice/reserve", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["kind"]) && (b.kind === "listen" || b.kind === "speak") },
+  "voice.settle": { method: "POST", path: () => "voice/settle", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["id", "seconds"]) && typeof b.id === "string" && /^[0-9A-Za-z]{26}$/.test(b.id) && Number.isInteger(b.seconds) && (b.seconds as number) >= 0 && (b.seconds as number) <= 60 },
   // what the visitor confirms (an inquiry, a booking): ordinary requests, never a model call
   "booking.availability": {
     method: "POST", path: () => "booking/availability", bucket: "ai", timeoutMs: 15_000,
@@ -259,6 +264,16 @@ export function createGateway(deps: Deps = {}) {
         });
         return reply({ session, messages });
       }
+      case "voice.options": {
+        const voice = parseOptions(data.voice);
+        return voice ? reply({ voice }) : invalid();
+      }
+      case "voice.reserve": {
+        const reservation = parseReservation(data.reservation);
+        return reservation ? reply({ reservation }) : invalid();
+      }
+      case "voice.settle":
+        return data.ok === true ? reply({ ok: true }) : invalid();
       case "messages.cancel":
         return reply({ ok: true }, 202);
       case "booking.availability": {

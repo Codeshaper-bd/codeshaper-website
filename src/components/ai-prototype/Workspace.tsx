@@ -20,6 +20,8 @@ import SessionNotice from "./SessionNotice";
 import { useDialog } from "./useDialog";
 import styles from "./ai.module.css";
 import VoiceView from "./VoiceView";
+import { useVoiceEngine } from "./useVoiceEngine";
+import { voiceSample } from "@/lib/ai/mockConsultant";
 import type { Founder } from "@/lib/founders";
 import { VOICE_STYLES, type VoiceStyle } from "./VoiceVisual";
 
@@ -80,6 +82,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const input = useRef<HTMLTextAreaElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLDivElement>(null);
+  const lastReply = chat.messages.findLast((m) => m.from === "assistant");
+  const engine = useVoiceEngine({
+    connected: CONNECTED, active: view === "voice" && accepted, voice, dispatch, sample: () => voiceSample(chat.session()),
+    reply: lastReply?.from === "assistant" ? { state: lastReply.state, text: lastReply.text } : undefined,
+  });
 
   const leaveVoice = () => {
     // ending and restarting keeps the (simulated) permission, and stops every voice timer
@@ -392,6 +399,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
         <div data-arrives className="flex min-h-0 flex-1 flex-col">
           {view === "voice" ? (
             <VoiceView
+              engine={engine}
               voice={voice}
               dispatch={dispatch}
               chat={chat}
@@ -436,7 +444,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
 
         {view === "text" && (
           <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is simulated." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
+            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice uses a test transcriber." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
           </div>
         )}
 

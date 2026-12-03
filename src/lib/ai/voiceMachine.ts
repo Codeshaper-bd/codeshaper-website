@@ -10,7 +10,7 @@ export type VoiceError = "mic_denied" | "transcription" | "reply";
 export type VoiceModel = { state: VoiceState; permitted: boolean; transcript: string; error: VoiceError | null };
 
 export type VoiceEvent =
-  | { type: "START" | "ALLOW" | "DENY" | "STOP" | "TRANSCRIBE" | "TRANSCRIPTION_FAILED" | "CONFIRM" | "DISCARD" | "REPLY" | "FAIL" | "DONE" | "STOP_PLAYBACK" | "MUTE" | "UNMUTE" | "CANCEL" | "RETRY" | "END" | "RESTART" }
+  | { type: "START" | "ALLOW" | "DENY" | "STOP" | "TRANSCRIBE" | "TRANSCRIPTION_FAILED" | "CONFIRM" | "DISCARD" | "INTERRUPT" | "REPLY" | "FAIL" | "DONE" | "STOP_PLAYBACK" | "MUTE" | "UNMUTE" | "CANCEL" | "RETRY" | "END" | "RESTART" }
   | { type: "TRANSCRIBED" | "EDIT"; text: string };
 
 export const initialVoice: VoiceModel = { state: "ready", permitted: false, transcript: "", error: null };
@@ -50,6 +50,8 @@ export function voiceReducer(m: VoiceModel, e: VoiceEvent): VoiceModel {
     case "speaking":
     case "muted":
       if (e.type === "DONE" || e.type === "STOP_PLAYBACK") return reset();
+      // talking over the reply: it stops and the visitor is heard
+      if (e.type === "INTERRUPT") return to("listening", { transcript: "" });
       if (m.state === "speaking" && e.type === "MUTE") return to("muted");
       return m.state === "muted" && e.type === "UNMUTE" ? to("speaking") : m;
     case "error":
