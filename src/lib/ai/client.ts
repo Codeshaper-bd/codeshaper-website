@@ -95,11 +95,11 @@ export function createAiClient(deps: Deps = {}) {
       return r.ok ? { ...(await r.json()), serverNow: serverTime(r) } : null;
     },
     end: () => call("/api/ai/session", { method: "DELETE", credentials: "same-origin" }),
-    send: (text: string, onText: (t: string) => void = () => {}, options: { signal?: AbortSignal; requestId?: string } = {}) =>
-      deliver({ request_id: options.requestId ?? uuid(), text, stream: true }, onText, options.signal),
+    send: (text: string, onText: (t: string) => void = () => {}, options: { signal?: AbortSignal; requestId?: string; page?: string } = {}) =>
+      deliver({ request_id: options.requestId ?? uuid(), text, stream: true, ...(options.page ? { page: options.page } : {}) }, onText, options.signal),
     /** The visitor asked for another try at a request that failed. It may be charged. */
-    newAttempt: (retryOf: string, onText: (t: string) => void = () => {}, signal?: AbortSignal, requestId?: string) =>
-      deliver({ request_id: requestId ?? uuid(), retry_of: retryOf, stream: true }, onText, signal),
+    newAttempt: (retryOf: string, onText: (t: string) => void = () => {}, signal?: AbortSignal, requestId?: string, page?: string) =>
+      deliver({ request_id: requestId ?? uuid(), retry_of: retryOf, stream: true, ...(page ? { page } : {}) }, onText, signal),
     /** Asks the server to stop. A call already made may still be charged. */
     cancel: (requestId: string) => post(`messages/${requestId}/cancel`, {}),
   };

@@ -21,6 +21,8 @@ import { useDialog } from "./useDialog";
 import styles from "./ai.module.css";
 import VoiceView from "./VoiceView";
 import { useVoiceEngine } from "./useVoiceEngine";
+import { usePathname } from "next/navigation";
+import { fetchPage, pagePath, type PageInfo } from "@/lib/ai/pageContext";
 import { voiceSample } from "@/lib/ai/mockConsultant";
 import type { Founder } from "@/lib/founders";
 import { VOICE_STYLES, type VoiceStyle } from "./VoiceVisual";
@@ -60,7 +62,24 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const [announcement, setAnnouncement] = useState("");
   const announce = useCallback((t: string) => setAnnouncement(t), []);
   const actions = useActions(announce, CONNECTED);
-  const chat = useChat(announce, actions.prefill);
+  // the page behind the window: offered to the assistant unless the visitor says not to
+  const path = usePathname();
+  const [page, setPage] = useState<PageInfo | null>(null);
+  const [unused, setUnused] = useState("");
+  const using = useRef<string | undefined>(undefined);
+  using.current = path === unused ? undefined : pagePath(path);
+  const pageNow = useCallback(() => using.current, []);
+  useEffect(() => {
+    if (!CONNECTED || !open) return;
+    let gone = false;
+    setPage(null);
+    void fetchPage(path).then((p) => !gone && setPage(p));
+    return () => {
+      gone = true;
+    };
+  }, [path, open]);
+  const about = page && page.path !== "/" && path !== unused ? page : null;
+  const chat = useChat(announce, actions.prefill, pageNow);
   /** why the session could not start, shown under the note */
   const [refused, setRefused] = useState<Problem | null>(null);
   const [starting, setStarting] = useState(false);
@@ -84,7 +103,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const composer = useRef<HTMLDivElement>(null);
   const lastReply = chat.messages.findLast((m) => m.from === "assistant");
   const engine = useVoiceEngine({
-    connected: CONNECTED, active: view === "voice" && accepted, voice, dispatch, sample: () => voiceSample(chat.session()),
+    connected: CONNECTED, active: open && view === "voice" && accepted, voice, dispatch, sample: () => voiceSample(chat.session()),
     reply: lastReply?.from === "assistant" ? { state: lastReply.state, text: lastReply.text } : undefined,
   });
 
@@ -204,6 +223,13 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     // undone if this runs twice (development): otherwise the box would be measured mid-journey
     return () => running.forEach((a) => a?.cancel());
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once for each opening
+  }, [open]);
+
+  // closed by navigation too, not only by its own button: voice stops either way
+  useEffect(() => {
+    if (open) return;
+    dispatch({ type: "END" });
+    dispatch({ type: "RESTART" });
   }, [open]);
 
   if (!open) return null;
@@ -421,10 +447,10 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
               )}
               {accepted && chat.messages.length === 0 && (
                 <div className="my-auto py-6">
-                  <h3 className="max-w-xl text-balance font-urbanist text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px]">What would you like to build?</h3>
+                  <h3 className="max-w-xl text-balance font-urbanist text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px]">{about ? `Ask about ${about.title}` : "What would you like to build?"}</h3>
                   <p className="mt-2 max-w-md text-[15px] leading-relaxed text-content-muted">Describe an idea or a problem, or ask about our work. A person is one step away.</p>
                   <ul aria-label="Suggested questions" className="mt-5 grid gap-x-8 border-t border-border sm:grid-cols-2">
-                    {STARTERS.map((t) => (
+                    {(about?.questions ?? STARTERS).map((t) => (
                       <li key={t} className="border-b border-border">
                         <button type="button" onClick={() => send(t)} className="group flex min-h-11 w-full items-center justify-between gap-3 text-left font-urbanist text-[14.5px] font-semibold text-content">
                           {t}
@@ -441,6 +467,15 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
 
         {/* the same box all the way: the hero's, now where the conversation is written */}
         {chat.live && accepted && <SessionNotice live={chat.live} />}
+
+        {about && accepted && (
+          <p data-page-context className="mx-auto flex w-full max-w-[800px] shrink-0 items-center gap-2 px-4 text-[12.5px] text-content-muted sm:px-7">
+            <span className="min-w-0 truncate">Reading with you: {about.title}</span>
+            <button type="button" className="min-h-8 shrink-0 font-semibold text-content underline decoration-border-strong underline-offset-4 pointer-coarse:min-h-11" onClick={() => (setUnused(path), announce("The assistant will not use this page"))}>
+              Don&rsquo;t use this page
+            </button>
+          </p>
+        )}
 
         {view === "text" && (
           <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>

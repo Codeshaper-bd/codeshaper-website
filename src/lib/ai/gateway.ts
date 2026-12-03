@@ -9,11 +9,12 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createLimiter, type Bucket } from "../rateLimit.ts";
 import { ERROR_CODES, parseResponse, RETRIES, type AssistantResponse, type ErrorCode, type ResponseError } from "./contract.ts";
+import { pagePath, parsePage } from "./pageContext.ts";
 import { readEvents } from "./sse.ts";
 import { parseOptions, parseReservation } from "../voice/client.ts";
 import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "context";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -40,6 +41,8 @@ const nothing = (b: Record<string, unknown>) => only(b, []);
 
 const ROUTES: Record<Operation, Route> = {
   status: { method: "GET", path: () => "status", bucket: "ai", timeoutMs: 5_000 },
+  // suggested questions for an address: no session, no visitor words
+  context: { method: "POST", path: () => "context", bucket: "aiContext", timeoutMs: 5_000, fields: (b) => only(b, ["page"]) && !!pagePath(b.page) },
   "session.create": {
     method: "POST", path: () => "session", bucket: "aiSession", timeoutMs: 10_000,
     fields: (b) => only(b, ["notice_version", "fresh"]) && typeof b.notice_version === "string" && b.notice_version.length <= 40 && ["undefined", "boolean"].includes(typeof b.fresh),
@@ -51,7 +54,7 @@ const ROUTES: Record<Operation, Route> = {
   "messages.send": {
     method: "POST", path: () => "messages", bucket: "ai", timeoutMs: 60_000,
     fields: (b) =>
-      only(b, ["request_id", "text", "retry_of", "stream"]) && typeof b.request_id === "string" && UUID.test(b.request_id) && typeof b.stream === "boolean" &&
+      only(b, ["request_id", "text", "retry_of", "stream", "page"]) && (b.page === undefined || !!pagePath(b.page)) && typeof b.request_id === "string" && UUID.test(b.request_id) && typeof b.stream === "boolean" &&
       (b.text === undefined) !== (b.retry_of === undefined) &&
       (b.text === undefined ? typeof b.retry_of === "string" && UUID.test(b.retry_of) : typeof b.text === "string" && b.text.trim().length > 0 && [...b.text].length <= 1500),
   },
@@ -264,6 +267,9 @@ export function createGateway(deps: Deps = {}) {
         });
         return reply({ session, messages });
       }
+      case "context":
+        // anything that does not fit is simply no context
+        return reply({ context: parsePage(data.context) });
       case "voice.options": {
         const voice = parseOptions(data.voice);
         return voice ? reply({ voice }) : invalid();

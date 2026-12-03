@@ -19,7 +19,7 @@ import type { Consultation, Message, Problem, Reply } from "./useConsultation";
  * left is the visitor's own brief editing and the two labelled local steps (message to the team,
  * demonstration times), which the visitor opens and which do not use AI.
  */
-export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void): Consultation {
+export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void, page: () => string | undefined = () => undefined): Consultation {
   const [client] = useState(() => createAiClient());
   const [messages, setMessages] = useState<Message[]>([]);
   const [brief, setBrief] = useState<BriefFields>(() => newSession().brief);
@@ -66,7 +66,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     }
   };
 
-  type Work = { requestId: string; said: string; retryOf?: string };
+  type Work = { requestId: string; said: string; retryOf?: string; page?: string };
 
   const deliver = async (id: number, work: Work) => {
     const mine = generation.current;
@@ -95,7 +95,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     };
     let response: AssistantResponse;
     try {
-      response = work.retryOf ? await client.newAttempt(work.retryOf, onText, undefined, work.requestId) : await client.send(work.said, onText, { requestId: work.requestId });
+      response = work.retryOf ? await client.newAttempt(work.retryOf, onText, undefined, work.requestId, work.page) : await client.send(work.said, onText, { requestId: work.requestId, page: work.page });
     } catch {
       return done({ state: "problem", problem: "network", retry: "same_id" }, "The connection dropped");
     }
@@ -121,7 +121,8 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     const id = nextId.current++;
     const requestId = crypto.randomUUID();
     setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId }]);
-    void deliver(id, { requestId, said: forAssistant });
+    // the address at the moment of asking, so an earlier page never follows the visitor
+    void deliver(id, { requestId, said: forAssistant, page: page() });
     return true;
   };
 
@@ -136,7 +137,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     patch(id, { state: "thinking", text: "", problem: undefined, response: undefined, requestId });
     void (async () => {
       if (expired) await start(true);
-      await deliver(id, { requestId, said: m.asked, retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
+      await deliver(id, { requestId, said: m.asked, page: page(), retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
     })();
   };
 

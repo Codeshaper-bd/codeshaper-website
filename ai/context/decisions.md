@@ -48,6 +48,7 @@ Standing decisions from the owner. They override general best practice. Add new 
 | Date | Decision |
 |---|---|
 | 2026-11-26 | **AI Studio constraints:** CMS stays the source of truth; reuse the existing Leads module (no separate AI CRM or duplicate leads); anonymous chats create no lead and identifiable submission needs explicit consent; AI Insights live inside lead details, aggregate dashboard deferred; AI API budget $10/month, configurable up to $25; one economical provider first behind a provider-independent interface; public AI never gets unrestricted database, shell, email, network or CMS write access. Phase 00 = audit and plan only; its recommendations are proposals until approved. |
+| 2026-12-03 | AI consultation: sharing the project brief is never ticked by default, on the contact card as on booking. Page-aware entry points sit in the page's own flow; nothing floats or pops up. |
 
 ## Architecture, privacy and admin address (owner's Phase 01A.1 brief)
 

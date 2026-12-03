@@ -22,6 +22,8 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
   const [level, setLevel] = useState(0);
   const [partial, setPartial] = useState("");
   const [limit, setLimit] = useState(false);
+  /** the last turn held no words: said plainly, not as an error */
+  const [silent, setSilent] = useState(false);
   const stt = useRef<ReturnType<typeof mockTranscriber> | null>(null);
   const tts = useRef<ReturnType<typeof mockSpeaker> | null>(null);
   const heard = useRef("");
@@ -42,6 +44,7 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
   const opts = options === "loading" ? null : options;
   const ready = connected && !!opts?.enabled;
 
+  const interim = useRef("");
   // listening: reserve, transcribe until silence or the limit, settle
   const listening = voice.state === "listening";
   useEffect(() => {
@@ -50,7 +53,10 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
     let held: string | null = null;
     const from = Date.now();
     setPartial("");
+    setSilent(false);
     heard.current = "";
+    // what the previous turn heard is not this turn's
+    interim.current = "";
     const adapter = (stt.current = mockTranscriber(() => said.current()));
     void api.reserve("listen").then((r) => {
       if (gone) return r && api.settle(r.id, 0);
@@ -85,14 +91,16 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
     };
   }, [ready, listening, opts, api, dispatch]);
 
-  const interim = useRef("");
   interim.current = partial;
   useEffect(() => {
     if (!ready) return;
     if (voice.state === "stopped") dispatch({ type: "TRANSCRIBE" });
     if (voice.state === "transcribing") {
       const text = heard.current || interim.current;
-      dispatch(text ? { type: "TRANSCRIBED", text } : { type: "TRANSCRIPTION_FAILED" });
+      if (text) return dispatch({ type: "TRANSCRIBED", text });
+      // stopped before anything was said: back to the start, nothing failed
+      setSilent(true);
+      dispatch({ type: "CANCEL" });
     }
   }, [ready, voice.state, dispatch]);
 
@@ -132,6 +140,7 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
     unavailable: connected && options !== "loading" && !opts?.enabled,
     live: ready,
     limit,
+    silent,
     level,
     partial,
     spoken: opts?.tts === "device",

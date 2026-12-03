@@ -9,6 +9,11 @@ import { DEFAULT_SHARE_IMAGE } from "@/lib/share";
 import { contactChannels, PUBLISHED } from "@/lib/publishedContact";
 import { OFFICE_LIST } from "@/lib/offices";
 import JsonLd from "@/components/system/JsonLd";
+import AiHost from "@/components/ai-host/AiHost";
+import { bothFounders } from "@/lib/founders";
+
+// development only: a production build renders nothing here
+const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1";
 
 /**
  * Typography — Urbanist, self-hosted through next/font/local so Next emits
@@ -150,6 +155,7 @@ export default function RootLayout({
       */}
       <body suppressHydrationWarning>
         {children}
+        {AI ? <AiHost founders={bothFounders()} /> : null}
         <JsonLd data={ORG_JSON_LD} />
         <JsonLd data={WEBSITE_JSON_LD} />
       </body>

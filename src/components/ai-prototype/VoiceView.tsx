@@ -127,6 +127,11 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
           {engine.live ? "Test voice: your microphone is not used" : "Simulated voice: your microphone is not used"}
         </p>
 
+        {engine.silent && state === "ready" && !notice && (
+          <p role="status" data-nothing-heard className="mt-3 text-[14px] text-content">
+            Nothing was heard. Start again when you are ready, or type instead.
+          </p>
+        )}
         {engine.limit && !notice && (
           <p role="alert" className="mt-3 max-w-sm text-[13.5px] text-content">
             Voice time for now is used up. Everything continues in text.

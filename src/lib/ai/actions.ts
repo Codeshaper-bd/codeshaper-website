@@ -43,7 +43,7 @@ export type InquiryEvent =
   | { type: "RESET"; id: string };
 
 /** `id` stays the same for every try at one submission, so a repeat can never make a second lead. */
-export const newInquiry = (id = "inquiry"): Inquiry => ({ state: "draft", id, contact: noContact(), includeBrief: true, prepared: null, refusal: clear });
+export const newInquiry = (id = "inquiry"): Inquiry => ({ state: "draft", id, contact: noContact(), includeBrief: false, prepared: null, refusal: clear });
 
 export function inquiryReducer(m: Inquiry, e: InquiryEvent): Inquiry {
   if (m.state === "submitting") {
