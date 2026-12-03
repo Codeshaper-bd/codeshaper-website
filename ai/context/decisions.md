@@ -6,6 +6,7 @@ Standing decisions from the owner. They override general best practice. Add new 
 
 | Date | Decision |
 |---|---|
+| 2026-12-03 | **AI composer (UX03B):** a compact multiline box following ChatGPT's pattern in brand colours; microphone and a round live voice button at the bottom right, Send replacing live voice once there is text; no attachment or model controls. Unavailable voice stays visible, disabled, with the reason in words. |
 | 2026-12-03 | **AI consultation is one conversation (UX03), no Text/Voice/Avatar tabs.** Supersedes the separate voice screen. Composer: a microphone dictates into the box (editable, never sent by itself); a waveform button starts live voice with a compact orb above the composer, where a spoken turn **is sent when the visitor pauses** (said on screen). The avatar is only another look for live voice, offered only with an approved asset; the test head is never shown to visitors. |
 | 2026-11-26 | **Component refinement accepted for local integration**, subject to the owner's visual confirmation: commit, merge with the gateway, connect the conversation to the fake backend; contact, booking, brief extraction and voice stay simulated; add an accessible idle-expiry warning. Remote push (private only) and worktree removal need separate approval. No deployment, Phase 01D or change to main. |
 

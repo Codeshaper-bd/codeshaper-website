@@ -435,7 +435,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
         <VoiceDock engine={engine} typing={draft.trim().length > 0} />
 
         <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-          <Composer inputRef={input} value={draft} onChange={(v) => (engine.clearDictationError(), setDraft(v))} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} voice={accepted && engine.available ? engine : undefined} off={engine.off} onLive={talk} />
+          <Composer inputRef={input} value={draft} onChange={(v) => (engine.clearDictationError(), setDraft(v))} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} voice={accepted && engine.available ? engine : undefined} unavailable={engine.off ? "Voice is switched off in this test system, so dictation and live voice are unavailable. Typing works as usual." : undefined} onLive={talk} />
         </div>
 
         <p role="status" aria-live="polite" className="sr-only">

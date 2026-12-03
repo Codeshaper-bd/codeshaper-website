@@ -117,9 +117,6 @@
 @keyframes breathe { 50% { transform: scale(1.04); } }
 @keyframes turn { to { transform: rotate(1turn); } }
 
-/* the way into live voice, a little more present while the box is empty */
-.talk { background: var(--color-brand-soft); color: var(--color-content) !important; }
-
 @media (max-height: 540px) {
   .orb { width: 52px; }
 }
