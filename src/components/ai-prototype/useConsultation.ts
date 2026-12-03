@@ -28,7 +28,7 @@ export type Reply = {
   /** opened by a button, not answered by the assistant */
   local?: boolean;
   // ── only with the gateway connected ──
-  requestId?: string;
+  page?: string; requestId?: string;
   /** what the server says may be done about a failure */
   retry?: "same_id" | "new_attempt" | "none";
   /** the words came from the test service */

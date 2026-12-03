@@ -78,8 +78,8 @@ test("stopping asks the server to cancel and does not claim it cost nothing", as
 
 test("the session is asked for with the accepted notice, and an expired one is reported", async () => {
   const { client, sent } = setup(json({ session: { turns_left: 20 } }, 201), json({ error: { code: "session_expired", retryable: false, retry: "none" } }, 401));
-  assert.equal((await client.start("dev-2026-11-26")).ok, true);
-  assert.deepEqual(sent[0].body, { notice_version: "dev-2026-11-26" });
+  assert.equal((await client.start("dev-2026-12-03")).ok, true);
+  assert.deepEqual(sent[0].body, { notice_version: "dev-2026-12-03" });
   assert.equal((await client.send("Hello")).error.code, "session_expired");
 });
 

@@ -120,9 +120,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     const visitor = nextId.current++;
     const id = nextId.current++;
     const requestId = crypto.randomUUID();
-    setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId }]);
-    // the address at the moment of asking, so an earlier page never follows the visitor
-    void deliver(id, { requestId, said: forAssistant, page: page() });
+    // the address at the moment of asking: another try reads the same page, a new question reads the new one
+    const asked = page();
+    setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId, page: asked }]);
+    void deliver(id, { requestId, said: forAssistant, page: asked });
     return true;
   };
 
@@ -137,7 +138,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     patch(id, { state: "thinking", text: "", problem: undefined, response: undefined, requestId });
     void (async () => {
       if (expired) await start(true);
-      await deliver(id, { requestId, said: m.asked, page: page(), retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
+      await deliver(id, { requestId, said: m.asked, page: m.page, retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
     })();
   };
 

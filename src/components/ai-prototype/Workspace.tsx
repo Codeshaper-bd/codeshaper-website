@@ -247,9 +247,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     }
     if (chat.send(text) && text === draft) setDraft("");
   };
-  /** The inline contact and booking steps. No AI is involved, so they work before the note is accepted. */
+  /** Contact and booking. Before the note is accepted, a connected window opens the website's contact page instead. */
   const step = (kind: "contact" | "booking") => {
     setMenu(false);
+    // connected, nothing can be sent without a session, and a session starts only on agreement: the site's own form
+    if (chat.live && !accepted) return void window.open("/contact", "_blank", "noopener");
     if (!accepted) setView("text");
     chat.open(kind);
   };
@@ -291,6 +293,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
           : "In this prototype my replies are scripted and nothing you write or say leaves your browser. Please leave out anything confidential."}{" "}
         I can&rsquo;t agree a price, a date or a contract.
       </p>
+      {chat.live && (
+        <p className={`mt-2 ${BODY}`}>
+          If you are reading a page of this website, its address may be sent with your message so that I can answer about it, and is erased with the conversation. You can switch that off below.
+        </p>
+      )}
       {refused && (
         <p role="alert" data-refused={refused} className="mt-2 text-[14px] text-content">
           {refused === "ai_disabled" ? "The assistant is switched off." : refused === "rate_limited" ? "Too many new conversations for now. Try again later." : "The assistant cannot be reached right now."} You can still contact the team.
@@ -468,7 +475,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
         {/* the same box all the way: the hero's, now where the conversation is written */}
         {chat.live && accepted && <SessionNotice live={chat.live} />}
 
-        {about && accepted && (
+        {about && (
           <p data-page-context className="mx-auto flex w-full max-w-[800px] shrink-0 items-center gap-2 px-4 text-[12.5px] text-content-muted sm:px-7">
             <span className="min-w-0 truncate">Reading with you: {about.title}</span>
             <button type="button" className="min-h-8 shrink-0 font-semibold text-content underline decoration-border-strong underline-offset-4 pointer-coarse:min-h-11" onClick={() => (setUnused(path), announce("The assistant will not use this page"))}>

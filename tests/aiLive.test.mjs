@@ -50,7 +50,7 @@ test("an unreadable time never means a session that cannot expire", () => {
 });
 
 test("the notice version is the CMS's", () => {
-  assert.equal(NOTICE_VERSION, "dev-2026-11-26");
+  assert.equal(NOTICE_VERSION, "dev-2026-12-03");
 });
 
 test("the client renews the session, and names a new attempt before sending it", async () => {

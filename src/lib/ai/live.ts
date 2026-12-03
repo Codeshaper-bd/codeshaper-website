@@ -5,7 +5,7 @@
 import type { AssistantResponse, ErrorCode, ResponseError } from "./contract";
 
 /** Must match codeshaper-cms config/ai.php `sessions.notice_version`: it records which note was accepted. */
-export const NOTICE_VERSION = "dev-2026-11-26";
+export const NOTICE_VERSION = "dev-2026-12-03";
 
 export type Outcome =
   | { state: "done" }

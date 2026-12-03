@@ -96,7 +96,7 @@ test("only the expected fields, sizes and methods pass", async () => {
 
 test("the session token goes into a locked-down cookie and never into the page", async () => {
   const { gateway, sent } = setup(() => json({ session_token: TOKEN, session }, 201));
-  const r = await gateway("session.create", request("session", { body: { notice_version: "dev-2026-11-26" } }));
+  const r = await gateway("session.create", request("session", { body: { notice_version: "dev-2026-12-03" } }));
   assert.equal(r.status, 201);
   assert.deepEqual(await r.json(), { session });
   assert.equal(r.headers.get("set-cookie"), `__Host-cs_ai=${TOKEN}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`);
