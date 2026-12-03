@@ -6,7 +6,7 @@ import { createVoiceClient, type VoiceOptions } from "@/lib/voice/client";
 import { askMicrophone, microphoneSupported, record, watch, type Recording } from "@/lib/voice/microphone";
 import { playReply, unlockAudio, type Player } from "@/lib/voice/player";
 import { base64, createBargeIn } from "@/lib/voice/wav";
-import type { Viseme } from "@/lib/voice/visemes";
+import { at, estimate, type Viseme, type VisemeFrame } from "@/lib/voice/visemes";
 import type { VoiceEvent, VoiceModel } from "@/lib/ai/voiceMachine";
 
 /**
@@ -38,6 +38,8 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
   const stt = useRef<ReturnType<typeof mockTranscriber> | null>(null);
   const tts = useRef<ReturnType<typeof mockSpeaker> | null>(null);
   const heard = useRef("");
+  /** lips for the voices that report no timing: worked out from the spelling */
+  const guess = useRef<{ frames: VisemeFrame[]; from: number } | null>(null);
   const said = useRef(sample);
   said.current = sample;
 
@@ -193,12 +195,14 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
       // out of voice time: the reply is on screen as text
       if (!r) return setLimit(true);
       held = r.id;
+      guess.current = { frames: estimate(text), from: performance.now() };
       adapter.speak(text, { level: setLevel, done: () => dispatch({ type: "DONE" }) });
       window.setTimeout(() => !gone && (adapter.stop(), dispatch({ type: "DONE" })), r.seconds * 1000);
     });
     return () => {
       gone = true;
       adapter.stop();
+      guess.current = null;
       setLevel(0);
       if (held) api.settle(held, (Date.now() - from) / 1000);
     };
@@ -238,8 +242,10 @@ export function useVoiceEngine({ connected, active, voice, dispatch, sample, rep
     unlock: () => void unlockAudio(),
     askMicrophone,
     /** the mouth shape being heard now, for the avatar */
-    mouth: (): Viseme => player.current?.mouth() ?? "rest",
+    mouth: (): Viseme => player.current?.mouth() ?? (guess.current ? at(guess.current.frames, performance.now() - guess.current.from) : "rest"),
     avatar: !!opts?.avatar,
+    avatarModel: opts?.avatar_model ?? null,
+    avatarLow: opts?.avatar_quality === "low",
     finish: () => (real ? dispatch({ type: "STOP" }) : stt.current?.finish()),
   };
 }

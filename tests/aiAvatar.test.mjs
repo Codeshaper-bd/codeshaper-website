@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createTestHead } from "../src/lib/avatar/testHead.ts";
 import { blink, ease, face, gaze, REQUIRED_MORPHS } from "../src/lib/avatar/behaviour.ts";
 import { problems } from "../src/lib/avatar/asset.ts";
 import { adapt, startTier } from "../src/lib/avatar/quality.ts";
@@ -60,4 +61,13 @@ test("weak devices never load it, and slow frames only step down", () => {
   assert.equal(adapt("high", slow), "low");
   assert.equal(adapt("low", slow), "off");
   assert.equal(adapt("low", Array(60).fill(10)), "low");
+});
+
+test("the test head carries every face shape, and the mouth shapes really move it", () => {
+  const { root, eyes, lids } = createTestHead(48);
+  const head = root.children[0];
+  assert.deepEqual(Object.keys(head.morphTargetDictionary).sort(), REQUIRED_MORPHS);
+  const moved = (name) => head.geometry.morphAttributes.position[head.morphTargetDictionary[name]].array.some((v) => Math.abs(v) > 0.005);
+  for (const name of ["jawOpen", "mouthClose", "mouthFunnel", "mouthPucker", "mouthSmileLeft", "mouthStretchRight", "browInnerUp"]) assert.ok(moved(name), name);
+  assert.deepEqual([eyes.length, lids.length], [2, 2]);
 });

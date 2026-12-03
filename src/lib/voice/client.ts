@@ -1,12 +1,16 @@
 /** The browser's side of voice settings and its budget (through this website to the CMS). No imports. */
-export type VoiceOptions = { enabled: boolean; stt: "mock" | "server" | "unavailable"; tts: "mock" | "device" | "server"; language: "en" | "bn" | "multi"; utterance_seconds: number; silence_ms: number; avatar: boolean };
+export type VoiceOptions = { enabled: boolean; stt: "mock" | "server" | "unavailable"; tts: "mock" | "device" | "server"; language: "en" | "bn" | "multi"; utterance_seconds: number; silence_ms: number; avatar: boolean; avatar_model: { path: string; sha256: string } | null; avatar_quality: "auto" | "low" };
 export type Reservation = { id: string; seconds: number };
 
 export function parseOptions(v: unknown): VoiceOptions | null {
   const o = v as Record<string, unknown> | null;
   const one = <T extends string>(x: unknown, list: readonly T[]): x is T => list.includes(x as T);
   if (!o || typeof o.enabled !== "boolean" || !one(o.stt, ["mock", "server", "unavailable"] as const) || !one(o.tts, ["mock", "device", "server"] as const) || !one(o.language, ["en", "bn", "multi"] as const) || !Number.isInteger(o.utterance_seconds) || !Number.isInteger(o.silence_ms) || typeof o.avatar !== "boolean") return null;
-  return { enabled: o.enabled, stt: o.stt, tts: o.tts, language: o.language, utterance_seconds: o.utterance_seconds as number, silence_ms: o.silence_ms as number, avatar: o.avatar };
+  const m = o.avatar_model as { path?: unknown; sha256?: unknown } | null | undefined;
+  const model = m && typeof m.path === "string" && /^\/ai\/avatar\/[a-z0-9._-]+\.glb$/i.test(m.path) && typeof m.sha256 === "string" && /^[a-f0-9]{64}$/.test(m.sha256) ? { path: m.path, sha256: m.sha256 } : null;
+  // a model named but not acceptable means no avatar at all, never a stand-in
+  const avatar = o.avatar && !(m && !model);
+  return { avatar_model: model, avatar_quality: o.avatar_quality === "low" ? "low" : "auto", enabled: o.enabled, stt: o.stt, tts: o.tts, language: o.language, utterance_seconds: o.utterance_seconds as number, silence_ms: o.silence_ms as number, avatar };
 }
 
 export type Marks = { chars: string[]; starts: number[]; ends: number[] };

@@ -7,6 +7,7 @@ import type { VoiceEvent, VoiceModel, VoiceState } from "@/lib/ai/voiceMachine";
 import { AREA, FIELD_LABEL, GHOST, LINK, PRIMARY, SECONDARY } from "./ui";
 import type { Consultation, Reply } from "./useConsultation";
 import VoiceVisual, { type VoiceStyle } from "./VoiceVisual";
+import AvatarStage from "./AvatarStage";
 import type { VoiceEngine } from "./useVoiceEngine";
 
 /**
@@ -50,9 +51,11 @@ type Props = {
   onBook: () => void;
   onText: (draft?: string) => void;
   engine: VoiceEngine;
+  /** show the face instead of the abstract visual; the conversation and the voice are the same */
+  avatar: boolean;
 };
 
-export default function VoiceView({ voice, dispatch, chat, look, failTranscription, denyMicrophone, notice, step, onBook, onText, engine }: Props) {
+export default function VoiceView({ voice, dispatch, chat, look, failTranscription, denyMicrophone, notice, step, onBook, onText, engine, avatar }: Props) {
   const { state } = voice;
   const [seconds, setSeconds] = useState(0);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
@@ -123,11 +126,17 @@ export default function VoiceView({ voice, dispatch, chat, look, failTranscripti
   // cards appear once the visitor is no longer speaking or checking words
   const showStep = !!step && (spoken || state === "ready");
   const size = state === "review" || transcriptOpen || showStep ? "compact" : spoken ? "medium" : "full";
+  const visual = <VoiceVisual look={look} state={state} size={size} level={engine.live && (state === "listening" || spoken) ? engine.level : undefined} />;
 
   return (
     <div ref={main} data-voice={state} data-lenis-prevent className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
       <div data-stacked={showStep} className="mx-auto flex w-full max-w-[720px] flex-1 flex-col items-center justify-center px-5 py-5 text-center [@media(max-height:540px)]:justify-start data-[stacked=true]:justify-start">
-        {!notice && <VoiceVisual look={look} state={state} size={size} level={engine.live && (state === "listening" || spoken) ? engine.level : undefined} />}
+        {!notice &&
+          (avatar && engine.avatar ? (
+            <AvatarStage state={state} size={size} model={engine.avatarModel} low={engine.avatarLow} mouth={engine.mouth} fallback={visual} />
+          ) : (
+            visual
+          ))}
         <p className="mt-3 inline-flex items-center gap-2 text-[12.5px] font-medium text-content-muted">
           <span aria-hidden className="h-1.5 w-1.5 rounded-full border border-content-muted" />
           {engine.real ? (state === "listening" ? "Your microphone is on" : "Test service") : engine.live ? "Test voice: your microphone is not used" : "Simulated voice: your microphone is not used"}

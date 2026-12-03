@@ -84,6 +84,8 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const [refused, setRefused] = useState<Problem | null>(null);
   const [starting, setStarting] = useState(false);
   const [view, setView] = useState<"text" | "voice">("text");
+  /** voice with a face: the same conversation and the same voice */
+  const [faceOn, setFaceOn] = useState(false);
   const [voice, dispatch] = useReducer(voiceReducer, initialVoice);
   const [draft, setDraft] = useState("");
   /** the first-use note has been read; the visitor's first words wait until then */
@@ -349,18 +351,25 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
             </span>
             {/* phones: the composer's microphone and the voice screen's "Switch to text" do this */}
             <div role="group" aria-label="How to talk" className="hidden shrink-0 rounded-[11px] bg-white/75 p-0.5 ring-1 ring-border sm:flex">
-              {([["text", "Text", MessageSquareText], ["voice", "Voice", Mic]] as const).map(([v, label, Icon]) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={view === v}
-                  onClick={() => (v === "text" ? showText() : toVoice())}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 font-urbanist text-[13px] font-semibold transition-colors pointer-coarse:h-10 ${view === v ? "bg-content text-surface" : "text-content-muted hover:text-content"}`}
-                >
-                  <Icon size={15} aria-hidden />
-                  {label}
-                </button>
-              ))}
+              {([["text", "Text", MessageSquareText], ["voice", "Voice", Mic], ...(engine.avatar ? ([["avatar", "Avatar", UserRound]] as const) : [])] as const).map(([v, label, Icon]) => {
+                const on = v === "text" ? view === "text" : view === "voice" && (v === "avatar") === (faceOn && engine.avatar);
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      if (v === "text") return showText();
+                      setFaceOn(v === "avatar");
+                      toVoice();
+                    }}
+                    className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 font-urbanist text-[13px] font-semibold transition-colors pointer-coarse:h-10 ${on ? "bg-content text-surface" : "text-content-muted hover:text-content"}`}
+                  >
+                    <Icon size={15} aria-hidden />
+                    {label}
+                  </button>
+                );
+              })}
             </div>
             <span className="flex shrink-0 items-center justify-end gap-0.5 sm:flex-1">
               <button type="button" className={HEAD_LINK} onClick={() => step("contact")}>
@@ -398,6 +407,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                 {view === "text" ? <Mic size={16} aria-hidden /> : <MessageSquareText size={16} aria-hidden />}
                 {view === "text" ? "Voice mode" : "Text mode"}
               </button>
+              {view === "voice" && engine.avatar && (
+                <button type="button" className={`${MENU_ITEM} sm:hidden`} onClick={pick(() => setFaceOn((o) => !o))}>
+                  <UserRound size={16} aria-hidden /> {faceOn ? "Hide the avatar" : "Show the avatar"}
+                </button>
+              )}
               <fieldset className="mt-1 border-t border-border px-2.5 pb-1 pt-2.5 text-[13px]">
                 <legend className="sr-only">Prototype controls</legend>
                 <p aria-hidden className="font-urbanist text-[12px] font-bold uppercase tracking-[0.1em] text-content-muted">Prototype controls</p>
@@ -433,6 +447,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
           {view === "voice" ? (
             <VoiceView
               engine={engine}
+              avatar={faceOn}
               voice={voice}
               dispatch={dispatch}
               chat={chat}

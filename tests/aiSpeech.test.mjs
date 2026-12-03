@@ -33,7 +33,7 @@ test("real character timing drives the mouth, in any script", () => {
 });
 
 test("speech answers are checked before they are used", () => {
-  const options = { enabled: true, stt: "server", tts: "server", language: "bn", utterance_seconds: 30, silence_ms: 1500, avatar: false };
+  const options = { enabled: true, stt: "server", tts: "server", language: "bn", utterance_seconds: 30, silence_ms: 1500, avatar: false, avatar_model: null, avatar_quality: "auto" };
   assert.deepEqual(parseOptions({ ...options, extra: 1 }), options);
   assert.equal(parseOptions({ ...options, stt: "browser" }), null);
   const part = { audio: "bXAz", mime: "audio/mpeg", marks: { chars: ["a"], starts: [0], ends: [0.1] }, text: "a", part: 0, parts: 1 };
@@ -42,6 +42,14 @@ test("speech answers are checked before they are used", () => {
   assert.equal(parseSpeech({ ...part, mime: "text/html" }), null);
   assert.equal(parseSpeech({ ...part, parts: 99 }), null);
   assert.equal(parseTranscript({ text: "x".repeat(2000) }), null);
+});
+
+test("an avatar file that is not acceptable means no avatar, never a stand-in", () => {
+  const base = { enabled: true, stt: "mock", tts: "mock", language: "en", utterance_seconds: 30, silence_ms: 1500, avatar: true };
+  assert.equal(parseOptions(base).avatar, true);
+  const model = { path: "/ai/avatar/head.glb", sha256: "a".repeat(64) };
+  assert.deepEqual(parseOptions({ ...base, avatar_model: model }).avatar_model, model);
+  for (const bad of [{ ...model, path: "https://elsewhere.test/head.glb" }, { ...model, sha256: "x" }]) assert.equal(parseOptions({ ...base, avatar_model: bad }).avatar, false);
 });
 
 test("a failed speech call is simply nothing, so the screen falls back to text", async () => {
