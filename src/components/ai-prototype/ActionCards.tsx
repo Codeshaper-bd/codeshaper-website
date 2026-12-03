@@ -232,7 +232,7 @@ const when = (iso: string, zone: string) => show(iso, zone, { weekday: "short", 
 
 type Calendar = Extract<Proposal, { type: "booking_calendar" }>;
 
-export function BookingCard({ actions, calendar: scripted }: { actions: Actions; calendar: Calendar }) {
+export function BookingCard({ actions, calendar: scripted, brief }: { actions: Actions; calendar: Calendar; brief: BriefFields }) {
   const { booking, book, confirmations, timeZone, setTimeZone, live, loadAvailability, calendar: served, meeting: made } = actions;
   // connected: the server's times (in UTC, shown in the visitor's zone) and its meeting type; scripted: the demonstration data
   const calendar: Calendar = live && served.value ? { type: "booking_calendar", demo: true, duration_minutes: served.value.meeting_type.minutes, days: served.value.days } : scripted;
@@ -257,8 +257,10 @@ export function BookingCard({ actions, calendar: scripted }: { actions: Actions;
   const title = { picking: "Choose a time", details: "Your details", preparing: "Checking the time", reviewing: "Check the meeting", submitting: "Booking", confirmed: `Booked${sim}`, failed: "The booking did not go through" }[booking.state];
   const final = booking.refusal.code === "final";
   const start = made?.start ?? booking.slot;
+  const attached = booking.prepared?.preview.brief;
+  const shared = !booking.includeBrief ? "" : live ? (attached ? Object.entries(attached.fields).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join("; ") : v}`).join("\n") : "Nothing noted yet") : briefToText(brief);
   const meeting: [string, string][] = booking.slot
-    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call${simulated ? " (demonstration)" : ""}`], ["With your details", `${c.name} · ${c.email}`]]
+    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call${simulated ? " (demonstration)" : ""}`], ["With your details", `${c.name} · ${c.email}`], ...(shared ? ([["Project brief", shared]] as [string, string][]) : [])]
     : [];
 
   if (booking.state === "confirmed" && confirmations.booking && start) {
@@ -340,6 +342,12 @@ export function BookingCard({ actions, calendar: scripted }: { actions: Actions;
             <Input id="ai-booking-name" label="Name" autoComplete="name" value={c.name} error={errors.name} onChange={set("name")} />
             <Input id="ai-booking-email" label="Email" type="email" autoComplete="email" value={c.email} error={errors.email} onChange={set("email")} />
           </div>
+          {(live || hasBrief(brief)) && (
+            <label className="mt-1.5 flex min-h-9 items-center gap-2 text-[13.5px] text-content max-sm:min-h-11 pointer-coarse:min-h-11">
+              <input type="checkbox" className="h-4 w-4 accent-[#0b0f19]" checked={booking.includeBrief} onChange={(e) => book({ type: "INCLUDE_BRIEF", value: e.target.checked })} />
+              Share the project brief with the team (optional)
+            </label>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
             <button type="submit" className={PRIMARY}>
               Review booking

@@ -29,7 +29,7 @@ export const ACTION_ERRORS = [
   "expired", "already_done", "too_many_actions", "conflict", "not_found", "session_expired", "rate_limited", "unavailable", "forbidden", "invalid_response",
 ] as const;
 export type ActionErrorCode = (typeof ACTION_ERRORS)[number];
-export type ActionError = { code: ActionErrorCode; retryable: boolean; retry: "none" | "same_id" | "new_attempt"; fields?: Record<string, string>; availability?: Availability; action?: ActionView };
+export type ActionError = { code: ActionErrorCode; retryable: boolean; retry: "none" | "same_id" | "new_attempt"; fields?: Record<string, string>; availability?: Availability; action?: ActionView; notified?: boolean };
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -117,5 +117,6 @@ export function parseActionError(v: unknown): ActionError | null {
   }
   if (e.availability !== undefined) out.availability = parseAvailability(e.availability) ?? undefined;
   if (e.action !== undefined) out.action = parseAction(e.action) ?? undefined;
+  if (typeof e.notified === "boolean") out.notified = e.notified;
   return out;
 }

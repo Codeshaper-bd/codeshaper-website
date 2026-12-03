@@ -89,7 +89,7 @@ export function Steps({ reply, cards, actions, held }: { reply: Reply; cards: Ca
         p.type === "contact_capture" ? (
           <ContactCard key={`contact-${actions.round}`} actions={actions} brief={cards.brief} />
         ) : p.type === "booking_calendar" ? (
-          <BookingCard key={`booking-${actions.round}`} actions={actions} calendar={p} />
+          <BookingCard key={`booking-${actions.round}`} actions={actions} calendar={p} brief={cards.brief} />
         ) : null,
       )}
     </div>

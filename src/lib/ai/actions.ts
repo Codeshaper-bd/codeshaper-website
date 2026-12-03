@@ -77,9 +77,10 @@ export function inquiryReducer(m: Inquiry, e: InquiryEvent): Inquiry {
 }
 
 // ── booking ────────────────────────────────────────────────────────────────
-export type Booking = { state: "picking" | "details" | "preparing" | "reviewing" | "submitting" | "confirmed" | "failed"; id: string; slot: string | null; taken: string[]; contact: Contact; prepared: Prepared | null; refusal: Refusal };
+export type Booking = { state: "picking" | "details" | "preparing" | "reviewing" | "submitting" | "confirmed" | "failed"; id: string; slot: string | null; taken: string[]; contact: Contact; includeBrief: boolean; prepared: Prepared | null; refusal: Refusal };
 export type BookingEvent =
   | { type: "PICK"; slot: string }
+  | { type: "INCLUDE_BRIEF"; value: boolean }
   | { type: "CHANGE"; field: ContactField; value: string }
   | { type: "REVIEW"; remote?: boolean }
   | { type: "EDIT" | "CHANGE_TIME" | "CONFIRM" }
@@ -88,7 +89,7 @@ export type BookingEvent =
   | { type: "RESULT"; outcome: "ok" | "slot_taken" | "failed"; problem?: string; code?: string }
   | { type: "RESET"; id: string };
 
-export const newBooking = (id = "booking"): Booking => ({ state: "picking", id, slot: null, taken: [], contact: noContact(), prepared: null, refusal: clear });
+export const newBooking = (id = "booking"): Booking => ({ state: "picking", id, slot: null, taken: [], contact: noContact(), includeBrief: false, prepared: null, refusal: clear });
 
 export function bookingReducer(m: Booking, e: BookingEvent): Booking {
   if (e.type === "RESET" && m.state !== "submitting") return newBooking(e.id);
@@ -104,6 +105,8 @@ export function bookingReducer(m: Booking, e: BookingEvent): Booking {
   switch (e.type) {
     case "PICK":
       return (m.state === "picking" || m.state === "details") && !m.taken.includes(e.slot) ? { ...m, state: "details", slot: e.slot, prepared: null, refusal: clear } : m;
+    case "INCLUDE_BRIEF":
+      return m.state === "preparing" ? m : { ...m, state: m.slot ? "details" : "picking", includeBrief: e.value, prepared: null, refusal: clear };
     case "CHANGE":
       return { ...m, state: m.slot ? "details" : "picking", contact: { ...m.contact, [e.field]: e.value }, prepared: null, refusal: clear };
     case "REVIEW":

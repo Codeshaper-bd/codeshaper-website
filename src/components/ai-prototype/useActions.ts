@@ -27,13 +27,13 @@ export function explain(e: ActionError): { text: string; final: boolean } {
     case "booking_unavailable":
       return { text: "The calendar is not available right now. Nothing was booked and your details are kept.", final: false };
     case "needs_team":
-      return { text: "We could not confirm this booking, and we will not try again by ourselves in case it was made. Please write to the team so nothing is booked twice.", final: true };
+      return { text: e.notified ? "We could not confirm this booking, so we will not try again in case it was made. The team has your details and will check. Please do not book again." : "We could not confirm this booking, and we will not try again in case it was made. Please write to the team so nothing is booked twice.", final: true };
     case "in_progress":
       return { text: "This is still being processed. Try again in a moment.", final: false };
     case "too_many_actions":
       return { text: "You have reached the limit for this conversation. Please use the contact page.", final: true };
     case "session_expired":
-      return { text: "This conversation has ended, so nothing was sent. Please use the contact page.", final: true };
+      return { text: "This conversation has ended, so we cannot check here what happened. If no confirmation email arrives, please use the contact page.", final: true };
     case "rate_limited":
       return { text: "Too many attempts. Please wait a few minutes.", final: false };
     case "expired":
@@ -135,7 +135,7 @@ export function useActions(announce: (text: string) => void, live = false) {
   useEffect(() => {
     if (!live || booking.state !== "preparing" || !booking.slot || !calendar.value) return;
     let gone = false;
-    void api.prepare({ action_id: booking.id, kind: "booking", contact: { name: booking.contact.name, email: booking.contact.email, phone: "", message: "" }, include_brief: false, slot: booking.slot, timezone: timeZone, meeting_type: calendar.value.meeting_type.id }).then((r) => {
+    void api.prepare({ action_id: booking.id, kind: "booking", contact: { name: booking.contact.name, email: booking.contact.email, phone: "", message: "" }, include_brief: booking.includeBrief, slot: booking.slot, timezone: timeZone, meeting_type: calendar.value.meeting_type.id }).then((r) => {
       if (gone) return;
       if (r.ok && r.value.approval && r.value.preview) book({ type: "PREPARED", prepared: { approval: r.value.approval, preview: r.value.preview } });
       else if (r.ok) book({ type: "REFUSED", problem: "This was already booked.", code: "already_done" });
@@ -147,7 +147,7 @@ export function useActions(announce: (text: string) => void, live = false) {
     return () => {
       gone = true;
     };
-  }, [live, api, booking.state, booking.id, booking.slot, booking.contact, timeZone, calendar.value]);
+  }, [live, api, booking.state, booking.id, booking.slot, booking.contact, booking.includeBrief, timeZone, calendar.value]);
 
   useEffect(() => {
     if (!live || booking.state !== "submitting" || !booking.prepared) return;
