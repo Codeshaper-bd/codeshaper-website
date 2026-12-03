@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Mic, MicOff, Sparkles, UserRound, X } from "lucide-react";
+import { Mic, Sparkles, UserRound } from "lucide-react";
 import AvatarStage from "./AvatarStage";
 import Orb, { type OrbState } from "./Orb";
 import { LINK, META, PRIMARY, SECONDARY } from "./ui";
@@ -31,7 +31,7 @@ export function MicrophoneConsent({ engine, onCancel }: { engine: VoiceEngine; o
   );
 }
 
-/** Live voice, above the message box: the conversation stays where it is, and typing still works. */
+/** Live voice, above the message box (mute and end sit in the box): the conversation stays where it is, and typing still works. */
 export default function VoiceDock({ engine, typing }: { engine: VoiceEngine; typing: boolean }) {
   const { live } = engine;
   const [face, setFace] = useState(false);
@@ -72,10 +72,6 @@ export default function VoiceDock({ engine, typing }: { engine: VoiceEngine; typ
         <span className="[@media(max-height:540px)]:hidden"> · What you say is sent when you pause</span>
       </p>
       <div className="mt-1.5 flex flex-wrap items-center justify-center gap-1.5">
-        {live.phase !== "error" && <button type="button" className={SECONDARY} aria-pressed={live.muted} onClick={engine.toggleMute} title={live.muted ? "Turn the microphone on" : "Mute the microphone"}>
-          {live.muted ? <MicOff size={15} aria-hidden /> : <Mic size={15} aria-hidden />}
-          {live.muted ? "Unmute" : "Mute"}
-        </button>}
         {live.phase === "speaking" && <button type="button" className={SECONDARY} onClick={engine.interrupt} title="Stop the reply and speak">Interrupt</button>}
         {live.phase === "listening" && !live.muted && !typing && <button type="button" className={SECONDARY} onClick={engine.stopTurn} title="Send what you have said">Done speaking</button>}
         {canTap && <button type="button" className={SECONDARY} onClick={engine.listen}>Speak again</button>}
@@ -85,9 +81,6 @@ export default function VoiceDock({ engine, typing }: { engine: VoiceEngine; typ
             {face ? "Orb" : "Avatar"}
           </button>
         )}
-        <button type="button" className={PRIMARY} onClick={engine.endLive} title="Back to typing">
-          <X size={15} aria-hidden /> End voice
-        </button>
       </div>
     </section>
   );

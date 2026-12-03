@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { ArrowUp, AudioLines, Check, Mic, Square, X } from "lucide-react";
+import { ArrowUp, AudioLines, Check, Mic, MicOff, Square, X } from "lucide-react";
 import { MicrophoneConsent } from "./VoiceDock";
 import type { VoiceEngine } from "./useVoiceEngine";
 import Waveform from "./Waveform";
@@ -43,6 +43,8 @@ export default function Composer({ inputRef, value, onChange, busy, waiting, foo
   const written = value.trim().length > 0;
   const ready = written && !busy;
   const live = !!voice && voice.live.phase !== "off";
+  // the conversation has started (the permission question has its own "Not now")
+  const talking = live && voice.live.phase !== "permission";
   const noMic = !!unavailable || (!!voice && !voice.canListen);
   const why = unavailable ?? (voice && !voice.canListen ? "This browser or service cannot listen, so dictation and live voice are unavailable. Please type." : undefined);
   const dictation = voice?.dictation ?? "off";
@@ -115,6 +117,11 @@ export default function Composer({ inputRef, value, onChange, busy, waiting, foo
             className="block min-h-[52px] w-full resize-none bg-transparent px-2.5 py-1.5 text-[15px] leading-[1.5] text-content placeholder:text-content-muted max-sm:text-[16px] [@media(max-height:540px)]:min-h-9"
           />
           <div data-composer-actions className="flex items-center justify-end gap-1.5">
+          {talking && voice.live.phase !== "error" && (
+            <button type="button" onClick={voice.toggleMute} aria-pressed={voice.live.muted} aria-label={voice.live.muted ? "Unmute" : "Mute"} title={voice.live.muted ? "Turn the microphone on" : "Mute the microphone"} className={`${ICON} !rounded-full ${voice.live.muted ? "!bg-brand-soft !text-brand" : ""}`}>
+              {voice.live.muted ? <MicOff size={18} aria-hidden /> : <Mic size={18} aria-hidden />}
+            </button>
+          )}
           {!live && (
             <button type="button" onClick={voice?.startDictation} disabled={!voice || noMic} aria-label="Dictate" aria-describedby={why ? "ai-voice-why" : undefined} title={why ?? (voice ? "Dictate into the message box" : "Dictation is available once you agree")} className={`${ICON} !rounded-full disabled:cursor-not-allowed disabled:opacity-40`}>
               <Mic size={18} aria-hidden />
@@ -134,6 +141,11 @@ export default function Composer({ inputRef, value, onChange, busy, waiting, foo
                 <AudioLines size={19} aria-hidden />
               </button>
             )
+          )}
+          {talking && (
+            <button type="button" onClick={voice.endLive} aria-label="End voice" title="Back to typing" className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-[13.5px] font-semibold text-white transition-[filter] hover:brightness-110 max-sm:h-11 pointer-coarse:h-11">
+              <X size={15} strokeWidth={2.4} aria-hidden /> End
+            </button>
           )}
           </div>
             </>
