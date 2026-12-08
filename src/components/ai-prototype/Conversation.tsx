@@ -5,7 +5,7 @@ import { ArrowDown, Check, Copy, RotateCcw, Square, Volume2 } from "lucide-react
 import type { VoiceEngine } from "./useVoiceEngine";
 import MarkSvg from "@/components/brand/MarkSvg";
 import { BRIEF_LABELS } from "@/lib/ai/contract";
-import { splitQuestion, visibleWhileStreaming } from "@/lib/ai/present";
+import { splitQuestion, visibleWhileStreaming, plainText } from "@/lib/ai/present";
 import Card, { type CardActions } from "./Cards";
 import { BODY, CHIP, GHOST, ICON, META, PRIMARY, TITLE } from "./ui";
 import { BookingCard, ContactCard } from "./ActionCards";
@@ -173,7 +173,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
   const components = done ? cardsOf(reply) : [];
   const carries = components.length > 0 || (done && !!reply.proposals?.length);
   // with something to show, the question moves below it, where the visitor will answer it
-  const { lead, question } = carries ? splitQuestion(reply.text) : { lead: reply.state === "streaming" ? visibleWhileStreaming(reply.text) : reply.text, question: null };
+  // some models write Markdown: it is shown as plain lines, never as raw symbols
+  const text = plainText(reply.text);
+  const { lead, question } = carries ? splitQuestion(text) : { lead: reply.state === "streaming" ? visibleWhileStreaming(text) : text, question: null };
   const offered = done ? [...(reply.response?.actions ?? []), ...(reply.simulated?.actions ?? [])] : [];
   const suggestions = latest && !chat.busy ? offered.filter((a) => a.type === "suggest_reply") : [];
   // a button a card already offers is not offered twice
@@ -258,7 +260,7 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
       {done && reply.synthetic && <p className={`mt-1 ${META}`}>Synthetic reply from the test service{reply.response?.replayed ? " (saved copy, not charged again)" : ""}.</p>}
       {done && !reply.local && (
         <div className="mt-1 flex flex-wrap items-center">
-          <CopyButton text={reply.text} />
+          <CopyButton text={plainText(reply.text)} />
           {voice && <ReadAloud reply={reply} voice={voice} />}
         </div>
       )}

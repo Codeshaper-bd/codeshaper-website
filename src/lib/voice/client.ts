@@ -14,17 +14,17 @@ export function parseOptions(v: unknown): VoiceOptions | null {
 }
 
 export type Marks = { chars: string[]; starts: number[]; ends: number[] };
-export type SpeechPart = { audio: string; mime: "audio/mpeg"; marks: Marks | null; text: string; part: number; parts: number };
+export type SpeechPart = { audio: string; mime: "audio/mpeg" | "audio/wav"; marks: Marks | null; text: string; part: number; parts: number };
 const texts = (v: unknown, max: number): v is string[] => Array.isArray(v) && v.length <= max && v.every((x) => typeof x === "string" && x.length <= 8);
 const times = (v: unknown, n: number): v is number[] => Array.isArray(v) && v.length === n && v.every((x) => typeof x === "number" && x >= 0 && x <= 600);
 
 export function parseSpeech(v: unknown): SpeechPart | null {
   const o = v as Record<string, unknown> | null;
-  if (!o || typeof o.audio !== "string" || !/^[A-Za-z0-9+/]+=*$/.test(o.audio.slice(0, 200)) || o.audio.length > 4_000_000 || o.mime !== "audio/mpeg" || typeof o.text !== "string" || o.text.length > 400) return null;
+  if (!o || typeof o.audio !== "string" || !/^[A-Za-z0-9+/]+=*$/.test(o.audio.slice(0, 200)) || o.audio.length > 4_000_000 || (o.mime !== "audio/mpeg" && o.mime !== "audio/wav") || typeof o.text !== "string" || o.text.length > 400) return null;
   if (!Number.isInteger(o.part) || !Number.isInteger(o.parts) || (o.parts as number) < 1 || (o.parts as number) > 6) return null;
   const m = o.marks as Record<string, unknown> | null;
   const marks = m && texts(m.chars, 1000) && times(m.starts, m.chars.length) && times(m.ends, m.chars.length) ? { chars: m.chars, starts: m.starts, ends: m.ends } : null;
-  return { audio: o.audio, mime: "audio/mpeg", marks, text: o.text, part: o.part as number, parts: o.parts as number };
+  return { audio: o.audio, mime: o.mime as SpeechPart["mime"], marks, text: o.text, part: o.part as number, parts: o.parts as number };
 }
 export const parseTranscript = (v: unknown): { text: string } | null => {
   const o = v as Record<string, unknown> | null;

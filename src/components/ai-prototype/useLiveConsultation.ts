@@ -28,6 +28,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const [clock, setClock] = useState<Clock | null>(null);
   const simulation = useRef<Session>(newSession());
   const hasSession = useRef(false);
+  /** a new session being opened after "New conversation"; a message waits for it instead of opening a second one */
+  const opening = useRef<Promise<Problem | null> | null>(null);
+  /** forms already shown in this conversation: one the assistant opens by itself is not opened twice */
+  const formsShown = useRef({ contact: false, booking: false });
   /** the server ended the session: a new one is started only when the visitor chooses to */
   const lapsed = useRef(false);
   /** counts sessions: a late answer about an earlier one must not end the current one */
@@ -82,6 +86,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     };
 
     if (lapsed.current) return done({ state: "problem", problem: "session_expired", retry: "new_attempt" }, "Your session has ended");
+    if (opening.current) await opening.current;
     if (!hasSession.current) {
       const problem = await start();
       if (mine !== generation.current) return;
@@ -109,6 +114,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     }
     // only what the server sent and the contract accepted (response.components, response.actions)
     done({ state: "done", text: response.text, response }, `CodeShaper AI: ${response.text}`);
+    // the visitor asked for a call or for the team: the form opens in the conversation, no button to find
+    const kinds = (response.components ?? []).map((c) => c.type);
+    const wanted = kinds.includes("consultation") ? "booking" : kinds.includes("contact_preview") ? "contact" : null;
+    if (wanted && !formsShown.current[wanted]) open(wanted);
   };
 
   const send = (text: string) => {
@@ -164,14 +173,24 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   /** A new conversation ends the old session, which erases its words on the server. */
   const reset = () => {
     clear();
+    formsShown.current = { contact: false, booking: false };
     lapsed.current = false;
     if (!hasSession.current) return;
     hasSession.current = false;
     setClock(null);
-    client.end().catch(() => {});
+    // the old session ends, then a new one opens at once: live voice and dictation need a session before anything is typed
+    const next = client
+      .end()
+      .catch(() => {})
+      .then(() => start(true))
+      .finally(() => {
+        if (opening.current === next) opening.current = null;
+      });
+    opening.current = next;
   };
 
   const open = (kind: "contact" | "booking") => {
+    formsShown.current[kind] = true;
     const id = nextId.current++;
     const proposal: Proposal =
       kind === "contact" ? { type: "contact_capture", include_brief: true } : { type: "booking_calendar", demo: true, duration_minutes: 30, days: demoDays(Date.now()) };
