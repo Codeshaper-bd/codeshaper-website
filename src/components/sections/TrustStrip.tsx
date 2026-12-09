@@ -68,7 +68,6 @@ const ROWS: Client[][] = [
     logo("Fennec", "eCommerce", "fennec", 776, 26),
     logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212, 26),
     logo("Astrica Trading", "Trading", "astrica", 668, 34),
-    { name: "GoPosly", industry: "SaaS" }, // no logo supplied yet
     logo("Regray Stone", "Real estate", "regray-stone", 1000, 22),
     logo("Banizo", "SaaS", "banizo", 532, 30),
   ],
