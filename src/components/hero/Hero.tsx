@@ -143,13 +143,10 @@ const MIST =
   "radial-gradient(ellipse 60% 55% at 38% 62%, rgba(214,206,255,0.55), rgba(214,206,255,0) 70%), radial-gradient(ellipse 50% 50% at 70% 40%, rgba(206,222,255,0.5), rgba(206,222,255,0) 70%), #f4f3f9";
 
 /** Hero fog: three large blurred lavender clouds drifting slowly. */
-// Soft radial gradients instead of solid discs + `blur(70px)`: the blur was
-// re-rastered on every frame of the endless drift animation and kept a core
-// busy on its own.
 const FOG_BLOBS = [
-  { "--d": "18s", left: "4%", top: "38%", width: "46%", height: "52%", background: "radial-gradient(closest-side, rgb(196 186 236 / 0.5), rgb(196 186 236 / 0.26) 55%, transparent 76%)" },
-  { "--d": "23s", right: "2%", top: "30%", width: "44%", height: "56%", background: "radial-gradient(closest-side, rgb(186 200 240 / 0.47), rgb(186 200 240 / 0.24) 55%, transparent 76%)" },
-  { "--d": "27s", left: "28%", bottom: "-12%", width: "48%", height: "46%", background: "radial-gradient(closest-side, rgb(226 214 250 / 0.65), rgb(226 214 250 / 0.32) 55%, transparent 76%)" },
+  { "--d": "18s", left: "4%", top: "38%", width: "46%", height: "52%", background: "rgb(196 186 236 / 0.45)" },
+  { "--d": "23s", right: "2%", top: "30%", width: "44%", height: "56%", background: "rgb(186 200 240 / 0.42)" },
+  { "--d": "27s", left: "28%", bottom: "-12%", width: "48%", height: "46%", background: "rgb(226 214 250 / 0.6)" },
 ];
 
 /** Handshake captions in the intro (Human from the left, AI from the right). */
@@ -217,7 +214,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             {FOG_BLOBS.map((b, i) => (
               <div
                 key={i}
-                className="fog-blob absolute rounded-full motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
+                className="fog-blob absolute rounded-full blur-[70px] motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
                 style={b as React.CSSProperties}
               />
             ))}
