@@ -42,6 +42,8 @@ interface Dot {
   weight: number;
   /** Distance from the clasp, for the grip glow. */
   dist: number;
+  /** Static edge fade from tx (precomputed; the draw loop used to redo it per dot per frame). */
+  fade: number;
   bucket: number;
 }
 
@@ -256,6 +258,7 @@ function sample(hand: HandShape, grid: boolean) {
         bucket: Math.min(BUCKETS - 1, Math.floor(reach * BUCKETS)),
         weight: 0.6 + 0.4 * Math.min(1, Math.max(edge, fold)),
         dist: d,
+        fade: Math.min(1, Math.max(0, Math.min(jx - 40, 1160 - jx) / 260)),
       });
     }
   }
@@ -309,6 +312,7 @@ export function createHands(
   let raf = 0;
   let disposed = false;
   let visible = true;
+  let lastDrawT = -1;
   const start = performance.now();
   const ease = (v: number) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
   const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -342,16 +346,21 @@ export function createHands(
         }
         const k = ease(clamp((form - d.delay) / (1 - 0.42)));
         const drift = (1 - k) * 6;
-        let x = d.ox + (d.tx - d.ox) * k + Math.sin(time * 0.6 + d.phase) * drift;
-        let y = d.oy + (d.ty - d.oy) * k + Math.cos(time * 0.5 + d.phase) * drift;
+        let x = d.ox + (d.tx - d.ox) * k;
+        let y = d.oy + (d.ty - d.oy) * k;
+        if (drift > 0) {
+          x += Math.sin(time * 0.6 + d.phase) * drift;
+          y += Math.cos(time * 0.5 + d.phase) * drift;
+        }
         if (leave > 0) {
           const l = ease(leave);
           x += (d.tx - CLASP.x) * 0.3 * l + Math.sin(d.phase) * 40 * l;
           y -= (90 + (d.phase % 1) * 140) * l;
         }
         // Arms fade out softly toward the sides instead of ending in a hard edge.
-        const fade = Math.min(1, Math.max(0, Math.min(d.tx - 40, 1160 - d.tx) / 260));
-        const glow = bloom > 0 ? bloom * Math.exp(-((d.dist / 150) ** 2)) : 0;
+        const fade = d.fade;
+        // Beyond 450 the glow term is < 1/2000 of alpha — invisible, skip the exp().
+        const glow = bloom > 0 && d.dist < 450 ? bloom * Math.exp(-((d.dist / 150) ** 2)) : 0;
         const alpha = Math.min(1, (0.16 + 0.76 * k * d.weight + glow * 0.45) * (1 - leave) * (0.1 + 0.9 * fade * fade));
         if (alpha < 0.01) continue;
         ctx.globalAlpha = alpha;
@@ -365,7 +374,13 @@ export function createHands(
   const frame = (now: number) => {
     raf = 0;
     if (disposed) return;
-    draw(now);
+    // At t >= 1 every dot has landed (drift is 0), so the frame depends only
+    // on t: an unchanged t would repaint identical pixels. Skip it (resizes
+    // reset lastDrawT below).
+    if (!(t >= 1 && t === lastDrawT)) {
+      draw(now);
+      lastDrawT = t;
+    }
     // Keep the dust drifting while it is dust; settle once formed.
     const moving = t < 0.999 || (t > 1 && t < 2);
     if (o.animate && moving && visible && document.visibilityState === 'visible') {
@@ -376,7 +391,10 @@ export function createHands(
     if (!raf && !disposed) raf = requestAnimationFrame(frame);
   };
 
-  const ro = new ResizeObserver(kick);
+  const ro = new ResizeObserver(() => {
+    lastDrawT = -1;
+    kick();
+  });
   ro.observe(canvas);
   const io = new IntersectionObserver(([entry]) => {
     visible = !!entry?.isIntersecting;

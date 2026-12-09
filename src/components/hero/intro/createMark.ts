@@ -389,10 +389,12 @@ export function createMark(o: MarkOptions): MarkHandle {
   const pointer = new Vector2(0, 0);
   const tilt = new Vector2(0, 0);
   const raycaster = new Raycaster();
+  const tmpV = new Vector3();
   let hovered: Piece | null = null;
   let disposed = false;
   let visible = true;
   let raf = 0;
+  let lastSig = '';
   const start = performance.now();
   let last = start;
   let dragged: Piece | null = null;
@@ -415,6 +417,7 @@ export function createMark(o: MarkOptions): MarkHandle {
     const target = o.markHeight?.(w, h) ?? h * 0.86;
     camera.position.z = (72 * h) / (2 * Math.tan((camera.fov * Math.PI) / 360) * target);
     camera.updateProjectionMatrix();
+    lastSig = ''; // buffer was resized: force a fresh draw
   };
 
   const frame = (now: number) => {
@@ -536,23 +539,33 @@ export function createMark(o: MarkOptions): MarkHandle {
 
     // Cursor blinks once the mark is whole.
     const cm = wholeCursor.material as MeshPhysicalMaterial;
+    const blinkOn = isWhole && Math.sin(t * 5) > 0;
     cm.emissive.set(0xffffff);
-    cm.emissiveIntensity = isWhole && Math.sin(t * 5) > 0 ? 0.35 : 0;
-    (glow.material as MeshBasicMaterial).opacity = (0.2 + shown * 0.6) * (1 - calm);
+    cm.emissiveIntensity = blinkOn ? 0.35 : 0;
+    const glowOp = (0.2 + shown * 0.6) * (1 - calm);
+    (glow.material as MeshBasicMaterial).opacity = glowOp;
 
-    renderer.render(scene, camera);
+    // Once whole and untouched, the frame only changes when the tilt settles,
+    // the blink flips or the glow moves. Re-rendering an identical frame
+    // every rAF (physical materials at up to 1.75x DPR) is the hero's biggest
+    // steady cost — skip the draw when nothing on screen changed; the canvas
+    // keeps presenting the last frame and the physics above stays untouched.
+    const sig = `${blinkOn ? 1 : 0}|${mark.rotation.x.toFixed(4)}|${mark.rotation.y.toFixed(4)}|${glowOp.toFixed(3)}|${shown.toFixed(4)}`;
+    if (!isWhole || hovered || dragged || sig !== lastSig) {
+      lastSig = sig;
+      renderer.render(scene, camera);
+    }
 
     // Hover label follows the lifted piece.
     if (hovered) {
-      const p = new Vector3();
-      hovered.mesh.geometry.computeBoundingSphere();
-      p.copy(hovered.mesh.geometry.boundingSphere!.center)
+      // boundingSphere was computed once at setup; the geometry never changes.
+      tmpV.copy(hovered.mesh.geometry.boundingSphere!.center)
         .applyMatrix4(hovered.mesh.matrixWorld)
         .project(camera);
       o.onHover({
         label: hovered.label,
-        x: ((p.x + 1) / 2) * host.clientWidth,
-        y: ((1 - p.y) / 2) * host.clientHeight,
+        x: ((tmpV.x + 1) / 2) * host.clientWidth,
+        y: ((1 - tmpV.y) / 2) * host.clientHeight,
       });
     }
     if (visible && document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
