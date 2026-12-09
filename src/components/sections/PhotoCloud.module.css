@@ -24,7 +24,8 @@
 .light > div {
   inset: -8%;
   opacity: 0;
-  filter: blur(22px) saturate(.9);
+  /* the gradients are already soft: a 22px blur over five full-stage layers
+     was re-rastered every frame for no visible gain */
   animation: light-cycle 30s ease-in-out infinite;
 }
 @keyframes light-cycle {
@@ -86,13 +87,11 @@
     calc(var(--dy, 0px) * var(--loose) + var(--py, 0px) * var(--loose))
   );
   opacity: calc(.16 + var(--reveal) * .84);
-  filter:
-    blur(calc((1 - var(--reveal)) * .85px))
-    saturate(calc(.58 + var(--reveal) * .42))
-    contrast(calc(.96 + var(--reveal) * .04))
-    drop-shadow(0 calc(var(--reveal) * 14px) calc(var(--reveal) * 22px) rgb(40 30 90 / calc(var(--reveal) * .16)));
-  transition: transform .18s ease-out, opacity .12s linear, filter .12s linear;
-  will-change: transform, opacity, filter;
+  /* A filter whose value changes on every scroll frame forces all ten photo
+     layers to be re-rastered continuously (the main scroll jank). The same
+     settled look, held constant, is rastered once and only transformed. */
+  filter: drop-shadow(0 14px 22px rgb(40 30 90 / .16));
+  will-change: transform, opacity;
 }
 .print {
   position: absolute;
@@ -105,10 +104,12 @@
   border-radius: clamp(6px, .6vw, 10px);
   background: #fff;
   box-shadow: inset 0 0 0 1px rgb(11 15 25 / .05);
-  -webkit-mask-image: radial-gradient(ellipse 100% 100% at center, #000 calc(100% - var(--loose) * 22%), transparent 100%);
-  mask-image: radial-gradient(ellipse 100% 100% at center, #000 calc(100% - var(--loose) * 22%), transparent 100%);
+  /* the soft irregular edge of a scattered print is carried by the tile's
+     opacity; a mask gradient recomputed from --loose every frame was pure
+     paint cost. `will-change` deliberately omits width/height: animating
+     those on ten framed photos made the compositor rebuild layers. */
   transition: filter .4s ease;
-  will-change: width, height, transform;
+  will-change: transform;
 }
 .print::after {
   content: "";

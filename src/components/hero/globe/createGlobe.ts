@@ -485,6 +485,7 @@ export function createGlobe(o: Options): GlobeHandle {
   let spinRaf = 0;
   let spinLast = 0;
   let spinSpeed = 0; // eases toward SPIN so starts and resumes are gentle
+  let spinDrawAt = 0; // the globe turns slowly: ~30 fps is indistinguishable
   let onScreen = true;
   const canSpin = () => !o.reducedMotion && onScreen && !document.hidden && !disposed;
   const spinFrame = (now: number) => {
@@ -499,7 +500,10 @@ export function createGlobe(o: Options): GlobeHandle {
     spinSpeed += ((hold ? 0 : SPIN) - spinSpeed) * (1 - Math.pow(0.08, dt));
     if (spinSpeed > 0.0005) {
       sphere.rotation.y += spinSpeed * dt;
-      draw();
+      if (now - spinDrawAt >= 32) {
+        spinDrawAt = now;
+        draw();
+      }
     }
     // keep ticking while moving or waiting to resume; sleep when fully held by the pointer
     if (spinSpeed > 0.0005 || (!pointerInside && !dragging)) spinRaf = requestAnimationFrame(spinFrame);

@@ -183,8 +183,13 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const cards = [...list.querySelectorAll<HTMLElement>("[data-stack-card]")];
     let raf = 0;
+    let near = false;
+    // the last values written to each card: a scroll anywhere on the page used
+    // to rewrite every card (and trigger style recalc) even ten screens away
+    const last = cards.map(() => ({ transform: "", filter: "" }));
     const update = () => {
       raf = 0;
+      if (!near) return;
       const on = desktop.matches && !reduced.matches;
       cards.forEach((card, i) => {
         const next = cards[i + 1];
@@ -195,18 +200,32 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
           const pinnedAt = STICKY_TOP + (i + 1) * PEEK;
           p = Math.min(1, Math.max(0, 1 - (nextTop - pinnedAt) / h));
         }
-        card.style.transform = p ? `scale(${1 - p * 0.05})` : "";
-        card.style.filter = p ? `brightness(${1 - p * 0.08})` : "";
+        const transform = p ? `scale(${1 - p * 0.05})` : "";
+        const filter = p ? `brightness(${1 - p * 0.08})` : "";
+        if (last[i].transform !== transform) {
+          last[i].transform = transform;
+          card.style.transform = transform;
+        }
+        if (last[i].filter !== filter) {
+          last[i].filter = filter;
+          card.style.filter = filter;
+        }
       });
     };
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      if (near && !raf) raf = requestAnimationFrame(update);
     };
+    const io = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (near) onScroll();
+    }, { rootMargin: "300px" });
+    io.observe(list);
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(raf);
+      io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };

@@ -1598,3 +1598,11 @@ a.svc-card:hover .mega-icon-tile {
 .landscape-clouds { animation: landscape-drift 90s linear infinite alternate; }
 @keyframes landscape-drift { from { transform: translateX(-4%); } to { transform: translateX(6%); } }
 @media (prefers-reduced-motion: reduce) { .landscape-clouds { animation: none; } }
+/* AnimPause.tsx: looping CSS scenes cost style/layout/paint every frame even
+   far off screen. Pause them when their section or footer leaves the viewport. */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
+}

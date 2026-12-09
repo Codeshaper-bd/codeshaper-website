@@ -300,11 +300,15 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
     let last = performance.now();
     let visible = false;
     let ps = -1;
+    // drift clock that only advances while the loop runs: pausing the loop
+    // and resuming later continues the float instead of jumping its phase
+    let t = 0;
+    let lastKick = performance.now();
     const frame = (now: number) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const t = now / 1000;
+      t += dt;
       const r = track.getBoundingClientRect();
       const target = clamp((stickyTop - r.top) / (r.height - stageH));
       // smoothed progress: glides toward the scroll position instead of jumping with it
@@ -402,9 +406,14 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
       });
       field.style.opacity = String(1 - c);
 
-      if (visible) raf = requestAnimationFrame(frame);
+      // Sleep once the story has settled: the chips used to keep redrawing
+      // (and keep one CPU core busy) for as long as the section was on
+      // screen. Any scroll, resize or drag wakes the loop again.
+      const calm = Math.abs(ps - target) < 0.001 && !drag && !vel.some((v) => Math.hypot(v.x, v.y) > 1);
+      if (visible && !(calm && now - lastKick > 1200)) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
+      lastKick = performance.now();
       if (!raf) {
         last = performance.now();
         raf = requestAnimationFrame(frame);
@@ -419,6 +428,7 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       vel[i] = { x: 0, y: 0 };
       drag = { i, px: e.clientX, py: e.clientY, t: performance.now(), vx: 0, vy: 0 };
+      kick();
     };
     const onMove = (e: PointerEvent) => {
       if (!drag) return;

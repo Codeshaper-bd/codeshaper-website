@@ -4,6 +4,7 @@ import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/sections/Footer";
 import Newsletter from "@/components/sections/footer/Newsletter";
 import Reveal from "@/components/system/Reveal";
+import AnimPause from "@/components/system/AnimPause";
 import LazyHydrate from "@/components/system/LazyHydrate";
 import BookingProvider from "@/components/booking/BookingProvider";
 import { bothFounders, CALL_MINUTES } from "@/lib/founders";
@@ -26,6 +27,7 @@ const AiEntry =
 export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     <SmoothScroll>
+      <AnimPause />
       <Navbar />
       <main>
         {children}
