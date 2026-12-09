@@ -990,6 +990,28 @@ form[data-show-errors="true"] :invalid {
 @media (prefers-reduced-motion: reduce) {
   .hai-spin { animation: none; }
 }
+/* People + AI flow: light streaks (HumanAiFlow Streak). A short dash of light
+   travels each connector like light in a fibre: soft glow, coloured body and a
+   white-hot core at its front. Each path has pathLength=100, so the px values
+   below count in path units; the dash is --len long with a 200 gap (never
+   repeats). It glides over the first 72% of the cycle and rests for the rest.
+   --shift keeps the shorter core at the front of the body. Lengths must carry
+   px: a unitless calc() is invalid for stroke-dashoffset and freezes it. */
+@keyframes hai-run {
+  0% { stroke-dashoffset: calc((var(--len) - var(--shift, 0)) * 1px); opacity: 0; }
+  8% { opacity: 1; }
+  64% { opacity: 1; }
+  72%, 100% { stroke-dashoffset: calc((-100 - var(--shift, 0)) * 1px); opacity: 0; }
+}
+.hai-streak path {
+  stroke-dasharray: calc(var(--len) * 1px) 200px;
+  stroke-dashoffset: calc(var(--len) * 1px);
+  opacity: 0;
+  animation: hai-run var(--dur, 2.8s) cubic-bezier(0.55, 0, 0.25, 1) var(--delay, 0s) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hai-streak { display: none; }
+}
 
 /* Client reviews: tab progress line + soft focus-in when the review changes */
 @keyframes tm-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }

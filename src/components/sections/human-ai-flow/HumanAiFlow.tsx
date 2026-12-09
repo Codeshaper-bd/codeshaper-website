@@ -127,12 +127,30 @@ const phasePath = (px: number) => {
   return `M${HUB.x},${HUB_B} V${BUS_Y - 16} Q${HUB.x},${BUS_Y} ${HUB.x + 16 * s},${BUS_Y} H${px - 16 * s} Q${px},${BUS_Y} ${px},${BUS_Y + 16} V${PHASE_TOP}`;
 };
 
-function Packet({ path, dur, delay = "0s", color, animate }: { path: string; dur: string; delay?: string; color: string; animate: boolean }) {
+/**
+ * A streak of light gliding along a connector (globals.css "hai-streak"):
+ * a soft wide glow, the coloured body, and a white-hot core at its front,
+ * like light running through a fibre. Replaces the round dot packets
+ * (owner, 9 Dec 2026: "more premium").
+ */
+function Streak({ path, dur, delay = "0s", color, animate, len = 22 }: { path: string; dur: string; delay?: string; color: string; animate: boolean; len?: number }) {
   if (!animate) return null;
+  const head = Math.round(len * 0.55);
+  const run = { "--dur": dur, "--delay": delay } as CSSProperties;
   return (
-    <circle r={3.2} fill="#fff" stroke={color} strokeWidth={2}>
-      <animateMotion dur={dur} begin={delay} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.55 1" path={path} />
-    </circle>
+    <g className="hai-streak" style={run}>
+      <path d={path} pathLength={100} fill="none" stroke={color} strokeOpacity={0.3} strokeWidth={11} strokeLinecap="round" style={{ "--len": len } as CSSProperties} />
+      <path d={path} pathLength={100} fill="none" stroke={color} strokeWidth={3.2} strokeLinecap="round" style={{ "--len": len } as CSSProperties} />
+      <path
+        d={path}
+        pathLength={100}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        style={{ "--len": head, "--shift": len - head } as CSSProperties}
+      />
+    </g>
   );
 }
 
@@ -181,8 +199,8 @@ const Diagram = memo(function Diagram({
         {/* inputs */}
         <path d={AI_PATH} fill="none" stroke={AI_C.line} strokeWidth={1.75} />
         <path d={PEOPLE_PATH} fill="none" stroke={PEOPLE_C.line} strokeWidth={1.75} />
-        <Packet path={AI_PATH} dur="2.6s" color={AI_C.solid} animate={animate} />
-        <Packet path={PEOPLE_PATH} dur="2.6s" delay="1.3s" color={PEOPLE_C.solid} animate={animate} />
+        <Streak path={AI_PATH} dur="3.2s" color={AI_C.solid} animate={animate} />
+        <Streak path={PEOPLE_PATH} dur="3.2s" delay="1.6s" color={PEOPLE_C.solid} animate={animate} />
 
         {/* outputs */}
         {PX.map((px, i) =>
@@ -203,7 +221,8 @@ const Diagram = memo(function Diagram({
             strokeDasharray="100 100"
             className={animate ? "hai-draw" : ""}
           />
-          <Packet path={phasePath(PX[active])} dur="1.9s" delay="0.7s" color={ac.solid} animate={animate} />
+          {/* light running from the hub to the active phase, once the draw lands */}
+          <Streak path={phasePath(PX[active])} dur="2.4s" delay="0.8s" color={ac.solid} animate={animate} len={18} />
         </g>
 
         {/* ports */}
@@ -375,24 +394,6 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
   const phase = phases[active];
   const animateDiagram = !reduced && inView;
 
-  const roleCards = [
-    {
-      label: "AI does",
-      tag: "Draft & check",
-      Icon: Sparkles,
-      items: phase.ai,
-      c: AI_C,
-      dark: true,
-    },
-    {
-      label: "Human does",
-      tag: "Lead & approve",
-      Icon: UserRound,
-      items: phase.people,
-      c: PEOPLE_C,
-      dark: false,
-    },
-  ];
 
   return (
     <section aria-labelledby="human-ai-heading" className="theme-light relative overflow-hidden bg-light-surface py-16 lg:py-24">
@@ -488,73 +489,27 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
                   <h3 className="mt-3.5 font-urbanist text-[22px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[27px]">{phase.title}</h3>
                   <p className="mt-2 max-w-[46ch] font-urbanist text-[15px] leading-relaxed text-ink-dim">{phase.body}</p>
 
-                  <div className="mt-6 grid gap-3.5 sm:grid-cols-2">
-                    {roleCards.map(({ label, tag, Icon, items, c }) => (
+                  {/* AI does / Human does: the 23 Nov 2026 cards, no hover (owner, 9 Dec 2026) */}
+                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                    {[
+                      { label: "AI does", Icon: Sparkles, items: phase.ai, c: AI_C },
+                      { label: "Human does", Icon: UserRound, items: phase.people, c: PEOPLE_C },
+                    ].map(({ label, Icon, items, c }) => (
                       <div
                         key={label}
-                        className="group relative overflow-hidden rounded-[22px] border border-[#0b0f19]/[0.07] bg-white p-5 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_1px_2px_rgba(11,15,25,0.03),0_18px_38px_-24px_rgba(11,15,25,0.22)] transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-0.5 hover:border-[#0b0f19]/[0.12] hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),0_4px_12px_rgba(11,15,25,0.04),0_22px_44px_-22px_rgba(11,15,25,0.26)] sm:p-5"
+                        className="rounded-[18px] border border-[#0b0f19]/[0.06] bg-white/90 p-4 shadow-[0_1px_2px_rgba(11,15,25,0.03),0_16px_32px_-24px_rgba(11,15,25,0.25)] backdrop-blur-[2px] sm:p-5"
                       >
-                        {/* signature top accent line */}
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute inset-x-0 top-0 h-[2px]"
-                          style={{ background: `linear-gradient(90deg, ${c.solid} 0%, ${c.line} 58%, transparent 100%)` }}
-                        />
-
-                        {/* ambient corner glow */}
-                        <span
-                          aria-hidden
-                          className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-75 transition-opacity duration-300 group-hover:opacity-100"
-                          style={{ background: `radial-gradient(circle, ${c.solid}1a 0%, transparent 70%)` }}
-                        />
-
-                        {/* subtle architectural watermark */}
-                        <Icon
-                          size={76}
-                          strokeWidth={1.25}
-                          aria-hidden
-                          className="pointer-events-none absolute -bottom-4 -right-4 opacity-[0.04] transition-transform duration-500 ease-out group-hover:scale-105"
-                          style={{ color: c.solid }}
-                        />
-
-                        {/* card header */}
-                        <div className="relative flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5">
-                            <span
-                              className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px]"
-                              style={{
-                                background: `linear-gradient(155deg, ${c.tint} 0%, #ffffff 100%)`,
-                                color: c.text,
-                                border: `1px solid ${c.solid}2e`,
-                                boxShadow: `0 6px 14px -6px ${c.solid}55`,
-                              }}
-                            >
-                              <Icon size={16} strokeWidth={2} aria-hidden />
-                            </span>
-                            <p className="font-urbanist text-[15px] font-bold tracking-[-0.01em] text-ink">{label}</p>
-                          </div>
-
-                          <span
-                            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-urbanist text-[11px] font-semibold tracking-[0.01em]"
-                            style={{ background: c.tint, color: c.text }}
-                          >
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: c.solid }} aria-hidden />
-                            {tag}
+                        <p className="flex items-center gap-2.5 font-urbanist text-[14px] font-semibold text-ink">
+                          <span className="grid h-7 w-7 place-items-center rounded-[8px]" style={{ background: c.tint, color: c.text }}>
+                            <Icon size={14} strokeWidth={2} aria-hidden />
                           </span>
-                        </div>
-
-                        {/* task list */}
-                        <ul className="relative mt-4 divide-y divide-[#0b0f19]/[0.05]">
+                          {label}
+                        </p>
+                        <ul className="mt-3.5 space-y-2.5">
                           {items.map((it) => (
-                            <li key={it} className="flex items-start gap-2.5 py-2.5 first:pt-0 last:pb-0 font-urbanist text-[13.5px] leading-snug text-ink-dim">
-                              <span
-                                className="mt-[1px] grid h-5 w-5 shrink-0 place-items-center rounded-full"
-                                style={{ background: `${c.solid}16`, color: c.text }}
-                                aria-hidden
-                              >
-                                <Check size={11.5} strokeWidth={2.6} />
-                              </span>
-                              <span>{it}</span>
+                            <li key={it} className="flex items-start gap-2 font-urbanist text-[13.5px] leading-snug text-ink-dim">
+                              <Check size={14} strokeWidth={2.4} className="mt-[2px] shrink-0" style={{ color: c.solid }} aria-hidden />
+                              {it}
                             </li>
                           ))}
                         </ul>
