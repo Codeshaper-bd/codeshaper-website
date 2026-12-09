@@ -5,7 +5,6 @@ import Reveal from "@/components/system/Reveal";
 import { COUNTRIES_SERVED } from "@/lib/facts";
 import { SITE } from "@/lib/siteSettings";
 import { homeCopy, type CopyOf } from "@/lib/homeCopy";
-import DotField from "@/components/sections/human-ai-flow/DotField";
 
 /**
  * Clients strip, between the hero and Services: three rows of monochrome
@@ -148,8 +147,6 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
       aria-labelledby="clients-heading"
       className="theme-light relative overflow-clip bg-gradient-to-b from-white to-light-surface py-16 font-urbanist lg:py-24"
     >
-      {/* the shared dotted background (as Human + AI), fading out at the top and bottom */}
-      <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <Reveal>
           <h2
