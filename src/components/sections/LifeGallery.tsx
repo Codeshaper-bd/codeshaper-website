@@ -1,15 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import MorphViewer, { type MorphItem, type MorphViewerHandle } from "@/components/system/MorphViewer";
+// the previous photo wall's background (warm card, cycling colour light, tour-map
+// backdrop, grain), reused as is so the section keeps its look (owner, 9 Dec 2026)
+import pc from "./PhotoCloud.module.css";
+
+/** Colour light that fades in and out behind the photos (same as PhotoCloud). */
+const PALETTES = [
+  ["#f6c27a", "#a9cdfb"], ["#8b7dff", "#e6d6ff"], ["#ff9fb4", "#ffd08a"],
+  ["#5b9cf0", "#c7defc"], ["#ffa47a", "#d9b8ff"],
+];
 
 /**
  * Homepage › Life at CodeShaper: a scroll-driven 3D photo gallery
  * (owner's reference: Downloads/animated-gallery.html, adapted).
  *
  *  · A 300vh scroll zone pins a full-screen stage (position: sticky).
- *  · 3 columns of photos (4 / 3 / 4, each used once), taller than the screen. The grid starts leaning
+ *  · 3 columns × 4 photos, taller than the screen. The grid starts leaning
  *    back TILT degrees and settles flat (eased) over the first half of the
  *    zone, while the columns scroll through their photos so new ones come
  *    in (the middle column on its own curve, for depth).
@@ -28,8 +37,9 @@ import MorphViewer, { type MorphItem, type MorphViewerHandle } from "@/component
 
 /** title: what the photo shows, in a few words (from its alt), for the open-photo view */
 type Photo = { file: string; alt: string; title: string };
-// Every photo once (owner, 9 Dec 2026: no repeats). 11 usable life photos in
-// /media/studio (desk-portrait is 200px), so the columns hold 4 / 3 / 4.
+// 12 tiles, 4 per column (owner, 9 Dec 2026): the Sajek tour photo took tile 12,
+// which repeated tile 1. studio-lunch still appears twice (tiles 2 and 9) until
+// another photo replaces one of them.
 const COLUMNS: Photo[][] = [
   [
     { file: "team-hoodies", alt: "The team in matching CodeShaper hoodies", title: "Matching hoodies" },
@@ -41,12 +51,13 @@ const COLUMNS: Photo[][] = [
     { file: "beach-tour", alt: "The team on the beach during the annual tour", title: "Annual tour, on the beach" },
     { file: "new-year", alt: "New Year at the CodeShaper studio", title: "New Year at the studio" },
     { file: "studio-birthday", alt: "A birthday celebration around a cake at the studio", title: "A birthday at the studio" },
+    { file: "desk", alt: "A developer at his desk", title: "At the desk" },
   ],
   [
     { file: "studio-gathering", alt: "CodeShaper teammates gathered indoors", title: "Together at the studio" },
     { file: "beach-sign", alt: "Holding the I love CodeShaper sign on the beach", title: "I love CodeShaper" },
+    { file: "studio-lunch", alt: "Lunch together at the studio", title: "Lunch at the studio" },
     { file: "sajek-tour", alt: "The team with their jeep on the Sajek tour", title: "Sajek tour" },
-    { file: "desk", alt: "A developer at his desk", title: "At the desk" },
   ],
 ];
 const ROWS = Math.max(...COLUMNS.map((c) => c.length));
@@ -83,6 +94,7 @@ const TILT = 32;
 export default function LifeGallery({ heading }: { heading: ReactNode[] }) {
   const zoneRef = useRef<HTMLDivElement>(null);
   const galleryRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const colRefs = useRef<(HTMLDivElement | null)[]>([]);
   const headRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<MorphViewerHandle>(null);
@@ -129,6 +141,8 @@ export default function LifeGallery({ heading }: { heading: ReactNode[] }) {
       const t = easeOut(clamp(p / 0.5));
       const tilt = TILT * (1 - t);
       gallery.style.transform = `rotateX(${tilt.toFixed(2)}deg)`;
+      // the tour map is stronger while the photos lean back, then settles (PhotoCloud's --loose)
+      stageRef.current?.style.setProperty("--loose", (1 - t).toFixed(3));
       // top-aligned at the start, bottom-aligned at the end; the middle column
       // lags then catches up, so the columns pass each other mid-scroll
       colRefs.current.forEach((col, i) => {
@@ -182,7 +196,11 @@ export default function LifeGallery({ heading }: { heading: ReactNode[] }) {
   }, []);
 
   return (
-    <section className="theme-light relative overflow-clip" aria-labelledby="impact-heading">
+    <section
+      className="theme-light relative isolate overflow-clip rounded-[32px]"
+      style={{ background: "linear-gradient(180deg, #fff 0%, #fdfcfb 45%, #f5f3f1 100%)" }}
+      aria-labelledby="impact-heading"
+    >
       <div ref={headRef} className="group/head relative z-20 px-6 pt-16 text-center lg:pt-24">
         {heading.map((line, i) => (
           <div
@@ -200,8 +218,22 @@ export default function LifeGallery({ heading }: { heading: ReactNode[] }) {
         {/* same content edges as every other section (they use max-w-7xl + px-6 lg:px-10; this one sits in a p-3 sm:p-4 wrapper, hence the smaller padding); pt clears the floating navbar, pb the mobile tab bar: the columns rest whole inside them */}
         <div
           className="sticky left-0 top-0 h-svh min-h-120 w-full overflow-hidden px-1 pb-24 pt-20 sm:px-2 lg:px-6 lg:pb-10 lg:pt-28"
-          style={{ perspective: "1400px", perspectiveOrigin: "50% 0%" }}
+          ref={stageRef}
+          style={{ perspective: "1400px", perspectiveOrigin: "50% 0%", isolation: "isolate", "--loose": 1 } as CSSProperties}
         >
+          <div className={pc.light} aria-hidden="true">
+            {PALETTES.map(([core, outer], i) => (
+              <div
+                key={core}
+                style={{
+                  backgroundImage: `radial-gradient(ellipse 70% 85% at 50% 100%, ${core}, ${outer}99 52%, transparent 86%)`,
+                  animationDelay: `${i * 6 - 3}s`,
+                }}
+              />
+            ))}
+          </div>
+          <div className={pc.backdrop} aria-hidden="true" />
+          <div className={pc.grain} aria-hidden="true" />
           <div
             ref={galleryRef}
             role="group"
