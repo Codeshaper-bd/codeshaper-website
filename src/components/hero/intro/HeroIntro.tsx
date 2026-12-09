@@ -5,16 +5,15 @@ import type { MarkHandle } from "./createMark";
 
 type Status = "loading" | "ready" | "static";
 
-/**
- * The intro chunks (three.js mark/hands, gsap) start downloading as soon as
- * this module evaluates in the browser, in parallel with first paint.
- * setup() still only builds the scene on the first interaction (or the
- * fallback below) — this just warms the cache so that moment is instant
- * instead of waiting on the network + parse.
- */
+/** Keep the intro warm only where Hero.tsx can enable it. */
 const loadIntroModules = () =>
   Promise.all([import("./createMark"), import("./createHands"), import("gsap"), import("gsap/ScrollTrigger")]);
-const introModules = typeof window !== "undefined" ? loadIntroModules() : null;
+const introCanRun =
+  typeof window !== "undefined" &&
+  window.matchMedia("(min-width:1024px) and (min-height:640px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches &&
+  !/[?&]intro=off/.test(window.location.search) &&
+  !window.location.hash;
+const introModules = introCanRun ? loadIntroModules() : null;
 if (introModules) introModules.catch(() => {}); // a rejection is handled in setup()
 
 /** Cursor cue copy: while the pieces are scattered, then once the mark is whole. */

@@ -61,12 +61,16 @@ export function securityHeaderRules(env = process.env) {
     // browsers ignore it over plain http; without includeSubDomains, other subdomains are not affected
     ...(env.NODE_ENV === "production" ? [{ key: "Strict-Transport-Security", value: "max-age=31536000" }] : []),
   ];
-  const report = (/** @type {string[]} */ media) => ({ key: "Content-Security-Policy-Report-Only", value: reportOnly(media) });
+  // The audit policy is only useful where real traffic runs. In `next dev` every inline script and
+  // style (and HMR's eval) is a violation, which floods the console and slows the page: so it is off
+  // there unless CSP_REPORT=1 asks for it.
+  const reporting = env.NODE_ENV === "production" || env.CSP_REPORT === "1";
+  const report = (/** @type {string[]} */ media) => (reporting ? [{ key: "Content-Security-Policy-Report-Only", value: reportOnly(media) }] : []);
   const origin = cmsOrigin(env);
   return [
     // not the two plain-form pages: they set their own, stricter headers, and these would replace them
-    { source: "/((?!preview/|contact/continue|newsletter/subscribe).*)", headers: [...common, report([]), { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: enforced(["'self'"]) }] },
+    { source: "/((?!preview/|contact/continue|newsletter/subscribe).*)", headers: [...common, ...report([]), { key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: enforced(["'self'"]) }] },
     // the CMS shows drafts in a frame; X-Frame-Options cannot name another origin, so frame-ancestors does
-    { source: "/preview/:path*", headers: [...common, report(origin ? [origin] : []), { key: "Content-Security-Policy", value: enforced(origin ? ["'self'", origin] : ["'self'"]) }] },
+    { source: "/preview/:path*", headers: [...common, ...report(origin ? [origin] : []), { key: "Content-Security-Policy", value: enforced(origin ? ["'self'", origin] : ["'self'"]) }] },
   ];
 }
