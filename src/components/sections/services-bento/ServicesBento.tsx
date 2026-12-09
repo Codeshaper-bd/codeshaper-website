@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   SiFigma,
   SiFramer,
@@ -20,9 +20,7 @@ import {
   SiLangchain,
   SiHuggingface,
 } from "react-icons/si";
-import type { IconType } from "react-icons";
-import { SERVICE_GROUPS, servicePath, servicesInGroup, type ServiceGroupSlug } from "@/data/services";
-import Reveal from "@/components/system/Reveal";
+import { SERVICE_GROUPS, servicesInGroup, type ServiceGroupSlug } from "@/data/services";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import ExpandIcon from "@/components/system/ExpandIcon";
 import ServiceDialogBody, { type Tool } from "./ServiceDialogBody";
@@ -100,8 +98,6 @@ const CARDS: Record<
   },
 };
 
-const GRAIN = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")`;
-
 // a group without its own artwork is on the services page, not here
 const ITEMS = SERVICE_GROUPS.filter((g) => CARDS[g.slug]).map((g) => ({
   group: g,
@@ -109,28 +105,30 @@ const ITEMS = SERVICE_GROUPS.filter((g) => CARDS[g.slug]).map((g) => ({
   services: servicesInGroup(g.slug),
 }));
 
+/**
+ * The card's corner wash. Plain gradient only: the old feTurbulence grain on
+ * mix-blend-overlay made the browser re-blend the whole card on every frame
+ * of the looping mockups (the main source of scroll lag in this section).
+ */
 function Wash({ palette }: { palette: Palette }) {
-  return (
-    <>
-      <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: palette.wash }} />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-overlay"
-        style={{ backgroundImage: GRAIN, backgroundSize: "160px 160px" }}
-      />
-    </>
-  );
+  return <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: palette.wash }} />;
 }
 
 export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento"> }) {
   const c = homeCopy("servicesBento", copy);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
-  // the card visuals are decorative (aria-hidden) and heavy (hundreds of SVG nodes):
-  // drawn in the browser only, never in the server HTML, so the page ships lighter.
-  // This section wakes ~800px before it is seen, so they are there before anyone looks.
-  const [drawn, setDrawn] = useState(false);
-  useEffect(() => setDrawn(true), []);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // The mockups loop forever in CSS; pause every one of them while the
+  // section is off screen so they cost nothing when nobody is looking.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPlaying(e.isIntersecting), { rootMargin: "100px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -159,12 +157,13 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <section
-        className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24"
+        ref={sectionRef}
+        data-anim={playing ? "on" : "off"}
+        className="svc-bento theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24"
         aria-labelledby="services-heading"
       >
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-          <Reveal>
-            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
                 <SectionTitle id="services-heading" className="max-w-xl">
@@ -180,53 +179,64 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                   <ArrowRight size={14} strokeWidth={1.75} />
                 </Link>
               </div>
-            </div>
-          </Reveal>
+          </div>
 
-          <ul className="mt-10 lg:mt-14 grid gap-3 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
+          <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-4">
             {ITEMS.map((item, i) => {
               const Visual = item.visual;
               return (
                 <li key={item.group.slug} className={item.span ?? ""}>
-                  <Reveal delay={i * 70} className="h-full">
-                    <article className="group/card relative flex h-[440px] flex-col overflow-hidden rounded-[18px] border border-[#0b0f19]/[0.07] bg-white transition-shadow duration-300 hover:shadow-[0_24px_60px_-28px_rgba(11,15,25,0.35)] sm:h-[460px]">
-                      <Wash palette={item.palette} />
+                  <article className="relative flex h-[460px] flex-col overflow-hidden rounded-[20px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.04)] sm:h-[480px]">
+                    <Wash palette={item.palette} />
 
-                      <div className="relative z-10 flex items-start gap-4 p-6 sm:p-7">
-                        <div className="min-w-0 flex-1">
-                          <p className="flex items-center gap-2 font-urbanist text-[12.5px] font-semibold text-ink-dim">
-                            <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.palette.dot }} />
-                            {item.group.name}
-                            {item.group.flagship && (
-                              <span className="rounded-full bg-[#0b0f19] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
-                                New
-                              </span>
-                            )}
-                          </p>
-                          <h3 className="mt-2 max-w-[26ch] font-urbanist text-[21px] font-semibold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[23px]">
-                            {item.headline}
-                          </h3>
-                        </div>
+                    <div className="relative z-10 p-6 sm:p-7">
+                      <div className="flex items-center justify-between gap-4">
+                        <p className="flex items-center gap-2 font-urbanist text-[12.5px] font-semibold text-ink-dim">
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.palette.dot }} />
+                          {item.group.name}
+                          {item.group.flagship && (
+                            <span className="rounded-full bg-[#0b0f19] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
+                              New
+                            </span>
+                          )}
+                        </p>
                         {/* the whole card is this button's hit area (after:inset-0) */}
                         <button
                           type="button"
                           onClick={() => setOpenIdx(i)}
                           aria-haspopup="dialog"
                           aria-label={`${item.group.name}: see details`}
-                          className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#f0eeff] text-[#5b4fd6] transition-colors duration-200 after:absolute after:inset-0 after:content-[''] group-hover/card:bg-[#5b4fd6] group-hover/card:text-white"
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-[#5b4fd6] outline-none after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-aurora-violet/50"
                         >
                           <ExpandIcon />
                         </button>
                       </div>
-
-                      <div
-                        aria-hidden
-                        className="pointer-events-none relative min-h-0 flex-1 select-none transition-transform duration-500 ease-out group-hover/card:-translate-y-1.5"
-                      >
-                        {drawn && <Visual />}
+                      <h3 className="mt-3 max-w-[26ch] font-urbanist text-[21px] font-semibold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[23px]">
+                        {item.headline}
+                      </h3>
+                      <div className="mt-4 flex items-center gap-3">
+                        <span className="flex -space-x-1.5">
+                          {item.tools.map((t) => (
+                            <span
+                              key={t.name}
+                              title={t.name}
+                              className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-white"
+                              style={{ background: t.bg, color: t.fg ?? "#fff" }}
+                            >
+                              <t.icon aria-hidden size={11} />
+                            </span>
+                          ))}
+                        </span>
+                        <span className="font-urbanist text-[12px] font-medium text-ink-faint">
+                          {item.services.length} services
+                        </span>
                       </div>
-                    </article>
-                  </Reveal>
+                    </div>
+
+                    <div aria-hidden className="pointer-events-none relative min-h-0 flex-1 select-none">
+                      <Visual />
+                    </div>
+                  </article>
                 </li>
               );
             })}

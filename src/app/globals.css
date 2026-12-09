@@ -1536,11 +1536,13 @@ a.svc-card:hover .mega-icon-tile {
 @keyframes la-drift { 0% { transform: translateX(-3%) scaleY(1); } 100% { transform: translateX(3%) scaleY(1.08); } }
 .la-burst { transform-origin: 50% 100%; animation: la-breathe 7s ease-in-out infinite; }
 @keyframes la-breathe { 0%, 100% { transform: scale(0.96); opacity: 0.85; } 50% { transform: scale(1.04); opacity: 1; } }
-.la-grid-pan { animation: la-pan 10s linear infinite; }
-@keyframes la-pan { from { transform: translateX(0); } to { transform: translateX(40px); } }
-.la-topo-turn { animation: la-turn 60s linear infinite; transform-box: view-box; transform-origin: 0 0; }
-@keyframes la-turn { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .la-ribbon, .la-burst, .la-grid-pan, .la-topo-turn { animation: none; } }
+/* The grid and contour backdrops stay still: transforms on <g> inside an SVG
+   are not composited, so animating them repainted hundreds of paths every frame. */
+@media (prefers-reduced-motion: reduce) { .la-ribbon, .la-burst { animation: none; } }
+/* own layers for the two moving backdrops, so they never repaint the card */
+.la-ribbon, .la-burst { will-change: transform; }
+/* every looping mockup in the services bento pauses while it is off screen */
+.svc-bento[data-anim="off"] *, .svc-bento[data-anim="off"] *::after { animation-play-state: paused !important; }
 
 
 
