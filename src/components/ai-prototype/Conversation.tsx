@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, Check, Copy, RotateCcw, Square, Volume2 } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Copy, RotateCcw, Square, Volume2 } from "lucide-react";
 import type { VoiceEngine } from "./useVoiceEngine";
 import MarkSvg from "@/components/brand/MarkSvg";
 import { BRIEF_LABELS } from "@/lib/ai/contract";
@@ -234,18 +234,24 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
       {done && <Steps reply={reply} cards={cards} actions={actions} held={held} />}
       {question && <p data-question className={`mt-4 font-medium ${BODY} ${styles.rise}`}>{question}</p>}
       {done && !!reply.response?.sources.length && (
-        <p className={`mt-2.5 ${META}`}>
-          From the website:{" "}
-          {reply.response.sources.map((s, i) => (
-            <span key={s.path}>
-              {i > 0 && " · "}
-              <a href={s.path} target="_blank" rel="noopener" className="font-medium text-content underline decoration-border-strong underline-offset-4 hover:decoration-content">
+        <div className="mt-3">
+          <p className="mb-1.5 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.14em] text-content-muted">From the website</p>
+          <div className="flex flex-wrap gap-1.5">
+            {reply.response.sources.map((s) => (
+              <a
+                key={s.path}
+                href={s.path}
+                target="_blank"
+                rel="noopener"
+                className={`group inline-flex items-center gap-1.5 normal-case tracking-normal ${CHIP}`}
+              >
                 {s.title}
+                <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden className="shrink-0 text-content-muted transition-transform duration-150 group-hover:-translate-y-px group-hover:translate-x-px" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-            </span>
-          ))}
-        </p>
+            ))}
+          </div>
+        </div>
       )}
       {buttons.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
