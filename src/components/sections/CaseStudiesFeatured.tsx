@@ -23,14 +23,14 @@ import CaseStudyDialogBody from "@/components/sections/CaseStudyDialogBody";
  *  · Media first (~60% of the card), then the story: index, client,
  *    outcome headline, proof (results, or what we built), one CTA.
  *  · Project films preserve their full 16:9 composition inside the media
- *    frame. Essentialist also retains its mobile screenshot overlay.
+ *    frame.
  *  · Only real projects from lib/caseStudies.ts. Below lg, and under
  *    reduced motion, the cards simply stack with no pinning or scaling.
  */
 type Entry = {
   slug: string;
   headline?: string;
-  screens?: { desktop: string; mobile?: string };
+  screens?: { desktop: string };
   modules?: { label: string; Icon: LucideIcon }[];
   wash: string;
   accent: string;
@@ -40,7 +40,7 @@ const DESIGNED: Entry[] = [
   {
     slug: "essentialist",
     headline: "A premium membership site, launched in 8–10 weeks.",
-    screens: { desktop: "/media/case-studies/essentialist-poster.jpg", mobile: "/media/case-studies/essentialist-mobile.jpg" },
+    screens: { desktop: "/media/case-studies/essentialist-poster.jpg" },
     wash: "radial-gradient(85% 95% at 0% 100%, rgba(255,162,108,0.55) 0%, rgba(255,201,112,0.28) 35%, rgba(255,255,255,0) 70%), radial-gradient(60% 70% at 100% 0%, rgba(192,138,255,0.28) 0%, rgba(255,255,255,0) 70%)",
     accent: "#c2531c",
   },
@@ -84,7 +84,7 @@ function story(slug: string): CaseStudy {
 function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => void }) {
   const host = cs.liveUrl?.replace(/^https?:\/\//, "").replace(/\/$/, "");
   return (
-    <div className="relative h-full overflow-hidden rounded-[22px] bg-[#f6f4f1]">
+    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1]">
       <div aria-hidden className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]" style={{ background: e.wash }} />
 
       {/* opens the whole case study in a full-screen pop-up, like the service cards */}
@@ -99,14 +99,14 @@ function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => v
         <ExpandIcon size={15} />
       </button>
 
-      <div className={`relative flex h-full flex-col px-[7%] pt-5 sm:pt-7 lg:pt-8 lg:pb-[8%] ${e.screens?.mobile ? "pb-[10%]" : "pb-6"}`}>
+      <div className="relative flex h-full flex-col px-[7%] pb-6 pt-5 sm:pt-7 lg:pb-[8%] lg:pt-8">
         <p className="font-urbanist text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
           {cs.project}
         </p>
         <div className="mt-4 flex flex-1 items-center sm:mt-5">
           {e.screens || cs.video ? (
             <div className="relative w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/card:-translate-y-1.5">
-              <div className="overflow-hidden rounded-[12px] border border-[#0b0f19]/[0.08] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.05),0_40px_70px_-34px_rgba(11,15,25,0.5)]">
+              <div className="overflow-hidden rounded-[12px] border border-[#0b0f19]/[0.08] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
                 <div className="flex items-center gap-1.5 border-b border-[#0b0f19]/[0.06] bg-[#fafaf9] px-3 py-2">
                   <span className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
                   <span className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
@@ -121,16 +121,9 @@ function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => v
                   ) : null}
                 </div>
               </div>
-              {e.screens?.mobile && (
-                <div className="pointer-events-none absolute -bottom-[14%] right-[-3%] w-[22%] min-w-[64px] rounded-[18px] bg-[#0b0f19] p-[3px] shadow-[0_30px_50px_-22px_rgba(11,15,25,0.65)] sm:rounded-[24px] sm:p-[4px]">
-                  <div className="relative aspect-[390/760] overflow-hidden rounded-[15px] bg-white sm:rounded-[20px]">
-                    <Image src={e.screens.mobile} alt={`${cs.project} on mobile`} fill sizes="170px" className="object-cover object-top" />
-                  </div>
-                </div>
-              )}
             </div>
           ) : (
-            <div className="flex aspect-video w-full flex-col justify-center gap-3 rounded-xl border border-white/80 bg-white/65 p-3 shadow-[0_24px_54px_-36px_rgba(11,15,25,0.45)] sm:gap-5 sm:p-7">
+            <div className="flex aspect-video w-full flex-col justify-center gap-3 rounded-[12px] border border-white/80 bg-white/65 p-3 shadow-[0_12px_28px_-24px_rgba(11,15,25,0.2)] sm:gap-5 sm:p-7">
               <p className="text-center font-urbanist text-xs font-semibold text-ink-dim sm:text-sm">{cs.platforms}</p>
               <ul className="grid grid-cols-3 gap-1.5 sm:gap-3">
                 {e.modules?.map(({ label, Icon }) => (
@@ -264,7 +257,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
               <li key={e.slug} className="lg:sticky" style={{ top: STICKY_TOP + i * PEEK }}>
                 <article
                   data-stack-card
-                  className="group/card relative origin-top overflow-hidden rounded-[32px] border border-[#0b0f19]/[0.07] bg-white p-3 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] will-change-transform"
+                  className="group/card relative origin-top overflow-hidden rounded-[16px] border border-white/80 bg-white/75 p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform"
                 >
                   <div className="grid gap-3 lg:h-[560px] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                     {/* story */}

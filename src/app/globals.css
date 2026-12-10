@@ -38,6 +38,10 @@
   --spacing-frame: 0.75rem;
   --spacing-frame-lg: 1rem;
 
+  /* `font-sans` follows the site reading face (DM Sans, set on <html> by
+     next/font), so no stray utility falls back to the system UI font. */
+  --font-sans: var(--font-body, "DM Sans"), ui-sans-serif, system-ui, sans-serif;
+
   --color-ink: #f5f4f2;               /* text on dark, primary */
   /* secondary text lifted from #9C9CA8 → #ADADB8 (≈8.4:1 on #0A0A0F) so menu
      links and body copy stay comfortably readable, not just AA-passing */
@@ -139,7 +143,7 @@ body {
      for a moment where a lazily rendered block has not painted yet */
   background: var(--color-light-surface);
   color: var(--color-ink);
-  font-family: var(--font-hero), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
@@ -1319,14 +1323,14 @@ body:has([data-hero][data-intro]) [data-site-header] {
 }
 
 /* ── Typography split ────────────────────────────────────────────────
-   Inter for reading: body copy, descriptions, menus, buttons and other
+   DM Sans for reading: body copy, descriptions, menus, buttons and other
    small text, including everything styled with the font-urbanist utility
    (this unlayered rule wins over the utility). Urbanist stays for
    headings (h1-h6, and everything inside them) and the wordmark
-   (.font-display). The homepage hero is the exception: its headline is
-   set in Inter on purpose (Hero.tsx). */
+   (.font-display). The rest of the homepage hero stays in DM Sans; its headline opts
+   back into Urbanist with .font-display (Hero.tsx). */
 .font-urbanist {
-  font-family: var(--font-hero), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 :is(h1, h2, h3, h4, h5, h6):not([data-hero] *),
 :is(h1, h2, h3, h4, h5, h6):not([data-hero] *) *,

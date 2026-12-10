@@ -68,10 +68,10 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
             <Reveal delay={60} className="lg:col-span-7">
               <Link
                 href={`/blog/${lead.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-hairline-light bg-white p-2.5 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-[#0b0f19]/[0.12] hover:shadow-[0_28px_60px_-30px_rgba(11,15,25,0.35)]"
+                className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-hairline-light bg-white p-2.5 transition-colors duration-300 hover:border-[#0b0f19]/[0.12]"
               >
                 {/* the image sits in a thin white frame, like the product and case-study cards */}
-                <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-light-surface">
+                <div className="relative aspect-[16/9] overflow-hidden rounded-[8px] bg-light-surface">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={lead.image}
@@ -86,7 +86,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
                 </div>
                 <div className="flex flex-1 flex-col px-4 pb-4 pt-6 sm:px-6 sm:pb-5 sm:pt-7">
                   <Meta post={lead} />
-                  <h3 className="mt-3 max-w-[30ch] text-balance text-[22px] font-bold leading-[1.2] tracking-[-0.02em] text-ink transition-colors duration-300 group-hover:text-aurora-violet sm:text-[26px]">
+                  <h3 className="mt-3 max-w-[30ch] text-balance text-[22px] font-bold leading-[1.2] tracking-[-0.02em] text-ink underline-offset-4 transition-colors duration-300 group-hover:text-aurora-violet group-hover:underline sm:text-[26px]">
                     {lead.title}
                   </h3>
                   <p className="mt-3 line-clamp-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-dim">{lead.excerpt}</p>
@@ -103,13 +103,13 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
             {/* reading list */}
             {rest.length > 0 && (
               <Reveal delay={140} className="lg:col-span-5">
-                <div className="flex h-full flex-col rounded-[28px] border border-hairline-light bg-white p-2.5">
+                <div className="flex h-full flex-col rounded-[12px] border border-hairline-light bg-white p-2.5">
                 <p className="px-4 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint sm:px-5">More articles</p>
                 <ul className="flex flex-1 flex-col">
                   {rest.map((p, i) => (
                     <li key={p.slug} className={`flex-1 ${i > 0 ? "border-t border-hairline-light" : ""}`}>
-                      <Link href={`/blog/${p.slug}`} className="group flex h-full items-center gap-4 rounded-[18px] px-2.5 py-4 transition-colors duration-300 hover:bg-[#f7f6fb] sm:gap-5 sm:px-3">
-                        <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[14px] bg-light-surface sm:w-28">
+                      <Link href={`/blog/${p.slug}`} className="group flex h-full items-center gap-4 px-2.5 py-4 transition-colors duration-300 hover:bg-[#f7f6fb] sm:gap-5 sm:px-3">
+                        <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] bg-light-surface sm:w-28">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={p.image}
@@ -121,7 +121,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
                         </div>
                         <div className="min-w-0 flex-1">
                           <Meta post={p} />
-                          <h3 className="mt-1.5 line-clamp-2 text-[15.5px] font-bold leading-snug tracking-tight text-ink transition-colors duration-300 group-hover:text-aurora-violet">
+                          <h3 className="mt-1.5 line-clamp-2 text-[15.5px] font-bold leading-snug tracking-tight text-ink underline-offset-4 transition-colors duration-300 group-hover:text-aurora-violet group-hover:underline">
                             {p.title}
                           </h3>
                           <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-ink-dim max-sm:hidden">{p.excerpt}</p>

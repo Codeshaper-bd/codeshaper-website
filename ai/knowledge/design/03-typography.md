@@ -4,8 +4,8 @@
 
 | Family | Role | Implementation |
 |---|---|---|
-| **Urbanist** (400–700) | Headings, eyebrows, buttons and expressive UI text | `font-urbanist`; local font loaded in `src/app/layout.tsx` |
-| **Inter** (variable) | Reading/body text and hero copy | The default body font (`body` uses `var(--font-hero)` in `globals.css`); loaded through `src/components/hero/heroFont.ts`. **No class is needed**; there is no `font-hero` utility. |
+| **Urbanist** (400–700) | Headings and the wordmark | Headings through the `h1–h6` / `.font-display` rule in `globals.css`; local font loaded in `src/app/layout.tsx`. Note: the `font-urbanist` utility itself resolves to the body face ("Typography split"). |
+| **DM Sans** (variable) | Reading/body text and hero copy | The default body font (`body` uses `var(--font-body)` in `globals.css`); loaded through `src/lib/fonts.ts`. **No class is needed**; there is no `font-body` utility. |
 
 Two families only. Do not add a third typeface or use a font role inconsistently. Some components explicitly set Urbanist; unqualified body text inherits the site reading font.
 
@@ -13,7 +13,7 @@ Two families only. Do not add a third typeface or use a font role inconsistently
 
 | Role | Size | Weight | Line height / tracking |
 |---|---|---|---|
-| Hero heading | Responsive 28–48px (max 48px from `xl`) | 580 (Inter) | ~1.1 / tight negative tracking |
+| Hero heading | Responsive 28–48px (max 48px from `xl`) | 580 (DM Sans) | ~1.1 / tight negative tracking |
 | Hero line under heading | 18px (16px on phones) | 400 | relaxed |
 | Hero chat input | 14px (16px on phones: iOS zoom guard) | 400 | 1.6 |
 | Hero announcement chip | 12px | 500 | none |

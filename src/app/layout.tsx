@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { heroInter } from "@/components/hero/heroFont";
+import { bodyFont } from "@/lib/fonts";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { COMPANY_POSITIONING } from "@/data/services";
 import { SITE } from "@/lib/siteSettings";
@@ -21,10 +21,10 @@ const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_P
  * keeps font swap from shifting layout. File lives in src/fonts and comes
  * from the @fontsource/urbanist package.
  *
- * Two families: Urbanist for headings and the wordmark (character), Inter
- * for reading (paragraphs, descriptions, menus, buttons: tall x-height, open
- * shapes, clear at 12-14px). Inter is self-hosted too (next/font/google
- * downloads it at build time); its variable is --font-hero (heroFont.ts).
+ * Two families: Urbanist for headings and the wordmark (character), DM Sans
+ * for reading (paragraphs, descriptions, menus, buttons: low stroke contrast,
+ * open shapes, clear at 12-14px). DM Sans is self-hosted too (next/font/google
+ * downloads it at build time); its variable is --font-body (lib/fonts.ts).
  * The split itself is in globals.css ("Typography split").
  */
 const urbanist = localFont({
@@ -144,7 +144,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${heroInter.variable}`}>
+    <html lang="en" className={`${urbanist.variable} ${bodyFont.variable}`}>
       {/*
         suppressHydrationWarning is scoped to this element's own attributes
         only (not descendants) — it's the standard Next.js/React mitigation
