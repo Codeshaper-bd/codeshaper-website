@@ -1,6 +1,6 @@
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { SERVICE_GROUPS, ENGAGEMENT_MODELS, groupDescriptor, servicePath } from "@/data/services";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { LLMS_EXTRA, LLMS_FACTS, LLMS_SUMMARY } from "@/lib/llms";
 
 /**
@@ -27,7 +27,7 @@ export function GET() {
     "",
     "## Industries",
     "",
-    ...INDUSTRIES.map((i) => line(i.label, i.href, i.desc)),
+    ...ALL_INDUSTRIES.map((i) => line(i.label, i.href, i.desc)),
     "",
     "## How we engage",
     "",

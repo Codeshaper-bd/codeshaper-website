@@ -3,7 +3,8 @@ import DetailPage from "@/components/system/DetailPage";
 import DetailSections from "@/components/cms/DetailSections";
 import IndustryShowcase from "@/components/industries/IndustryShowcase";
 import IndustryHero from "@/components/industries/IndustryHero";
-import { INDUSTRIES, slugFromHref, type IndustryLink } from "@/lib/navigation";
+import IndustryAI from "@/components/industries/IndustryAI";
+import { ALL_INDUSTRIES, slugFromHref, type IndustryLink } from "@/lib/navigation";
 import { industryDetail, type Detail } from "@/lib/details";
 
 export default function IndustryPage({ industry: ind, detail = industryDetail(slugFromHref(ind.href)) }: { industry: IndustryLink; detail?: Detail }) {
@@ -19,11 +20,12 @@ export default function IndustryPage({ industry: ind, detail = industryDetail(sl
         intro={ind.summary}
         hero={<IndustryHero slug={slugFromHref(ind.href)} name={ind.label} eyebrow="Industries" title={detail.headline ?? ind.label} intro={ind.summary} cover={detail.image} />}
         relatedTitle="Other industries"
-        related={INDUSTRIES.filter((i) => i.href !== ind.href)
+        related={ALL_INDUSTRIES.filter((i) => i.href !== ind.href)
           .slice(0, 4)
           .map((i) => ({ title: i.label, description: i.desc, href: i.href, icon: i.icon }))}
       >
-        <DetailSections detail={detail} name={ind.label} first />
+        <IndustryAI slug={slugFromHref(ind.href)} name={ind.label} />
+        <DetailSections detail={detail} name={ind.label} />
       </DetailPage>
     </SiteShell>
   );

@@ -4,7 +4,7 @@ import { withShare } from "@/lib/share";
 import SiteShell from "@/components/system/SiteShell";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { SERVICE_GROUPS, ENGAGEMENT_MODELS, servicePath, servicesInGroup } from "@/data/services";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { PRODUCTS, productHref } from "@/lib/products";
@@ -73,7 +73,7 @@ export default function SiteMapPage() {
                 <Group key={g.slug} title={g.name} href={servicePath(g.slug)} items={servicesInGroup(g.slug).map((s) => ({ label: s.menuLabel ?? s.title, href: servicePath(s.slug) }))} />
               ))}
               <Group title="Engagement models" href="/engagement" items={ENGAGEMENT_MODELS.map((m) => ({ label: m.label, href: m.href }))} />
-              <Group title="Industries" href="/industries" items={INDUSTRIES.map((i) => ({ label: i.label, href: i.href }))} />
+              <Group title="Industries" href="/industries" items={ALL_INDUSTRIES.map((i) => ({ label: i.label, href: i.href }))} />
               <Group title="Case studies" href="/case-studies" items={CASE_STUDIES.map((c) => ({ label: c.project, href: `/case-studies/${c.slug}` }))} />
               <Group title="Products" href="/products" items={PRODUCTS.filter((p) => p.stage !== "retired").map((p) => ({ label: p.title, href: productHref(p) }))} />
               <Group title="Blog" href="/blog" items={posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}` }))} />

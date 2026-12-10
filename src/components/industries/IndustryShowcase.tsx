@@ -3,14 +3,16 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SiteShell from "@/components/system/SiteShell";
 import IndustryHero from "@/components/industries/IndustryHero";
+import IndustryAI from "@/components/industries/IndustryAI";
 import JsonLd from "@/components/system/JsonLd";
 import Reveal from "@/components/system/Reveal";
 import BlogFaqAccordion from "@/components/blog/BlogFaqAccordion";
 import { BookCallCta, breadcrumbJsonLd } from "@/components/services/ServicePageParts";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import { Icon } from "@/lib/icons";
+import { SITE_URL } from "@/lib/site";
 import { getCaseStudyBySlug, type CaseStudy } from "@/lib/caseStudies";
-import { INDUSTRIES, slugFromHref, type IndustryLink } from "@/lib/navigation";
+import { ALL_INDUSTRIES, slugFromHref, type IndustryLink } from "@/lib/navigation";
 import services from "@/content/services.json";
 import type { Detail } from "@/lib/details";
 
@@ -57,6 +59,19 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
   return (
     <SiteShell>
       <JsonLd data={breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Industries", href: "/industries" }, { label: name, href: ind.href }])} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Service",
+          name: `${name} software and website development`,
+          serviceType: "Software and website development",
+          description: ind.summary,
+          url: `${SITE_URL}${ind.href}`,
+          areaServed: "Worldwide",
+          audience: { "@type": "BusinessAudience", audienceType: `${name} companies` },
+          provider: { "@type": "Organization", name: "CodeShaper", url: SITE_URL },
+        }}
+      />
       {detail.faqs && (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: detail.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       )}
@@ -80,6 +95,8 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
             </dl>
           </div>
         </White>
+
+        <IndustryAI slug={slug} name={name} />
 
         {stories.length > 0 && (
           <section id="work" aria-labelledby="work-heading" className="scroll-mt-24 py-14 lg:py-20">
@@ -183,7 +200,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
         <nav aria-label="Other industries" className={`py-10 ${WRAP}`}>
           <p className="font-urbanist text-[11px] font-medium uppercase tracking-[0.2em] text-ink-dim">Other industries</p>
           <ul className="mt-4 flex flex-wrap gap-2.5">
-            {INDUSTRIES.filter((i) => i.href !== ind.href).map((i) => (
+            {ALL_INDUSTRIES.filter((i) => i.href !== ind.href).map((i) => (
               <li key={i.href}>
                 <Link href={i.href} className="inline-flex rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2 font-urbanist text-[13.5px] text-ink transition-colors hover:border-[#0b0f19]/25">
                   {i.label}

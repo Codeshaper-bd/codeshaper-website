@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import IndustryAI from "@/components/industries/IndustryAI";
+import { aiTitle } from "@/lib/aiNaming";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, X } from "lucide-react";
@@ -32,12 +34,15 @@ import IndustryHero from "@/components/industries/IndustryHero";
 import JsonLd from "@/components/system/JsonLd";
 
 // the SaaS industry's SEO tab in the CMS on top (title, description, share image)
+const SEO = industryDetail("saas").seo;
+const AI_TITLE = aiTitle(findBySlug(INDUSTRIES, "saas")!);
+
 export const metadata: Metadata = withSeo({
   title: "SaaS Development Services",
   description:
     "Multi-tenant architecture, billing, onboarding, and analytics for SaaS teams — from first MVP through your next growth stage.",
   alternates: { canonical: "/industries/saas" },
-}, industryDetail("saas").seo);
+}, AI_TITLE ? { ...SEO, title: AI_TITLE } : SEO);
 
 const IND = findBySlug(INDUSTRIES, "saas")!;
 const PROOF = getCaseStudyBySlug("acculance") ?? CASE_STUDIES[0];
@@ -158,6 +163,8 @@ export default function SaasIndustryPage() {
             </div>
           </section>
         </div>
+
+        <IndustryAI slug="saas" name="SaaS" />
 
         {/* 5. Solutions mapped to service pillars — distinct per-pillar icon + accent */}
         <section className="bg-light-surface py-14 lg:py-20" aria-labelledby="solutions-heading">

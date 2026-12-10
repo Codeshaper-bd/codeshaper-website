@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data/services";
 import { BLOG_POSTS } from "@/lib/blog";
 import blog from "@/content/blog.json";
@@ -67,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const industryRoutes: MetadataRoute.Sitemap = INDUSTRIES.map((ind) => ({
+  const industryRoutes: MetadataRoute.Sitemap = ALL_INDUSTRIES.map((ind) => ({
     url: `${SITE_URL}${ind.href}`,
     lastModified: now,
     changeFrequency: "monthly",

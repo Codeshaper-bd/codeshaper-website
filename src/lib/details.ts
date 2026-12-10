@@ -2,6 +2,7 @@ import "server-only";
 import details from "@/content/details.json";
 import type { Review } from "@/data/reviews";
 import { withShare } from "@/lib/share";
+import { MORE_INDUSTRY_DETAILS } from "@/lib/moreIndustryDetails";
 
 /** Long content for single pages. Kept out of the shared data so it never reaches the browser bundle. */
 export type Card = { icon: string; title: string; description: string };
@@ -22,7 +23,7 @@ export type StoryDetail = { html?: string; seo?: Seo; cta?: Cta; faqs?: { q: str
 const d = details as unknown as { posts: Record<string, PostDetail>; services: Record<string, Detail>; industries: Record<string, Detail>; models: Record<string, Detail>; caseStudies: Record<string, StoryDetail> };
 export const postDetail = (slug: string): PostDetail => d.posts[slug] ?? {};
 export const serviceDetail = (slug: string): Detail => d.services[slug] ?? {};
-export const industryDetail = (slug: string): Detail => d.industries[slug] ?? {};
+export const industryDetail = (slug: string): Detail => d.industries[slug] ?? MORE_INDUSTRY_DETAILS[slug] ?? {};
 export const modelDetail = (slug: string): Detail => d.models[slug] ?? {};
 export const storyDetail = (slug: string): StoryDetail => d.caseStudies[slug] ?? {};
 

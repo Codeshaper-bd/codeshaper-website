@@ -1,5 +1,5 @@
 import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath, getGroup } from "@/data/services";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 
 /**
  * Pages that get their own branded share card (owner, 25 Nov 2026: "a share image on every page"):
@@ -24,7 +24,7 @@ function build(): Map<string, OgCard> {
   const m = new Map<string, OgCard>(Object.entries(MAIN));
   for (const g of SERVICE_GROUPS) m.set(servicePath(g.slug), { eyebrow: "Services", title: g.name });
   for (const s of SERVICES) m.set(servicePath(s.slug), { eyebrow: getGroup(s.groupSlug)?.name ?? "Services", title: s.title });
-  for (const i of INDUSTRIES) m.set(i.href, { eyebrow: "Industries", title: `Software & AI for ${i.label}` });
+  for (const i of ALL_INDUSTRIES) m.set(i.href, { eyebrow: "Industries", title: `Software & AI for ${i.label}` });
   for (const e of ENGAGEMENT_MODELS) m.set(e.href, { eyebrow: "Engagement models", title: e.title ?? e.label });
   return m;
 }

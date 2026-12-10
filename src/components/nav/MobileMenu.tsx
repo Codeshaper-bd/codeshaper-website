@@ -7,13 +7,14 @@ import { ArrowRight, ChevronRight, Plus, X } from "lucide-react";
 import { HEADER_BUTTON, HEADER_ITEMS, INDUSTRIES } from "@/lib/navigation";
 import {
   SERVICE_GROUPS,
-  ENGAGEMENT_MODELS,
+  MENU_ENGAGEMENT,
   SERVICES_QUICK_ACCESS,
   SERVICES_FEATURED,
   groupSections,
   servicePath,
 } from "@/data/services";
 import { Icon } from "@/lib/icons";
+import { menuName } from "@/lib/aiNaming";
 
 /**
  * Mobile navigation (<1024px) as an iOS-style bottom sheet, opened from the
@@ -191,7 +192,7 @@ export default function MobileMenu({
                   <Accordion.Content className="overflow-hidden px-4 pb-5">
                     <p className="menu-section-label mb-1 mt-1">How We Engage</p>
                     <ul className="mb-4">
-                      {ENGAGEMENT_MODELS.map((m) => (
+                      {MENU_ENGAGEMENT.map((m) => (
                         <li key={m.href}>
                           <Link href={m.href} onClick={close} className="flex min-h-[44px] items-center text-[15px] text-ink-dim">
                             {m.label}
@@ -297,7 +298,7 @@ export default function MobileMenu({
                       {INDUSTRIES.map((ind) => (
                         <li key={ind.href}>
                           <Link href={ind.href} onClick={close} className="flex min-h-[44px] items-center text-[15px] text-ink-dim">
-                            {ind.label}
+                            {menuName(ind)}
                           </Link>
                         </li>
                       ))}

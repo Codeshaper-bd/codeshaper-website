@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import IndustryPage from "@/components/industries/IndustryPage";
 import { industryDetail, withSeo } from "@/lib/details";
-import { INDUSTRIES, findBySlug, slugFromHref } from "@/lib/navigation";
+import { aiTitle } from "@/lib/aiNaming";
+import { ALL_INDUSTRIES, findBySlug, slugFromHref } from "@/lib/navigation";
 
 /**
  * "saas" is excluded here — it now has its own bespoke static route at
@@ -12,7 +13,7 @@ import { INDUSTRIES, findBySlug, slugFromHref } from "@/lib/navigation";
  * path and fail the build.
  */
 export function generateStaticParams() {
-  return INDUSTRIES.filter((i) => slugFromHref(i.href) !== "saas").map((i) => ({ industry: slugFromHref(i.href) }));
+  return ALL_INDUSTRIES.filter((i) => slugFromHref(i.href) !== "saas").map((i) => ({ industry: slugFromHref(i.href) }));
 }
 
 export async function generateMetadata({
@@ -21,9 +22,11 @@ export async function generateMetadata({
   params: Promise<{ industry: string }>;
 }): Promise<Metadata> {
   const { industry } = await params;
-  const ind = findBySlug(INDUSTRIES, industry);
+  const ind = findBySlug(ALL_INDUSTRIES, industry);
   if (!ind) return {};
-  return withSeo({ title: ind.label, description: ind.summary, alternates: { canonical: ind.href } }, industryDetail(industry).seo);
+  const seo = industryDetail(industry).seo;
+  const title = aiTitle(ind);
+  return withSeo({ title: ind.label, description: ind.summary, alternates: { canonical: ind.href } }, title ? { ...seo, title } : seo);
 }
 
 export default async function IndustryDetailPage({
@@ -32,7 +35,7 @@ export default async function IndustryDetailPage({
   params: Promise<{ industry: string }>;
 }) {
   const { industry } = await params;
-  const ind = findBySlug(INDUSTRIES, industry);
+  const ind = findBySlug(ALL_INDUSTRIES, industry);
   if (!ind) notFound();
 
   return <IndustryPage industry={ind} />;

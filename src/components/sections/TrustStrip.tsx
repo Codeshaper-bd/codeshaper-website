@@ -146,35 +146,36 @@ const THREE_LINES = [
   "[&>li:nth-child(n+10)]:hidden sm:[&>li:nth-child(n+10)]:flex sm:[&>li:nth-child(n+16)]:hidden lg:[&>li:nth-child(n+16)]:flex lg:[&>li:nth-child(n+22)]:hidden",
 ].join(" ");
 
-/** `compact`: the same strip right under another page's hero: less air, smaller heading, at most three lines of logos. */
-export default function TrustStrip({ copy, compact = false }: { copy?: CopyOf<"trustStrip">; compact?: boolean }) {
+/** `compact`: the same strip right under another page's hero: less air, smaller heading, at most three lines of logos. `bare`: those three lines alone, no heading or country line (/industries). */
+export default function TrustStrip({ copy, compact = false, bare = false }: { copy?: CopyOf<"trustStrip">; compact?: boolean; bare?: boolean }) {
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
-      aria-labelledby="clients-heading"
-      className={`theme-light relative overflow-clip font-urbanist ${compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-white to-light-surface py-16 lg:py-24"}`}
+      aria-labelledby={bare ? undefined : "clients-heading"}
+      aria-label={bare ? "Clients" : undefined}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10 [&_ul]:mt-0" : compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-white to-light-surface py-16 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <Reveal>
+        {!bare && <Reveal>
           <h2
             id="clients-heading"
             className={`mx-auto max-w-[34ch] text-balance text-center font-semibold leading-snug tracking-[-0.01em] text-ink ${compact ? "text-[24px] sm:text-[30px]" : "text-[48px]"}`}
           >
             {c.title} <span className="text-ink-dim">{c.titleDim}</span>
           </h2>
-        </Reveal>
+        </Reveal>}
 
         <Reveal delay={100}>
           {/* every client at once, static (owner: no moving carousel); rows wrap and stay centred */}
-          <ul aria-label="Clients" className={compact ? THREE_LINES : "mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12"}>
+          <ul aria-label="Clients" className={compact || bare ? THREE_LINES : "mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12"}>
             {CLIENTS.map((c) => (
               <Wordmark key={c.name} {...c} />
             ))}
           </ul>
         </Reveal>
 
-        <Reveal delay={160}>
+        {!bare && <Reveal delay={160}>
           <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-2 rounded-full border border-[#0b0f19]/[0.07] bg-white/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10">
             <Globe2 size={14} aria-hidden className="shrink-0 text-[#5b4fd6]" />
             <span>
@@ -182,7 +183,7 @@ export default function TrustStrip({ copy, compact = false }: { copy?: CopyOf<"t
               <span className="hidden sm:inline"> across the Americas, Europe, the Middle East, Africa and Asia-Pacific</span>
             </span>
           </p>
-        </Reveal>
+        </Reveal>}
       </div>
     </section>
   );
