@@ -1630,28 +1630,3 @@ a.svc-card:hover .mega-icon-tile {
 [data-offscreen] *::after {
   animation-play-state: paused !important;
 }
-
-/* Our journey figures: bounce like a ping-pong ball. Real gravity: every fall eases in
-   and every rise eases out (quad curves), and each rebound lasts as long as its height
-   says (time grows with the square root of the drop), so it reads as one smooth ball,
-   with a small squash only at the instant of contact. Then it rests before the next round. */
-@keyframes pingpong {
-  0%   { transform: translateY(calc(-30px * var(--pp-amp, 1))) scale(1, 1); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-  12%  { transform: translateY(0) scale(1.08, .92); animation-timing-function: cubic-bezier(.5, 1, .89, 1); }
-  20%  { transform: translateY(calc(-14px * var(--pp-amp, 1))) scale(1, 1); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-  28%  { transform: translateY(0) scale(1.05, .95); animation-timing-function: cubic-bezier(.5, 1, .89, 1); }
-  33%  { transform: translateY(calc(-5px * var(--pp-amp, 1))) scale(1, 1); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-  38%  { transform: translateY(0) scale(1.03, .97); animation-timing-function: cubic-bezier(.5, 1, .89, 1); }
-  39.5% { transform: translateY(calc(-1.5px * var(--pp-amp, 1))) scale(1, 1); animation-timing-function: cubic-bezier(.11, 0, .5, 0); }
-  41%, 100% { transform: translateY(0) scale(1, 1); }
-}
-.pingpong {
-  display: inline-block;
-  transform-origin: 50% 100%;
-  animation: pingpong var(--pp-dur, 4s) infinite;
-  will-change: transform;
-  animation-delay: var(--pp-delay, 0s);
-}
-@media (prefers-reduced-motion: reduce) {
-  .pingpong { animation: none; }
-}
