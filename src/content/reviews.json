@@ -6,7 +6,8 @@
   "quote": "This was a web development project and we were very pleased with the service and responsiveness… Definitely recommend this seller!",
   "name": "Joan Roca",
   "market": "Spain",
-  "caseSlug": "essentialist"
+  "caseSlug": "essentialist",
+  "photo": "/cms/04457fa7001c-joan-roca-web.webp"
  },
  {
   "role": "Co-founder",
@@ -14,6 +15,7 @@
   "real": true,
   "quote": "We worked with Codeshaper a few times now and we have been delighted with the work that they have given us. They are super-fast, super efficient, and care about the project requirements. I highly recommend them.",
   "name": "Sydney Liu",
+  "photo": "/cms/6adfff019d47-sydney-liu-web.webp",
   "video": {
    "src": "https://youtu.be/a5cG25Ur5Hw",
    "duration": "0:39"
@@ -42,7 +44,8 @@
   "company": "",
   "real": true,
   "quote": "Loved working with codeshaper. Been going back to them a bunch now and they deliver great quality work every time.",
-  "name": "Lavi Hendin"
+  "name": "Lavi Hendin",
+  "photo": "/cms/91765dd5075c-lavi-hendin-web.webp"
  },
  {
   "role": "Business Owner",
@@ -77,20 +80,23 @@
   "company": "",
   "real": true,
   "quote": "This should be the 7th time I have requested the services of Codeshaper and I have never being disappointed. They are also very patient and are quick to interpret design requirements. The end result is a quality product that is beyond what I expected.",
-  "name": "Godwin Temisa"
+  "name": "Godwin Temisa",
+  "photo": "/cms/e01590a34201-godwin-temisa-web.webp"
  },
  {
   "role": "Brand Consultant",
   "company": "",
   "real": true,
   "quote": "This is the second time we've worked with Codeshaper. Absolutely fantastic both in terms of customer service, execution and quality.",
-  "name": "Daan Debie"
+  "name": "Daan Debie",
+  "photo": "/cms/9d33997c0c0f-daan-debie-venis-web.webp"
  },
  {
   "role": "Brand Consultant",
   "company": "",
   "real": true,
   "quote": "As always, the most talented and reliable team for creating any type of website. Such a great work experience. They have done an amazing job and I'm very pleased with their service.",
-  "name": "Noella Carvalho"
+  "name": "Noella Carvalho",
+  "photo": "/cms/5dd28fd045b5-noella-carvalho-web.webp"
  }
 ]

@@ -201,7 +201,9 @@ Standing decisions from the owner. They override general best practice. Add new 
 | 2026-12-10 | Typography: headings stay Urbanist; body/reading text is **DM Sans** (variable), replacing Inter. The body-font variable is `--font-body` (`src/lib/fonts.ts`, `layout.tsx`); the hero copy follows it. No third typeface. |
 | 2026-12-10 | Homepage case study cards ("Work that shipped"): 16px corners (inner media 12px), much lighter shadows. |
 | 2026-12-10 | Homepage client review slider: four whole cards across on wide screens (none cut off at the edge); cards do not move or gain a shadow on hover. |
-| 2026-12-10 | Review slider: slides by itself (smooth, one card at a time), stops on hover, can be dragged. Hover: dark overlay + a circle following the mouse, reading "Play" on a video card and "Drag" on a text card. |
+| 2026-12-10 | Review slider: scrolls by itself slowly and continuously, like a marquee (replaces one card at a time), stops on hover, can be dragged. Hover: a circle following the mouse, reading "Play" on a video card and "Drag" on a text card. No dark overlay on any card. |
+| 2026-12-10 | Client review portraits (owner-supplied) added to CMS › Images › Reviews (30) and set on the matching reviews: Joan Roca, Sydney Liu, Lavi Hendin, Godwin Temisa, Daan Debie (file "Daan Debie-Venis"), Noella Carvalho. The rest wait for a real review before they show. |
+| 2026-12-10 | The 24 portraits without a review show "Example Review" by "John Doe": drafts in CMS › Reviews, and labelled placeholders on the website in development only (never in production). |
 | 2026-12-10 | Homepage case study cards: no phone screenshot over the media; the browser frame only. |
 | 2026-12-10 | Homepage case study cards: slight glassmorphism (translucent white, background blur, light top edge). |
 | 2026-12-10 | Homepage hero headline ("Tell us what you want to build…") is set in **Urbanist**, like other headings; the rest of the hero copy stays DM Sans. |

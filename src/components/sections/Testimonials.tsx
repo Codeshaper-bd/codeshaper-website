@@ -22,76 +22,60 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  *  · Quote card: for a review without a photo yet (initials, soft wash).
  *  · Whole cards only: four across on wide screens, three on laptops,
  *    two on tablets. No lift or shadow on hover.
- *  · Slides one card at a time by itself, and can be swiped, dragged with
- *    the mouse or paged with the arrows. It holds still while hovered,
- *    focused, touched, off screen or playing a video, and never moves by
- *    itself under reduced motion.
- *  · Hover: a dark overlay and a circle that follows the mouse, reading
- *    "Play" on a video and "Drag" on the others.
+ *  · A slow, endless marquee (the row is rendered twice to loop), which can
+ *    also be swiped, dragged with the mouse or paged with the arrows. It
+ *    holds still while hovered, focused, touched, off screen or playing a
+ *    video, and never moves by itself under reduced motion.
+ *  · Hover: a circle follows the mouse, reading "Play" on a video and
+ *    "Drag" on the others. No dark overlay.
  *  · Same white rounded panel as Industries.
  *
  * HONESTY: only reviews marked `real` render in production. Placeholders
- * (Unsplash portraits, invented names, existing site clips) exist only so
- * the layout can be judged in development and carry a "Placeholder" tag.
- * Replace them with real clients' photos/videos and permitted quotes.
+ * ("Example Review" by "John Doe") exist only so the layout can be judged
+ * in development and carry a "Placeholder" tag. Replace them in the CMS
+ * with each client's own permitted quote.
  */
 // the Review type and the real reviews live in data/reviews.ts (shared)
+
+const EXAMPLE_PHOTOS = [
+  "alcir-santos-neto",
+  "asive-chowdhury",
+  "blake-rice",
+  "brandon-rogers",
+  "dante-alvarez",
+  "dr-saiful-khandaker",
+  "harpreet-singh",
+  "jason-carayanniotis",
+  "jasraz-khan",
+  "jesper-ekmann",
+  "john-einarson",
+  "laurent-minguez",
+  "ludovic-pierrat",
+  "md-shohidul-islam-robin",
+  "nishant-manocha",
+  "orgito-baraj",
+  "remi-corson",
+  "roderick-frizzelle",
+  "saleh-shahen",
+  "sefat-chowdhury",
+  "stijn-heida",
+  "vishal-desh",
+  "yvonne-kuchta",
+  "zunayed-evan",
+];
 
 const ALL: Review[] = [
   // REAL (quoted word for word): data/reviews.ts
   ...REAL_REVIEWS,
-  // PLACEHOLDERS (development only)
-  {
-    real: false,
-    quote: "They turned a vague brief into a product we were genuinely proud to ship.",
-    name: "Mia Chen",
-    role: "Product Lead",
-    company: "Northbridge",
-    market: "Canada",
-    photo: "/media/reviews/placeholder-1.jpg",
-    video: { src: "/media/about-team.mp4", duration: "2:14" },
-  },
-  {
-    real: false,
-    quote: "Clear communication every single week. No surprises at handover.",
-    name: "Daniel Novak",
-    role: "CEO",
-    company: "Halcyon",
-    photo: "/media/reviews/placeholder-4.jpg",
-    video: { src: "/media/case-fintech.mp4", duration: "1:32" },
-  },
-  {
-    real: false,
-    quote: "Fast, thoughtful and easy to work with from kickoff to launch.",
-    name: "Sara Haddad",
-    role: "Founder",
-    company: "Driftwood",
-    photo: "/media/reviews/placeholder-3.jpg",
-  },
-  {
-    real: false,
-    quote: "They caught issues in our process we hadn't even thought to ask about.",
-    name: "Leo Marin",
-    role: "COO",
-    company: "Fieldstone",
-    market: "Spain",
-    photo: "/media/reviews/placeholder-5.jpg",
-    video: { src: "/media/case-commerce.mp4", duration: "1:05" },
-  },
-  {
-    real: false,
-    quote: "Our team finally has one product everyone actually uses.",
-    name: "Rafiq Ahmed",
-    role: "Head of Operations",
-    company: "Brightline",
-    photo: "/media/reviews/placeholder-2.jpg",
-  },
+  // PLACEHOLDERS (development only): owner-supplied portraits still waiting
+  // for their real review. The same drafts sit in CMS > Reviews.
+  ...EXAMPLE_PHOTOS.map((file) => ({ real: false, quote: "Example Review", name: "John Doe", role: "", company: "", photo: `/media/reviews/examples/${file}.webp` })),
 ];
 
 const REVIEWS = process.env.NODE_ENV === "production" ? ALL.filter((r) => r.real) : ALL;
 const GAP = 16;
-const AUTO_MS = 4000;
-const GLIDE_MS = 1300;
+const SPEED = 40; // marquee, px per second
+const GLIDE_MS = 900;
 const easeInOut = (p: number) => (1 - Math.cos(Math.PI * p)) / 2; // sine: no sharp middle
 const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
 
@@ -104,7 +88,7 @@ function Company({ r, dark }: { r: Review; dark?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-urbanist text-[11.5px] font-semibold backdrop-blur-md ${
-        dark ? "border-white/25 bg-black/20 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
+        dark ? "border-white/25 bg-black/45 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
       }`}
     >
       {r.company}
@@ -125,13 +109,10 @@ function followMouse(e: ReactPointerEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--y", `${e.clientY - box.top}px`);
 }
 
-const OVERLAY = "pointer-events-none absolute inset-0 z-10 bg-[#0b0f19]/55 opacity-0 transition-opacity duration-300 group-hover/c:opacity-100";
-
-/** Dark overlay plus a labelled circle that follows the mouse. */
+/** A labelled circle that follows the mouse. */
 function CursorHover({ label }: { label: "Play" | "Drag" }) {
   return (
     <>
-      <span aria-hidden className={`${OVERLAY} group-focus-visible/c:opacity-100`} />
       <span
         aria-hidden
         className="pointer-events-none absolute left-[var(--x,50%)] top-[var(--y,50%)] z-20 grid h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 scale-50 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink opacity-0 transition-[opacity,scale] duration-300 group-hover/c:scale-100 group-hover/c:opacity-100 group-focus-visible/c:scale-100 group-focus-visible/c:opacity-100"
@@ -168,6 +149,15 @@ function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay: (r: R
               {[r.role, r.company].filter(Boolean).join(", ")}
             </span>
           </span>
+          {!r.video && r.caseSlug && (
+            <Link
+              href={`/case-studies/${r.caseSlug}`}
+              aria-label={`Read the ${r.company} case study`}
+              className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink transition-transform duration-300 hover:rotate-45"
+            >
+              <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+            </Link>
+          )}
           {r.video && (
             <span aria-hidden className="flex shrink-0 items-center gap-2 transition-opacity duration-300 group-hover/c:opacity-0">
               <span className="font-urbanist text-[11.5px] font-semibold tabular-nums text-white/80">{r.video.duration}</span>
@@ -244,36 +234,34 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
   const dialogRef = useRef<HTMLDialogElement>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
-  const [edge, setEdge] = useState({ start: true, end: true });
   const [open, setOpen] = useState<Review | null>(null);
 
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [inView, setInView] = useState(false);
-  const [restart, setRestart] = useState(0);
   const frame = useRef(0);
   const heading = useRef<number | null>(null); // where the current glide ends
   const dragged = useRef(false);
   const endDrag = useRef<(() => void) | null>(null);
 
-  const syncEdges = () => {
-    const el = railRef.current;
-    if (el) setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
+  /** Width of one full set of cards: scrolling by it looks identical. */
+  const loopWidth = () => {
+    const cards = railRef.current?.children;
+    const first = cards?.[0] as HTMLElement | undefined;
+    const copy = cards?.[REVIEWS.length] as HTMLElement | undefined;
+    return first && copy ? copy.offsetLeft - first.offsetLeft : 0;
   };
-  useEffect(() => {
-    syncEdges();
+  /** Past the first set, jump back by one set (invisible). */
+  const wrap = () => {
     const el = railRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(syncEdges);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
+    const loop = loopWidth();
+    if (el && loop && heading.current === null && el.scrollLeft >= loop) el.scrollLeft -= loop;
+  };
   /** Stops a glide where it is, handing the row back to the visitor. */
   const stop = () => {
     cancelAnimationFrame(frame.current);
     heading.current = null;
-    if (railRef.current) railRef.current.style.scrollSnapType = "";
   };
   /** Our own eased scroll: the native "smooth" one is short and differs by browser. */
   const glide = (to: number, ms = GLIDE_MS) => {
@@ -287,7 +275,6 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
       return;
     }
     heading.current = target;
-    el.style.scrollSnapType = "none"; // snapping would fight every frame
     let began: number | undefined;
     const step = (now: number) => {
       began ??= now;
@@ -302,8 +289,13 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
   const page = (dir: 1 | -1) => {
     const el = railRef.current;
     if (!el) return;
+    stop();
     const w = cardStep();
-    glide((Math.round((heading.current ?? el.scrollLeft) / w) + dir) * w);
+    // step into the other copy first, so there is always room to move
+    if (dir < 0 && el.scrollLeft < w) el.scrollLeft += loopWidth();
+    if (dir > 0 && el.scrollLeft >= loopWidth()) el.scrollLeft -= loopWidth();
+    const at = el.scrollLeft / w;
+    glide((dir > 0 ? Math.floor(at + 0.05) + 1 : Math.ceil(at - 0.05) - 1) * w);
   };
 
   // drag with the mouse (touch and trackpads already scroll natively)
@@ -321,18 +313,13 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
       if (!dragged.current) {
         dragged.current = true;
         setDragging(true);
-        el.style.scrollSnapType = "none";
       }
-      el.scrollLeft = left - moved;
+      const loop = loopWidth();
+      el.scrollLeft = loop ? (((left - moved) % loop) + loop) % loop : left - moved;
     };
     const up = () => {
       endDrag.current?.();
-      if (!dragged.current) return;
-      setDragging(false);
-      // settle on a whole card, leaning the way it was dragged
-      const w = cardStep();
-      const at = el.scrollLeft / w;
-      glide((moved < 0 ? Math.ceil(at - 0.15) : Math.floor(at + 0.15)) * w, 800);
+      if (dragged.current) setDragging(false);
     };
     endDrag.current = () => {
       window.removeEventListener("pointermove", move);
@@ -359,20 +346,31 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
     return () => io.disconnect();
   }, []);
 
-  // auto slide: one card at a time, back to the first after the last
+  // the marquee: a slow, steady scroll
   const paused = hovered || focused || dragging || !inView || open !== null;
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      const el = railRef.current;
-      if (!el || document.hidden) return;
-      if (el.scrollLeft + el.clientWidth > el.scrollWidth - 8) glide(0, 2000);
-      else page(1);
-    }, AUTO_MS);
-    return () => window.clearInterval(timer);
-    // glide and page only read refs, so the timer need not restart for them
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused, restart]);
+    const el = railRef.current;
+    if (!el || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let before: number | undefined;
+    let x = el.scrollLeft; // kept here: the browser rounds scrollLeft
+    const tick = (now: number) => {
+      const dt = Math.min(now - (before ?? now), 50) / 1000;
+      before = now;
+      if (heading.current !== null) {
+        x = heading.current; // an arrow glide is running
+      } else {
+        if (Math.abs(el.scrollLeft - x) > 2) x = el.scrollLeft; // moved by the visitor
+        x += SPEED * dt;
+        const loop = loopWidth();
+        if (loop && x >= loop) x -= loop;
+        el.scrollLeft = x;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [paused]);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -387,8 +385,6 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
     dialogRef.current?.close();
   };
 
-  const scrolls = !(edge.start && edge.end);
-
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="testimonials-heading">
@@ -401,35 +397,29 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                   {c.title}
                 </SectionTitle>
               </div>
-              {scrolls && (
-                <div className="flex items-center gap-2">
-                  {[
-                    { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft, off: edge.start },
-                    { d: 1 as const, label: "Next reviews", Icon: ArrowRight, off: edge.end },
-                  ].map(({ d, label, Icon, off }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      aria-label={label}
-                      disabled={off}
-                      onClick={() => {
-                        page(d);
-                        setRestart((n) => n + 1);
-                      }}
-                      className="group grid h-11 w-11 place-items-center rounded-full border border-[#0b0f19]/10 bg-white text-ink transition-[background-color,color,opacity,transform] duration-200 hover:bg-[#0b0f19] hover:text-white active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-ink"
-                    >
-                      <Icon size={16} strokeWidth={1.9} aria-hidden className={`transition-transform duration-200 ${d < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`} />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                {[
+                  { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft },
+                  { d: 1 as const, label: "Next reviews", Icon: ArrowRight },
+                ].map(({ d, label, Icon }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-label={label}
+                    onClick={() => page(d)}
+                    className="group grid h-11 w-11 place-items-center rounded-full border border-[#0b0f19]/10 bg-white text-ink transition-[background-color,color,transform] duration-200 hover:bg-[#0b0f19] hover:text-white active:scale-95"
+                  >
+                    <Icon size={16} strokeWidth={1.9} aria-hidden className={`transition-transform duration-200 ${d < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`} />
+                  </button>
+                ))}
+              </div>
             </div>
           </Reveal>
 
           <Reveal delay={80}>
             <ul
               ref={railRef}
-              onScroll={syncEdges}
+              onScroll={wrap}
               onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
               onPointerLeave={() => setHovered(false)}
               onPointerDown={startDrag}
@@ -451,24 +441,32 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
               onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
               onBlur={() => setFocused(false)}
               aria-label="Client reviews"
-              className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 select-none overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:scroll-px-0 sm:px-0 lg:mt-14 [&::-webkit-scrollbar]:hidden"
+              className="-mx-4 mt-10 flex select-none overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:mt-14 [&::-webkit-scrollbar]:hidden"
               style={{ gap: GAP }}
             >
-              {REVIEWS.map((r) => (
-                <li key={r.name} className="relative h-[460px] w-[280px] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:h-[480px] lg:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)]">
-                  {r.photo ? (
-                    <PhotoCard
-                      r={r as Review & { photo: string }}
-                      onPlay={(v, from) => {
-                        returnTo.current = from;
-                        setOpen(v);
-                      }}
-                    />
-                  ) : (
-                    <QuoteCard r={r} />
-                  )}
-                </li>
-              ))}
+              {[...REVIEWS, ...REVIEWS].map((r, i) => {
+                const copy = i >= REVIEWS.length; // the second set only makes the loop seamless
+                return (
+                  <li
+                    key={`${r.photo ?? r.name}-${i}`}
+                    aria-hidden={copy || undefined}
+                    ref={copy ? (li) => li?.querySelectorAll<HTMLElement>("a, button").forEach((x) => (x.tabIndex = -1)) : undefined}
+                    className="relative h-[460px] w-[280px] shrink-0 sm:w-[calc((100%-16px)/2)] lg:h-[480px] lg:w-[calc((100%-32px)/3)] xl:w-[calc((100%-48px)/4)]"
+                  >
+                    {r.photo ? (
+                      <PhotoCard
+                        r={r as Review & { photo: string }}
+                        onPlay={(v, from) => {
+                          returnTo.current = from;
+                          setOpen(v);
+                        }}
+                      />
+                    ) : (
+                      <QuoteCard r={r} />
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </Reveal>
         </div>
