@@ -76,6 +76,16 @@ export function useActions(announce: (text: string) => void, live = false) {
     setCalendar({ status: "idle", value: null });
     setRound(round + 1);
   }, [round, live]);
+  /** A finished form opened again starts fresh, with a new identifier each time. */
+  const resetBooking = useCallback(() => {
+    book({ type: "RESET", id: live ? crypto.randomUUID() : `SIM-CALL-${round + 2}` });
+    setConfirmations((c) => ({ ...c, booking: undefined }));
+    setMeeting(null);
+  }, [live, round]);
+  const resetInquiry = useCallback(() => {
+    inquire({ type: "RESET", id: live ? crypto.randomUUID() : `SIM-INQ-${round + 2}` });
+    setConfirmations((c) => ({ ...c, inquiry: undefined }));
+  }, [live, round]);
 
   useEffect(() => setTimeZone(Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC"), []);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -210,7 +220,7 @@ export function useActions(announce: (text: string) => void, live = false) {
     }
   }, []);
 
-  return { live, inquiry, inquire, booking, book, confirmations, meeting, calendar, loadAvailability, timeZone, setTimeZone, prefill, inquiryResult, setInquiryResult, bookingResult, setBookingResult, round, restart, handoff, clearHandoff: () => setHandoff(null) };
+  return { live, inquiry, inquire, booking, book, confirmations, meeting, calendar, loadAvailability, timeZone, setTimeZone, prefill, inquiryResult, setInquiryResult, bookingResult, setBookingResult, round, restart, resetBooking, resetInquiry, handoff, clearHandoff: () => setHandoff(null) };
 }
 export type Actions = ReturnType<typeof useActions>;
 export type { ActionView };

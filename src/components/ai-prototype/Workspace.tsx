@@ -77,7 +77,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     };
   }, [path, open]);
   const about = page && page.path !== "/" && path !== unused ? page : null;
-  const chat = useChat(announce, actions.prefill, pageNow);
+  const chat = useChat(announce, actions.prefill, pageNow, (kind) => {
+    // a form that already finished starts fresh, so its card does not show the old result
+    if (kind === "booking" && (actions.booking.state === "confirmed" || actions.booking.state === "failed")) actions.resetBooking();
+    if (kind === "contact" && (actions.inquiry.state === "submitted" || actions.inquiry.state === "failed")) actions.resetInquiry();
+  });
   // the team form was sent: its waiting words join the conversation once, in the chat itself
   useEffect(() => {
     if (actions.handoff) {
@@ -85,6 +89,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
       actions.clearHandoff();
     }
   }, [actions.handoff, actions, chat]);
+  // a finished form may be asked for again in words: forget it was shown, so the next ask reopens it
+  useEffect(() => {
+    if (actions.booking.state === "confirmed" || actions.booking.state === "failed") chat.resetForm("booking");
+    if (actions.inquiry.state === "submitted" || actions.inquiry.state === "failed") chat.resetForm("contact");
+  }, [actions.booking.state, actions.inquiry.state, actions, chat]);
   /** why the session could not start, shown under the note */
   const [refused, setRefused] = useState<Problem | null>(null);
   const [starting, setStarting] = useState(false);
