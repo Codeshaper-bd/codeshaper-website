@@ -14,7 +14,7 @@ import { readEvents } from "./sse.ts";
 import { parseOptions, parseReservation, parseSpeech, parseTranscript } from "../voice/client.ts";
 import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "voice.transcribe" | "voice.speak" | "context";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "session.staffMessages" | "session.typing" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "voice.transcribe" | "voice.speak" | "context";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -52,6 +52,10 @@ const ROUTES: Record<Operation, Route> = {
   "session.show": { method: "GET", path: () => "session", bucket: "ai", timeoutMs: 10_000 },
   "session.renew": { method: "POST", path: () => "session/renew", bucket: "aiSession", fields: nothing, timeoutMs: 10_000 },
   "session.end": { method: "DELETE", path: () => "session", bucket: "ai", timeoutMs: 10_000 },
+  // team replies newer than the cursor in the path: checked often, kept on its own allowance
+  "session.staffMessages": { method: "GET", path: (id) => `session/staff-messages/${id}`, bucket: "aiStaff", timeoutMs: 10_000 },
+  // the visitor is writing (stop=true when they stopped): told often while drafting, on the same allowance as the checks
+  "session.typing": { method: "POST", path: () => "session/typing", bucket: "aiStaff", timeoutMs: 10_000, fields: (b) => only(b, ["stop"]) && (b.stop === undefined || typeof b.stop === "boolean") },
   // a little longer than the CMS allows a provider
   "messages.send": {
     method: "POST", path: () => "messages", bucket: "ai", timeoutMs: 60_000,
@@ -161,6 +165,7 @@ export function createGateway(deps: Deps = {}) {
     const route = ROUTES[operation];
     if (request.method !== route.method) return refuse("invalid_request", 405);
     if ((operation === "messages.show" || operation === "messages.cancel" || operation === "actions.show" || operation === "actions.confirm") && !UUID.test(id)) return refuse("not_found");
+    if (operation === "session.staffMessages" && !/^\d+$/.test(id)) return refuse("not_found");
     const changes = route.method !== "GET";
     if (!fromOurPage(request, changes)) return refuse("forbidden");
     if (route.method === "POST" && (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json") return refuse("invalid_request", 415);
@@ -272,6 +277,31 @@ export function createGateway(deps: Deps = {}) {
         });
         return reply({ session, messages });
       }
+      case "session.staffMessages": {
+        if (typeof data.taken_over !== "boolean" || !Array.isArray(data.messages)) return invalid();
+        const staff = data.messages.flatMap((m) =>
+          isRec(m) && Number.isInteger(m.id) && typeof m.text === "string" && m.text.length <= 4000 && typeof m.at === "string"
+            ? [
+                {
+                  id: m.id as number,
+                  text: m.text,
+                  at: m.at,
+                  author: typeof m.author === "string" && m.author.length <= 120 ? m.author : "CodeShaper team",
+                  avatar: typeof m.avatar === "string" && m.avatar.length <= 500 ? m.avatar : null,
+                },
+              ]
+            : [],
+        );
+        return reply({
+          messages: staff,
+          taken_over: data.taken_over,
+          staff_typing: data.staff_typing === true,
+          staff_author: typeof data.staff_author === "string" && data.staff_author.length <= 120 ? data.staff_author : null,
+          staff_avatar: typeof data.staff_avatar === "string" && data.staff_avatar.length <= 500 ? data.staff_avatar : null,
+        });
+      }
+      case "session.typing":
+        return data.ok === true ? reply({ ok: true }) : invalid();
       case "context":
         // anything that does not fit is simply no context
         return reply({ context: parsePage(data.context) });

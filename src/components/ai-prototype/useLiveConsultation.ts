@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createAiClient } from "@/lib/ai/client";
 import { parseResponse, type AssistantResponse, type BriefFields } from "@/lib/ai/contract";
 import { ended, NOTICE_VERSION, outcomeOf, touched, trackSession, type Clock, type SessionTimes } from "@/lib/ai/live";
@@ -39,6 +39,13 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const pending = useRef<{ id: number; requestId: string } | null>(null);
   /** bumped by "new conversation": answers to an earlier one are ignored */
   const generation = useRef(0);
+  /** the newest team word this window has seen: the polling cursor */
+  const staffAfter = useRef(0);
+  /** the team is writing right now, and who they are (shown as their face beside the dots) */
+  const [teamTyping, setTeamTyping] = useState<{ author?: string; avatar?: string | null } | null>(null);
+  const wasTyping = useRef(false);
+  const wasPinging = useRef(false);
+  const lastPing = useRef(0);
   const nextId = useRef(1);
 
   const patch = (id: number, change: Partial<Reply>) => setMessages((all) => all.map((m) => (m.id === id && m.from === "assistant" ? { ...m, ...change } : m)));
@@ -53,6 +60,9 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const over = () => {
     hasSession.current = false;
     lapsed.current = true;
+    setTeamTyping(null);
+    wasTyping.current = false;
+    wasPinging.current = false;
     setClock((c) => (c ? ended(c, Date.now()) : c));
   };
 
@@ -162,6 +172,11 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
 
   const clear = () => {
     generation.current++;
+    staffAfter.current = 0;
+    setTeamTyping(null);
+    wasTyping.current = false;
+    wasPinging.current = false;
+    lastPing.current = 0;
     pending.current = null;
     simulation.current = newSession();
     setBusy(false);
@@ -199,6 +214,13 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     announce(text);
   };
 
+  /** A system step's own words (e.g. once the team form is sent), with no model turn behind them. */
+  const say = (text: string) => {
+    const id = nextId.current++;
+    setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, local: true }]);
+    announce(text);
+  };
+
   const restore = useCallback(async () => {
     try {
       const data = await client.restore();
@@ -224,6 +246,59 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     }
     // only the client is used from outside, and it never changes
   }, [client]);
+
+  /**
+   * The visitor is writing: ping about once a second while the draft has words, and stop at
+   * once when it is cleared, so the panel's "..." fades with the writing, not seconds later.
+   */
+  const typePing = useCallback(
+    (text: string) => {
+      if (!hasSession.current || lapsed.current) return;
+      if (!text.trim()) {
+        if (wasPinging.current) {
+          wasPinging.current = false;
+          lastPing.current = 0;
+          void client.typing(true);
+        }
+        return;
+      }
+      const now = Date.now();
+      if (now - lastPing.current < 1_000) return;
+      wasPinging.current = true;
+      lastPing.current = now;
+      void client.typing();
+    },
+    [client],
+  );
+
+  // While a session is open, ask every few seconds whether the team wrote or is writing: their
+  // words join this conversation as their own turns, and the dots show while they type. The
+  // cursor only moves forward, so nothing repeats.
+  useEffect(() => {
+    const tick = async () => {
+      if (!hasSession.current || lapsed.current) return;
+      const mine = generation.current;
+      try {
+        const feed = await client.staffMessages(staffAfter.current);
+        if (!feed || mine !== generation.current) return;
+        const typing = feed.staff_typing === true && !feed.messages.length;
+        setTeamTyping(typing ? { author: feed.staff_author ?? undefined, avatar: feed.staff_avatar ?? null } : null);
+        if (typing && !wasTyping.current) announce("CodeShaper team is typing");
+        wasTyping.current = typing;
+        if (!feed.messages.length) return;
+        staffAfter.current = feed.messages[feed.messages.length - 1].id;
+        const arrived: Message[] = feed.messages.map((m) => ({ id: nextId.current++, from: "staff", text: m.text, at: m.at, author: m.author, avatar: m.avatar }));
+        setMessages((all) => [...all, ...arrived]);
+        announce("CodeShaper team replied");
+      } catch {
+        /* the next check tries again */
+      }
+    };
+    void tick();
+    const timer = window.setInterval(tick, 1_500);
+    return () => window.clearInterval(timer);
+    // only the client is used from outside, and it never changes
+  }, [client, announce]);
 
   const check = async () => {
     const asked = sessionNo.current;
@@ -263,8 +338,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   };
 
   return {
-    live: { accept: () => start(), restore, clock, check, renew, startOver },
+    live: { accept: () => start(), restore, clock, check, renew, startOver, typePing },
     messages,
+    /** the team is writing right now: the dots under the conversation */
+    teamTyping,
     brief,
     confirmed,
     busy,
@@ -285,6 +362,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       announce("Project brief confirmed");
     },
     open,
+    say,
     session: () => simulation.current,
   };
 }

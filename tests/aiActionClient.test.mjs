@@ -13,6 +13,8 @@ test("success is only a done action with a server reference", () => {
   assert.ok(parseAction(done));
   for (const bad of [{ ...done, reference: "x" }, { ...done, reference: undefined }, { id: ID, kind: "booking", status: "done", reference: "CS-ABCDEF12", simulated: true }, { ...done, kind: "other" }]) assert.equal(parseAction(bad), null);
   assert.equal(parseAction({ id: ID, kind: "inquiry", status: "prepared" })?.reference, undefined, "prepared is never success");
+  assert.equal(parseAction({ ...done, handoff: { message: "Please wait here." } })?.handoff?.message, "Please wait here.", "the waiting words survive the check");
+  assert.equal(parseAction({ ...done, handoff: { message: 42 } })?.handoff, undefined, "words that do not fit are dropped, the send still counts");
 });
 
 test("a lost reply is asked again with the same id and approval, and shows one result", async () => {

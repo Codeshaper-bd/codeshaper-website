@@ -25,6 +25,8 @@ export const POLICIES = {
   aiSpeech: { perVisitor: 60, overall: 300, windowMs: TEN_MINUTES },
   aiAction: { perVisitor: 20, overall: 200, windowMs: TEN_MINUTES },
   aiSession: { perVisitor: 10, overall: 200, windowMs: TEN_MINUTES },
+  // the open window checking for team replies: every couple of seconds, so its own allowance
+  aiStaff: { perVisitor: 450, overall: 12000, windowMs: TEN_MINUTES },
 } satisfies Record<string, Policy>;
 
 export type Bucket = keyof typeof POLICIES;

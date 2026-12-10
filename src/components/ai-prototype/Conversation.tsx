@@ -54,18 +54,73 @@ function Linkified({ text }: { text: string }) {
 export { BODY };
 
 /** The assistant's turn: its mark in the margin, its words in the reading column. */
-export function AssistantTurn({ working = false, children }: { working?: boolean; children: React.ReactNode }) {
+export function AssistantTurn({ working = false, label = "CodeShaper AI", children }: { working?: boolean; label?: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-x-3 sm:grid-cols-[20px_minmax(0,1fr)]">
       <div className="mb-1 flex items-center gap-1.5 sm:mb-0 sm:block sm:pt-1">
         <span aria-hidden className={`block text-[#4f46e5] ${working ? styles.working : ""}`}>
           <MarkSvg className="h-[18px] w-[18px]" id="ai-turn-mark" />
         </span>
-        <span aria-hidden className="font-urbanist text-[12.5px] font-bold text-content sm:hidden">CodeShaper AI</span>
+        <span aria-hidden className="font-urbanist text-[12.5px] font-bold text-content sm:hidden">{label}</span>
       </div>
       <div className="min-w-0">
-        <span className="sr-only">CodeShaper AI said: </span>
+        <span className="sr-only">{label} said: </span>
         {children}
+      </div>
+    </div>
+  );
+}
+
+/** "Ashikur Rahman" → "AR"; a single name gives its first letter. */
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "?";
+  if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+  return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+}
+
+/** A person's face in the margin: their photo, else their initials, else the CodeShaper mark. */
+export function PersonMark({ author, avatar, markId }: { author?: string; avatar?: string | null; markId: string }) {
+  const [broken, setBroken] = useState(false);
+  if (avatar && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- an uploaded photo at any address; next/image needs a configured remote host
+      <img src={avatar} alt="" onError={() => setBroken(true)} className="h-[18px] w-[18px] rounded-full object-cover" />
+    );
+  }
+  if (author?.trim()) {
+    return (
+      <span aria-hidden className="grid h-[18px] w-[18px] place-items-center rounded-full bg-[#4f46e5] text-[8px] font-bold leading-none text-white">
+        {initials(author)}
+      </span>
+    );
+  }
+  return (
+    <span aria-hidden className="block text-[#4f46e5]">
+      <MarkSvg className="h-[18px] w-[18px]" id={markId} />
+    </span>
+  );
+}
+
+/**
+ * A team member's own words, under their own face: their profile photo when they have one,
+ * their initials in a circle when they do not (and the CodeShaper mark only without a name).
+ */
+export function StaffTurn({ text, author, avatar }: { text: string; author?: string; avatar?: string | null }) {
+  const name = author?.trim() ? author : "CodeShaper team";
+  return (
+    <div className="grid gap-x-3 sm:grid-cols-[20px_minmax(0,1fr)]">
+      <div className="mb-1 flex items-center gap-1.5 sm:mb-0 sm:block sm:pt-0.5">
+        <PersonMark author={author} avatar={avatar} markId="ai-staff-mark" />
+        <span aria-hidden className="font-urbanist text-[12.5px] font-bold text-content sm:hidden">
+          {name}
+        </span>
+      </div>
+      <div className="min-w-0">
+        <span className="sr-only">{name} said: </span>
+        <p className={`whitespace-pre-wrap break-words ${BODY}`}>
+          <Linkified text={text} />
+        </p>
       </div>
     </div>
   );
@@ -204,7 +259,7 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
   const buttons = carries ? [] : offered.filter((a) => a.type === "book_consultation" || a.type === "open_contact");
 
   return (
-    <AssistantTurn working={reply.state === "thinking" || reply.state === "streaming"}>
+    <AssistantTurn working={reply.state === "thinking" || reply.state === "streaming"} label={reply.response?.team ? "CodeShaper team" : undefined}>
       {reply.state === "thinking" && (
         <p className="flex min-h-6 items-center gap-2 text-[14px] text-content-muted">
           Thinking
@@ -311,9 +366,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
   );
 }
 
-type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; voice?: VoiceEngine; children?: React.ReactNode };
+type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; voice?: VoiceEngine; children?: React.ReactNode; teamTyping?: { author?: string; avatar?: string | null } | null };
 
-export default function Conversation({ chat, cards, actions, onSend, voice, children }: Props) {
+export default function Conversation({ chat, cards, actions, onSend, voice, children, teamTyping = null }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const [away, setAway] = useState(false);
@@ -391,12 +446,25 @@ export default function Conversation({ chat, cards, actions, onSend, voice, chil
               <li key={m.id}>
                 {m.from === "visitor" ? (
                   <VisitorTurn text={m.text} latest={m.id === latestVisitor} note={m.kept ? "Contact details were kept out of the AI conversation" : undefined} />
+                ) : m.from === "staff" ? (
+                  <StaffTurn text={m.text} author={m.author} avatar={m.avatar} />
                 ) : (
                   <Answer reply={m} latest={m.id === last?.id} chat={chat} cards={cards} actions={actions} held={held} onSend={onSend} voice={voice} />
                 )}
               </li>
             ))}
           </ol>
+          {teamTyping && (
+            <div role="status" className="mt-6 flex items-center gap-2.5">
+              <PersonMark author={teamTyping.author} avatar={teamTyping.avatar} markId="ai-typing-mark" />
+              <span aria-hidden className={styles.dots}>
+                <i />
+                <i />
+                <i />
+              </span>
+              <span className="sr-only">{teamTyping.author?.trim() ? `${teamTyping.author} is typing` : "CodeShaper team is typing"}</span>
+            </div>
+          )}
         </div>
       </div>
       {away && (

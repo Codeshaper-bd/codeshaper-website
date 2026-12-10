@@ -59,6 +59,8 @@ export function useActions(announce: (text: string) => void, live = false) {
   const [inquiryResult, setInquiryResult] = useState<InquiryResult>("ok");
   const [bookingResult, setBookingResult] = useState<BookingResult>("ok");
   const [confirmations, setConfirmations] = useState<{ inquiry?: Confirmation; booking?: Confirmation }>({});
+  /** the waiting words after the team form is sent, shown once in the conversation */
+  const [handoff, setHandoff] = useState<string | null>(null);
   const [meeting, setMeeting] = useState<Meeting | null>(null);
   const [calendar, setCalendar] = useState<CalendarState>({ status: "idle", value: null });
   const [timeZone, setTimeZone] = useState("UTC");
@@ -104,6 +106,7 @@ export function useActions(announce: (text: string) => void, live = false) {
         const c = parseConfirmation({ action: "inquiry", status: "submitted", reference: r.value.reference, simulated: r.value.simulated === true });
         setConfirmations((all) => ({ ...all, inquiry: c ?? undefined }));
         inquire({ type: "RESULT", ok: !!c });
+        if (r.value.handoff?.message) setHandoff(r.value.handoff.message);
         announce("Your message was received by the team.");
         return;
       }
@@ -207,7 +210,7 @@ export function useActions(announce: (text: string) => void, live = false) {
     }
   }, []);
 
-  return { live, inquiry, inquire, booking, book, confirmations, meeting, calendar, loadAvailability, timeZone, setTimeZone, prefill, inquiryResult, setInquiryResult, bookingResult, setBookingResult, round, restart };
+  return { live, inquiry, inquire, booking, book, confirmations, meeting, calendar, loadAvailability, timeZone, setTimeZone, prefill, inquiryResult, setInquiryResult, bookingResult, setBookingResult, round, restart, handoff, clearHandoff: () => setHandoff(null) };
 }
 export type Actions = ReturnType<typeof useActions>;
 export type { ActionView };

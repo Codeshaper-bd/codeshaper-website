@@ -78,6 +78,13 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   }, [path, open]);
   const about = page && page.path !== "/" && path !== unused ? page : null;
   const chat = useChat(announce, actions.prefill, pageNow);
+  // the team form was sent: its waiting words join the conversation once, in the chat itself
+  useEffect(() => {
+    if (actions.handoff) {
+      chat.say(actions.handoff);
+      actions.clearHandoff();
+    }
+  }, [actions.handoff, actions, chat]);
   /** why the session could not start, shown under the note */
   const [refused, setRefused] = useState<Problem | null>(null);
   const [starting, setStarting] = useState(false);
@@ -288,6 +295,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
           If you are reading a page of this website, its address may be sent with your message so that I can answer about it, and is erased with the conversation. You can switch that off below.
         </p>
       )}
+      {chat.live && (
+        <p className={`mt-2 ${BODY}`}>
+          A member of our team may also reply in this conversation directly, instead of the assistant.
+        </p>
+      )}
       {refused && (
         <p role="alert" data-refused={refused} className="mt-2 text-[14px] text-content">
           {refused === "ai_disabled" ? "The assistant is switched off." : refused === "rate_limited" ? "Too many new conversations for now. Try again later." : "The assistant cannot be reached right now."} You can still contact the team.
@@ -394,10 +406,13 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
         )}
 
         <div data-arrives className="flex min-h-0 flex-1 flex-col">
-            <Conversation chat={chat} cards={cards} actions={actions} onSend={send} voice={accepted ? engine : undefined}>
+            <Conversation chat={chat} cards={cards} actions={actions} onSend={send} voice={accepted ? engine : undefined} teamTyping={chat.teamTyping && !chat.busy ? chat.teamTyping : null}>
               {!accepted && (
                 <div className={`space-y-6 ${chat.messages.length ? "mb-6" : "my-auto"}`}>
                   {waiting && <VisitorTurn text={waiting} note="Not sent yet" />}
+                  <AssistantTurn>
+                    <p className={BODY}>Hey! Welcome to CodeShaper AI. How are you doing today?</p>
+                  </AssistantTurn>
                   <AssistantTurn>{note}</AssistantTurn>
                 </div>
               )}
@@ -435,7 +450,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
         <VoiceDock engine={engine} typing={draft.trim().length > 0} />
 
         <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-          <Composer inputRef={input} value={draft} onChange={(v) => (engine.clearDictationError(), setDraft(v))} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} voice={accepted && engine.available ? engine : undefined} unavailable={engine.off ? "Voice is switched off in this test system, so dictation and live voice are unavailable. Typing works as usual." : undefined} onLive={talk} />
+          <Composer inputRef={input} value={draft} onChange={(v) => (engine.clearDictationError(), setDraft(v), chat.live?.typePing(v))} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} voice={accepted && engine.available ? engine : undefined} unavailable={engine.off ? "Voice is switched off in this test system, so dictation and live voice are unavailable. Typing works as usual." : undefined} onLive={talk} />
         </div>
 
         <p role="status" aria-live="polite" className="sr-only">

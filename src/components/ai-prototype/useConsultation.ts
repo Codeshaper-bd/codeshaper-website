@@ -38,7 +38,9 @@ export type Reply = {
   stopping?: boolean;
 };
 export type Said = { id: number; from: "visitor"; text: string; kept?: boolean };
-export type Message = Reply | Said;
+/** words a member of the team wrote in this conversation (live only) */
+export type StaffSaid = { id: number; from: "staff"; text: string; at: string; author?: string; avatar?: string | null };
+export type Message = Reply | Said | StaffSaid;
 
 const THINK_MS = 700;
 const WORD_MS = 28;
@@ -131,6 +133,13 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
     announce(text);
   };
 
+  /** A system step's own words (e.g. once the team form is sent), with no assistant turn behind them. */
+  const say = (text: string) => {
+    const id = nextId.current++;
+    setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, local: true }]);
+    announce(text);
+  };
+
   /** Answers the same message again, in place. */
   const retry = (id: number) => {
     const m = messages.find((x) => x.id === id);
@@ -174,6 +183,8 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
   return {
     live: undefined as Live | undefined,
     messages,
+    /** team typing exists only with the gateway connected (useLiveConsultation) */
+    teamTyping: null,
     brief,
     confirmed,
     busy,
@@ -186,6 +197,7 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
     editBrief,
     confirmBrief,
     open,
+    say,
     session: () => session.current,
   };
 }
@@ -198,6 +210,8 @@ export type Live = {
   clock: Clock | null;
   /** asks the server whether the session still lives, and returns its clock */
   check: () => Promise<boolean>;
+  /** the visitor is writing (throttled by the caller): the panel shows it briefly */
+  typePing: (text: string) => void;
   renew: () => Promise<boolean>;
   startOver: () => Promise<boolean>;
 };
