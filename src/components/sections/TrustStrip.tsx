@@ -139,19 +139,27 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
   );
 }
 
-export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
+// never more than three lines (owner, 10 Dec 2026): 7 across on desktop, 5 on tablets, 3 on phones; later clients drop off on small screens
+const THREE_LINES = [
+  "mx-auto mt-8 grid grid-cols-3 items-center justify-items-center gap-x-2 gap-y-3 sm:grid-cols-5 lg:grid-cols-[repeat(7,auto)] lg:justify-between lg:gap-y-5",
+  "[&>li]:[zoom:0.66] sm:[&>li]:[zoom:0.74] lg:[&>li]:[zoom:0.66] xl:[&>li]:[zoom:0.82]",
+  "[&>li:nth-child(n+10)]:hidden sm:[&>li:nth-child(n+10)]:flex sm:[&>li:nth-child(n+16)]:hidden lg:[&>li:nth-child(n+16)]:flex lg:[&>li:nth-child(n+22)]:hidden",
+].join(" ");
+
+/** `compact`: the same strip right under another page's hero: less air, smaller heading, at most three lines of logos. */
+export default function TrustStrip({ copy, compact = false }: { copy?: CopyOf<"trustStrip">; compact?: boolean }) {
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
       aria-labelledby="clients-heading"
-      className="theme-light relative overflow-clip bg-gradient-to-b from-white to-light-surface py-16 font-urbanist lg:py-24"
+      className={`theme-light relative overflow-clip font-urbanist ${compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-white to-light-surface py-16 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <Reveal>
           <h2
             id="clients-heading"
-            className="mx-auto max-w-[34ch] text-balance text-center text-[48px] font-semibold leading-snug tracking-[-0.01em] text-ink"
+            className={`mx-auto max-w-[34ch] text-balance text-center font-semibold leading-snug tracking-[-0.01em] text-ink ${compact ? "text-[24px] sm:text-[30px]" : "text-[48px]"}`}
           >
             {c.title} <span className="text-ink-dim">{c.titleDim}</span>
           </h2>
@@ -159,7 +167,7 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
 
         <Reveal delay={100}>
           {/* every client at once, static (owner: no moving carousel); rows wrap and stay centred */}
-          <ul aria-label="Clients" className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12">
+          <ul aria-label="Clients" className={compact ? THREE_LINES : "mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12"}>
             {CLIENTS.map((c) => (
               <Wordmark key={c.name} {...c} />
             ))}

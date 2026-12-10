@@ -13,6 +13,7 @@ export type Detail = {
   goodFit?: string[]; notIdeal?: string[]; process?: Step[]; stack?: { category: string; tools: string[]; icon?: string }[]; guardrails?: string[]; facts?: { timeline?: string; team?: string; price?: string; support?: string };
   compare?: { title: string; best_for?: string; watch_out?: string }[]; mistakes?: string[]; resources?: { title: string; href: string }[]; compliance?: Card[]; integrations?: string[];
   solutions?: { title: string; href?: string; items?: string[]; icon?: string; accent?: string }[]; faqs?: { q: string; a: string }[]; gallery?: { src: string; alt?: string; caption?: string }[]; video?: { url: string; poster?: string };
+  image?: string; problemSolutions?: { problem: string; solution: string }[];
   html?: string; cta?: Cta; seo?: Seo; caseStudies?: string[]; reviews?: Review[]; related?: string[]; posts?: string[]; technologies?: string[];
 };
 export type PostDetail = { html?: string; seo?: Seo; cta?: Cta; author?: { name: string; role?: string; bio?: string; photo?: string; linkedin?: string; website?: string }; sources?: { title: string; url: string }[]; related?: string[]; hideToc?: boolean; founderNote?: { by: "founder" | "cofounder"; quote: string } };

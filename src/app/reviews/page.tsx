@@ -12,6 +12,10 @@ import BlogFaqAccordion from "@/components/blog/BlogFaqAccordion";
 import { reviewsFaq } from "@/lib/reviewsFaq";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { FeaturedReviews } from "@/components/reviews/ReviewCards";
+import ProofCard from "@/components/reviews/ProofCard";
+import { kindOf, type Badge } from "@/components/system/TrustBadge";
+import { homeCopy, type CopyOf } from "@/lib/homeCopy";
+import { mainPage } from "@/lib/mainPages";
 import { REAL_REVIEWS } from "@/data/reviews";
 import { SITE } from "@/lib/siteSettings";
 import { withShare } from "@/lib/share";
@@ -27,6 +31,10 @@ const FEATURED = REVIEWS.filter((r) => r.photo || r.caseSlug);
 const QUOTES = REVIEWS.filter((r) => !r.photo && !r.caseSlug);
 const VIDEOS = REVIEWS.filter((r) => r.video).length;
 const FAQS = reviewsFaq(REVIEWS);
+
+// the same badges as the homepage's "Our journey", only the places that hold reviews of us
+const journey = (mainPage("home").sections as { key: string; copy?: CopyOf<"atAGlance"> }[] | undefined)?.find((x) => x.key === "atAGlance")?.copy;
+const BADGES = (homeCopy("atAGlance", journey).badges as Badge[]).filter((b) => ["clutch", "google", "envato"].includes(kindOf(b)));
 
 export const metadata: Metadata = withShare({
   title: "Client Reviews & Testimonials",
@@ -63,11 +71,14 @@ export default function ReviewsPage() {
           <section className="page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas px-6 pb-16 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-20 lg:pt-36">
             <HeroBackdrop />
             {/* inside the page container, like every other page hero */}
-            <div className="relative mx-auto max-w-[1200px]">
-              <div className="flex"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Reviews" }]} /></div>
-              <SectionEyebrow className="mt-5 w-fit">Client reviews</SectionEyebrow>
-              <SectionTitle as="h1" size="lg">In our clients&rsquo; own words.</SectionTitle>
-              <SectionDescription className="mt-5 max-w-2xl">Every review here was written by a client, quoted word for word.</SectionDescription>
+            <div className="relative mx-auto flex max-w-[1200px] flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <div className="flex"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Reviews" }]} /></div>
+                <SectionEyebrow className="mt-5 w-fit">Client reviews</SectionEyebrow>
+                <SectionTitle as="h1" size="lg">In our clients&rsquo; own words.</SectionTitle>
+                <SectionDescription className="mt-5 max-w-md text-balance">Every review here was written by a client, quoted word for word.</SectionDescription>
+              </div>
+              {BADGES.length > 0 && <ProofCard badges={BADGES} />}
             </div>
           </section>
         </div>

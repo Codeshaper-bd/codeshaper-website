@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { mainMeta } from "@/lib/mainPages";
 import { notFound } from "next/navigation";
 import SiteShell from "@/components/system/SiteShell";
@@ -8,6 +10,8 @@ import { SectionDescription, SectionEyebrow, SectionTitle } from "@/components/s
 import { BookCallCta, breadcrumbJsonLd } from "@/components/services/ServicePageParts";
 import JsonLd from "@/components/system/JsonLd";
 import BrandCard from "@/components/products/BrandCard";
+import HeroVisual from "@/components/products/HeroVisual";
+import HeroDeck from "@/components/products/HeroDeck";
 import { PRODUCTS, brandLineup, soldLabel } from "@/lib/products";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 
@@ -17,6 +21,15 @@ const BRANDS = brandLineup();
 // the hero's proof: only sales figures the CMS really holds
 const SOLD = PRODUCTS.flatMap((p) => (p.stats ?? []).filter((s) => /sold/i.test(s.label)).map((s) => ({ value: s.value, label: `${p.title} ${soldLabel(s.label).toLowerCase()}` })));
 const PROOF = [{ value: String(BRANDS.length), label: "products of our own" }, ...SOLD];
+
+// the picture beside the headline: whichever of these files the owner has added.
+// Looked up on each render, so a newly added file shows on refresh in development.
+const heroImage = () => ["png", "webp", "jpg"].map((e) => `/media/products/hero.${e}`).find((f) => existsSync(join(process.cwd(), "public", f)));
+
+// the deck beside the headline: every product with a screen, the best seller dealt first
+const FIRST = ["Dashcode", "Acculance", "Banizo"];
+const rank = (t: string) => (FIRST.includes(t) ? FIRST.indexOf(t) : FIRST.length);
+const DECK = BRANDS.filter((b) => b.image).sort((a, b) => rank(a.title) - rank(b.title));
 
 const LIST_LD = {
   "@context": "https://schema.org",
@@ -28,6 +41,7 @@ const LIST_LD = {
 /** Appears once the first product is published in the CMS. */
 export default function ProductsPage() {
   if (!PRODUCTS.length) notFound();
+  const hero = heroImage();
   return (
     <SiteShell>
       <JsonLd data={breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Products", href: "/products" }])} />
@@ -38,6 +52,10 @@ export default function ProductsPage() {
             <HeroBackdrop />
             {/* inside the page container, like every other page hero */}
             <div className="relative mx-auto max-w-[1200px]">
+              {/* sits on the same bottom line as the figures box */}
+              <div className="absolute bottom-0 right-0 hidden origin-bottom-right scale-[0.92] xl:block min-[1440px]:-right-8 min-[1440px]:scale-100">
+                {hero ? <HeroVisual src={hero} /> : <HeroDeck screens={DECK} />}
+              </div>
               <div className="flex"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} /></div>
               <SectionEyebrow className="mt-5 w-fit">Our brands</SectionEyebrow>
               <SectionTitle as="h1" size="lg">Software we build and run ourselves.</SectionTitle>

@@ -246,7 +246,7 @@ export function toSite(raw, warn = () => {}) {
     });
   };
   for (const s of all) if (s.kind !== "subgroup") details.services[s.slug] = detail(s);
-  for (const i of indRaw) details.industries[i.slug] = detail(i);
+  for (const i of indRaw) details.industries[i.slug] = { ...detail(i), ...strip({ image: i.cover?.url, problemSolutions: rows(i.data?.problem_solutions, ["problem", "solution"]) }) };
   for (const m of uniq("engagement_models")) details.models[m.slug] = detail(m);
   for (const c of caseRaw) details.caseStudies[c.slug] = strip({ html: c.body, seo: seo(c), faqs: faqs(c.data?.faqs), cta: cta(c), video: has(c.data?.video?.url) ? { url: c.data.video.url } : undefined, beforeAfter: rows(c.data?.before_after, ["title", "before", "after"]) });
 
