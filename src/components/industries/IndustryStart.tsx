@@ -11,9 +11,10 @@ const STEPS = [
   { icon: "refresh-cw", title: "Keep what works, then grow", text: "Once it earns its place we add the next job. The code is yours at every step." },
 ];
 
-export default function IndustryStart() {
+export default function IndustryStart({ card = false }: { card?: boolean }) {
   return (
-    <section aria-labelledby="start-heading" className="theme-light bg-light-surface py-14 lg:py-20">
+    <div className={`bg-light-surface ${card ? "p-3 sm:p-4" : ""}`}>
+    <section aria-labelledby="start-heading" className={`theme-light py-14 lg:py-20 ${card ? "rounded-[32px] bg-canvas" : ""}`}>
       <div className="mx-auto max-w-[1200px] px-6 lg:px-10">
         <Reveal>
           <div className="flex flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
@@ -45,5 +46,6 @@ export default function IndustryStart() {
         </ol>
       </div>
     </section>
+    </div>
   );
 }
