@@ -200,5 +200,6 @@ Standing decisions from the owner. They override general best practice. Add new 
 | 2026-12-10 | Homepage blog cards: 12px corners (inner images 8px; the small article rows have square corners on hover), no box shadow, and the card does not move on hover. |
 | 2026-12-10 | Typography: headings stay Urbanist; body/reading text is **DM Sans** (variable), replacing Inter. The body-font variable is `--font-body` (`src/lib/fonts.ts`, `layout.tsx`); the hero copy follows it. No third typeface. |
 | 2026-12-10 | Homepage case study cards ("Work that shipped"): 16px corners (inner media 12px), much lighter shadows. |
+| 2026-12-10 | Homepage case study cards: slight glassmorphism (translucent white, background blur, light top edge). |
 | 2026-12-10 | Homepage hero headline ("Tell us what you want to build…") is set in **Urbanist**, like other headings; the rest of the hero copy stays DM Sans. |
 - 2026-12-03 (Phase 07A): unverified or conflicting company claims stay out of AI knowledge until the owner confirms them; knowledge stays off in conversations; live voice mute and end sit inside the composer.

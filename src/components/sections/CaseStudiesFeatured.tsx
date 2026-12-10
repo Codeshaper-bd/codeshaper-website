@@ -264,7 +264,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
               <li key={e.slug} className="lg:sticky" style={{ top: STICKY_TOP + i * PEEK }}>
                 <article
                   data-stack-card
-                  className="group/card relative origin-top overflow-hidden rounded-[16px] border border-[#0b0f19]/[0.07] bg-white p-3 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_12px_28px_-22px_rgba(11,15,25,0.18)] will-change-transform"
+                  className="group/card relative origin-top overflow-hidden rounded-[16px] border border-white/80 bg-white/75 p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform"
                 >
                   <div className="grid gap-3 lg:h-[560px] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                     {/* story */}
