@@ -85,6 +85,13 @@ const CLIENTS: Client[] = SITE.proof?.clients?.length
     })
   : ROWS.flat();
 
+/** Desktop rows, as in the owner's reference: 5 / 6 / 6 / 4. Clients added later go in further rows of 6. */
+const ROW_SIZES = [5, 6, 6, 4];
+const CLIENT_ROWS: Client[][] = [];
+for (let start = 0; start < CLIENTS.length; start += CLIENT_ROWS[CLIENT_ROWS.length - 1].length) {
+  CLIENT_ROWS.push(CLIENTS.slice(start, start + (ROW_SIZES[CLIENT_ROWS.length] ?? 6)));
+}
+
 const TINTS = {
   violet: "bg-[#f1eeff] text-[#4b3fb8] border-[#5b4fd6]/15", // technology, SaaS, design
   blue: "bg-[#eaf3fd] text-[#1d5f9e] border-[#1b78cc]/15", // finance, security
@@ -115,7 +122,7 @@ const INDUSTRY_TINT: Record<string, keyof typeof TINTS> = {
 function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, h, wordmark, textmark }: Client) {
   const hasLogo = Boolean(Icon || img);
   return (
-    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:gap-3 sm:py-2.5 sm:pl-3 sm:pr-3.5 transition-transform duration-300 hover:-translate-y-0.5">
+    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:h-[50px] sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100">
       {img ? (
         nw && h ? (
         <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((h * LOGO_SCALE * nw) / 128), height: Math.round(h * LOGO_SCALE) }} className="shrink-0 object-contain" />
@@ -151,19 +158,23 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
         <Reveal>
           <h2
             id="clients-heading"
-            className="mx-auto max-w-[34ch] text-balance text-center text-[48px] font-semibold leading-snug tracking-[-0.01em] text-ink"
+            className="mx-auto max-w-none text-balance text-center text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink"
           >
-            {c.title} <span className="text-ink-dim">{c.titleDim}</span>
+            {c.title} <span className="block text-ink-dim">{c.titleDim}</span>
           </h2>
         </Reveal>
 
         <Reveal delay={100}>
-          {/* every client at once, static (owner: no moving carousel); rows wrap and stay centred */}
-          <ul aria-label="Clients" className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12">
-            {CLIENTS.map((c) => (
-              <Wordmark key={c.name} {...c} />
+          {/* every client at once, static (owner: no moving carousel); set rows on wide screens, free wrapping below */}
+          <div className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 lg:mt-12 xl:flex-col">
+            {CLIENT_ROWS.map((row, i) => (
+              <ul key={row[0].name} aria-label={`Clients, row ${i + 1}`} className="contents xl:flex xl:items-center xl:justify-center xl:gap-x-11">
+                {row.map((c) => (
+                  <Wordmark key={c.name} {...c} />
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </Reveal>
 
         <Reveal delay={160}>
