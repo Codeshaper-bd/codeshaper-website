@@ -29,6 +29,28 @@ const PROBLEMS: Partial<Record<Problem, { title: string; text: string; retry?: s
 };
 const FALLBACK = { title: "That reply could not be shown", text: "Please try again, or reach a person.", retry: "Try again", human: true };
 
+/** Bare URLs in a finished reply become real links; trailing sentence punctuation stays outside the href. */
+function Linkified({ text }: { text: string }) {
+  const parts = text.split(/(https?:\/\/[^\s<>\])}]+)/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const m = part.match(/^(https?:\/\/[^\s<>\])}]+?)([.,;:!?]*)$/);
+        if (!m) return part;
+        const [, url, tail] = m;
+        return (
+          <span key={i}>
+            <a href={url} target="_blank" rel="noopener" className="break-all font-medium text-brand underline decoration-brand/40 underline-offset-4 hover:decoration-brand">
+              {url}
+            </a>
+            {tail}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
 export { BODY };
 
 /** The assistant's turn: its mark in the margin, its words in the reading column. */
@@ -195,7 +217,7 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
       )}
       {lead && (
         <p className={`whitespace-pre-wrap break-words ${BODY}`}>
-          {lead}
+          {done ? <Linkified text={lead} /> : lead}
           {reply.state === "streaming" && <span aria-hidden className={styles.caret} />}
         </p>
       )}
@@ -232,7 +254,11 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
         </div>
       )}
       {done && <Steps reply={reply} cards={cards} actions={actions} held={held} />}
-      {question && <p data-question className={`mt-4 font-medium ${BODY} ${styles.rise}`}>{question}</p>}
+      {question && (
+        <p data-question className={`mt-4 font-medium ${BODY} ${styles.rise}`}>
+          <Linkified text={question} />
+        </p>
+      )}
       {done && !!reply.response?.sources.length && (
         <div className="mt-3">
           <p className="mb-1.5 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.14em] text-content-muted">From the website</p>
