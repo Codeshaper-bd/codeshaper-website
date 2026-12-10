@@ -76,3 +76,52 @@ export default function TrustBadge({ b }: { b: Badge }) {
   );
 }
 
+
+/** The source named under an award card. */
+const SOURCE: Record<Kind, string> = { clutch: "Clutch", openai: "OpenAI", google: "Google", envato: "Envato Market", upwork: "Upwork", other: "" };
+
+/**
+ * The same badge as an award card: large artwork on top, then the title and
+ * where it comes from. Used in a row on "Our journey".
+ */
+export function BadgeCard({ b }: { b: Badge }) {
+  const kind = kindOf(b);
+  const proof = b.href?.startsWith("https://");
+  const Icon = { openai: RiOpenaiFill, google: FcGoogle, envato: SiEnvato, upwork: SiUpwork, other: BadgeCheck, clutch: BadgeCheck }[kind];
+  const tint = { openai: "text-[#0b0f19]", google: "", envato: "text-[#81b441]", upwork: "text-[#14a800]", other: "text-brand", clutch: "" }[kind];
+  const line = b.text || SOURCE[kind];
+  const inner = (
+    <>
+      <span className="grid h-[88px] place-items-center">
+        {kind === "clutch" ? (
+          <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={164} height={176} style={{ width: 82, height: 88 }} className="object-contain" />
+        ) : (
+          <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-border bg-surface-soft">
+            <Icon size={32} className={tint} aria-hidden />
+          </span>
+        )}
+      </span>
+      <span className="mt-4 block text-balance font-urbanist text-[15px] font-bold leading-snug text-content">{b.title}</span>
+      {STARRED.includes(kind) && (
+        <span aria-label="Five stars" className="mt-1.5 block text-[12px] leading-none tracking-[0.08em] text-[#f5a524]">
+          ★★★★★
+        </span>
+      )}
+      {line && <span className="mt-1.5 block font-urbanist text-[13px] leading-snug text-content-muted">{line}</span>}
+    </>
+  );
+  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-white px-3 py-6 text-center sm:px-5 sm:py-7";
+  return proof ? (
+    <a
+      href={b.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`${b.title}${line ? `, ${line}` : ""} (opens the source)`}
+      className={`${cls} transition-[border-color,box-shadow] hover:border-border-strong hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.3)]`}
+    >
+      {inner}
+    </a>
+  ) : (
+    <span className={cls}>{inner}</span>
+  );
+}

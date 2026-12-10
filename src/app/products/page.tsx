@@ -47,7 +47,7 @@ export default function ProductsPage() {
       <JsonLd data={breadcrumbJsonLd([{ label: "Home", href: "/" }, { label: "Products", href: "/products" }])} />
       <JsonLd data={LIST_LD} />
       <div className="theme-light">
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-white px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-10 lg:pb-20 lg:pt-36">
             <HeroBackdrop />
             {/* inside the page container, like every other page hero */}
@@ -72,15 +72,15 @@ export default function ProductsPage() {
             </div>
           </section>
         </div>
-        <div className="bg-light-surface">
+        <div className="bg-white">
           {/* the first brand leads full width; an odd one out at the end does too */}
-          <ul className="mx-auto grid max-w-[1280px] gap-4 px-6 py-12 lg:grid-cols-2 lg:gap-6 lg:px-10 lg:py-20">
+          <ul className="mx-auto grid max-w-[1280px] gap-4 px-6 py-12 lg:grid-cols-2 lg:gap-6 lg:px-10 lg:py-16">
             {BRANDS.map((b, i) => {
               const wide = i === 0 || (i === BRANDS.length - 1 && BRANDS.length % 2 === 0);
               return (
                 <li key={b.title} className={wide ? "lg:col-span-2" : undefined}>
                   <Reveal delay={wide ? 0 : ((i - 1) % 2) * 80} className="h-full">
-                    <BrandCard brand={b} wide={wide} />
+                    <BrandCard brand={b} index={i} wide={wide} />
                   </Reveal>
                 </li>
               );

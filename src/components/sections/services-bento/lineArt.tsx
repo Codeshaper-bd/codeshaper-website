@@ -18,7 +18,7 @@ export function Ribbon() {
     return `M -40 ${210 - o * 0.4} C 120 ${150 - o}, 220 ${300 - o * 1.6}, 460 ${90 - o * 0.9}`;
   });
   return (
-    <svg aria-hidden className="la-ribbon pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="none">
+    <svg aria-hidden className="la-art la-ribbon pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="none">
       <defs>
         <linearGradient id="la-rib" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#f472b6" stopOpacity="0.15" />
@@ -42,7 +42,7 @@ export function Burst() {
     return { x: 210 + Math.cos(a) * len, y: 310 + Math.sin(a) * len, o: 0.45 + r() * 0.55, w: r() > 0.75 ? 1.3 : 0.8, dot: r() > 0.55 };
   });
   return (
-    <svg aria-hidden className="la-burst pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="xMidYMax slice">
+    <svg aria-hidden className="la-art la-burst pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="xMidYMax slice">
       <defs>
         <radialGradient id="la-burst-glow" cx="0.5" cy="1.05" r="0.7">
           <stop offset="0" stopColor="#fbbf77" stopOpacity="0.8" />
@@ -71,7 +71,7 @@ export function PerspectiveGrid() {
   const verticals = Array.from({ length: 23 }, (_, i) => -230 + i * 40);
   const horizontals = Array.from({ length: 12 }, (_, i) => 300 - Math.pow(i / 11, 1.8) * 230);
   return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="none">
+    <svg aria-hidden className="la-art pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="none">
       <defs>
         <linearGradient id="la-grid-fade" x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -108,7 +108,7 @@ export function Contours() {
     return `M ${pts.join(" L ")} Z`;
   });
   return (
-    <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice">
+    <svg aria-hidden className="la-art pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice">
       <defs>
         <linearGradient id="la-topo" x1="0" x2="1" y1="1" y2="0">
           <stop offset="0" stopColor="#fb923c" />

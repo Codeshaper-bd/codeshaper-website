@@ -2,83 +2,83 @@ import { ArrowUpRight } from "lucide-react";
 import type { BrandEntry } from "@/lib/products";
 
 /**
- * One product on /products, presented as its own brand: mark and name, one
- * line, its proof, then its real screen in a browser frame on a faint wash of
- * its colour. The whole card opens the product's own site (owner delegated,
- * 10 Dec 2026). `wide` puts the words beside the screen. Every card has the
- * same rows in the same places, so neighbours line up.
+ * One product on /products, presented as its own brand: its number, mark and
+ * name, one line, its proof as chips, then its real screen sitting on a solid
+ * shape in its own colour. No border: a flat #FAFAFA card on white (owner,
+ * 10 Dec 2026). The whole card opens the product's own site. `wide` puts the
+ * words beside the screen.
  */
-export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntry; wide?: boolean }) {
+export default function BrandCard({ brand: b, index, wide = false }: { brand: BrandEntry; index: number; wide?: boolean }) {
   const host = b.site.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+  // proof where there is a real figure, otherwise what it is made of
+  const chips = b.stats.length ? b.stats.map((s) => `${s.value} ${s.label.charAt(0).toLowerCase()}${s.label.slice(1)}`) : (b.tags ?? []);
+  const screen = b.image && (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={b.image} alt={`The ${b.title} website`} loading={wide ? "eager" : "lazy"} className="absolute inset-0 h-full w-full object-cover object-left-top" />
+  );
   return (
     <a
       href={b.site}
       target="_blank"
       rel="noopener"
       aria-label={`${b.title}: visit ${host} (opens in a new tab)`}
-      className={`group flex h-full flex-col overflow-hidden rounded-xl border border-[#0b0f19]/[0.09] bg-white transition-[border-color,box-shadow] duration-300 hover:border-[#0b0f19]/25 hover:shadow-[0_24px_48px_-32px_rgba(11,15,25,0.35)] ${wide ? "lg:grid lg:grid-cols-[5fr_7fr]" : ""}`}
+      className={`group flex h-full flex-col overflow-hidden rounded-[20px] bg-[#fafafa] outline-none transition-colors duration-300 hover:bg-[#f6f6f6] focus-visible:ring-2 focus-visible:ring-aurora-violet/50 ${wide ? "lg:grid lg:min-h-[500px] lg:grid-cols-[5fr_7fr]" : ""}`}
     >
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className={`flex flex-1 flex-col p-7 sm:p-10 ${wide ? "lg:pr-4" : ""}`}>
         <div className="flex items-center justify-between gap-4">
-          <p className="font-urbanist text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim">{b.kind}</p>
-          {b.stage && <span className="rounded border border-[#8a5a0b]/25 bg-[#fdf6e6] px-2 py-0.5 font-urbanist text-[11px] font-semibold text-[#8a5a0b]">{b.stage}</span>}
+          <span aria-hidden className="font-urbanist text-[14px] font-bold tabular-nums text-[#6f6f76]">{String(index + 1).padStart(2, "0")}</span>
+          {b.stage && <span className="rounded-md bg-[#fdf2d8] px-2 py-1 font-urbanist text-[11px] font-semibold text-[#8a5a0b]">{b.stage}</span>}
         </div>
 
-        <h2 className={`mt-6 flex items-center gap-3 font-urbanist font-bold tracking-[-0.025em] text-ink ${wide ? "text-[32px]" : "text-[24px]"}`}>
+        <h2 className={`mt-5 flex items-center gap-3 font-urbanist font-extrabold tracking-[-0.03em] text-ink ${wide ? "text-[40px]" : "text-[32px]"}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {b.mark && <img src={b.mark} alt="" width={32} height={32} loading="lazy" className="h-8 w-8 rounded-md object-contain" />}
+          {b.mark && <img src={b.mark} alt="" width={40} height={40} loading="lazy" className={`rounded-lg object-contain ${wide ? "h-10 w-10" : "h-8 w-8"}`} />}
           {b.title}
         </h2>
-        {b.line && <p className={`mt-3 max-w-[40ch] text-pretty leading-relaxed text-ink-dim ${wide ? "text-[17px]" : "text-[15px]"}`}>{b.line}</p>}
+        <p className="mt-1 font-urbanist text-[13px] font-semibold text-ink-dim">{b.kind}</p>
 
-        <div className="mt-auto pt-8">
-          {/* proof where there is a real figure, otherwise what it is made of */}
-          <div className="flex min-h-[52px] items-end">
-            {b.stats.length > 0 ? (
-              <dl className="flex divide-x divide-[#0b0f19]/10">
-                {b.stats.map((s) => (
-                  <div key={s.label} className="flex flex-col-reverse px-5 first:pl-0">
-                    <dt className="mt-1 font-urbanist text-[12.5px] leading-snug text-ink-dim">{s.label}</dt>
-                    <dd className="font-urbanist text-[24px] font-bold leading-none tabular-nums tracking-[-0.02em] text-ink">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : (
-              b.tags && <p className="font-urbanist text-[13px] font-medium text-ink-dim">{b.tags.join("  ·  ")}</p>
-            )}
-          </div>
-
-          <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#0b0f19]/[0.09] pt-4">
-            <span className="truncate font-urbanist text-[13.5px] font-semibold text-ink">{host}</span>
-            <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#0b0f19]/10 text-ink transition-colors duration-300 group-hover:border-[#0b0f19] group-hover:bg-[#0b0f19] group-hover:text-white">
-              <ArrowUpRight size={15} />
-            </span>
-          </div>
+        <div className={wide ? "mt-8 lg:mt-auto lg:pt-10" : "mt-5"}>
+          {b.line && <p className="max-w-[34ch] text-pretty font-urbanist text-[18px] leading-snug text-ink">{b.line}</p>}
+          {chips.length > 0 && (
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {chips.map((c, i) => (
+                <li
+                  key={c}
+                  className="rounded-md px-3.5 py-2 font-urbanist text-[14px] font-semibold text-ink"
+                  // the first chip carries the product's colour
+                  style={{ background: i === 0 ? `color-mix(in srgb, ${b.accent} 16%, white)` : "#efeff0" }}
+                >
+                  {c}
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="mt-7 inline-flex items-center gap-2 font-urbanist text-[14px] font-bold text-ink">
+            {host}
+            <ArrowUpRight size={16} aria-hidden className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
         </div>
       </div>
 
-      {b.image && (
-        <div
-          className={`relative border-[#0b0f19]/[0.07] pl-6 pt-6 sm:pl-8 sm:pt-8 ${wide ? "h-[260px] border-t sm:h-[340px] lg:h-auto lg:min-h-[440px] lg:border-l lg:border-t-0 lg:pl-12 lg:pt-12" : "h-[260px] border-t pr-6 sm:h-[300px] sm:pr-8"}`}
-          style={{ background: `color-mix(in srgb, ${b.accent} 7%, #f7f7f5)` }}
-        >
-          <div className={`flex h-full flex-col overflow-hidden rounded-t-lg border border-b-0 border-[#0b0f19]/10 bg-white shadow-[0_18px_40px_-22px_rgba(11,15,25,0.3)] ${wide ? "rounded-tr-none border-r-0" : ""}`}>
-            <div aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 border-b border-[#0b0f19]/[0.08] px-3">
-              {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />)}
-              <span className="ml-3 truncate font-urbanist text-[11px] font-medium text-ink-dim">{host}</span>
-            </div>
-            <div className="relative min-h-0 flex-1 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={b.image}
-                alt={`The ${b.title} website`}
-                loading={wide ? "eager" : "lazy"}
-                className="absolute inset-0 h-full w-full object-cover object-left-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.025]"
-              />
+      {screen &&
+        (wide ? (
+          // a long pill running off the right edge, the screen overlapping it
+          <div className="relative h-[280px] sm:h-[360px] lg:h-auto">
+            <span aria-hidden className="absolute left-4 right-0 top-0 h-[62%] rounded-l-full lg:top-12 lg:h-[56%]" style={{ background: b.accent }} />
+            <span aria-hidden className="absolute bottom-0 right-0 h-[38%] w-[45%] rounded-tl-[40px]" style={{ background: `color-mix(in srgb, ${b.accent} 28%, white)` }} />
+            <div className="absolute -bottom-2 left-8 right-6 top-10 overflow-hidden rounded-t-xl bg-white shadow-[0_30px_60px_-24px_rgba(11,15,25,0.35)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 lg:left-20 lg:right-12 lg:top-28">
+              {screen}
             </div>
           </div>
-        </div>
-      )}
+        ) : (
+          // a rounded block of colour with the screen rising out of its foot
+          <div className="relative mx-5 mb-5 h-[240px] overflow-hidden rounded-[32px] sm:mx-8 sm:mb-8 sm:h-[300px]" style={{ background: b.accent }}>
+            <span aria-hidden className="absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/20" />
+            <div className="absolute -bottom-2 left-6 right-6 top-8 overflow-hidden rounded-t-xl bg-white shadow-[0_24px_48px_-18px_rgba(11,15,25,0.4)] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 sm:left-10 sm:right-10 sm:top-10">
+              {screen}
+            </div>
+          </div>
+        ))}
     </a>
   );
 }
