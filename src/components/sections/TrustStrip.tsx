@@ -136,7 +136,7 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
         </span>
       ) : null}
       {textmark && (
-        <span className="text-[15px] font-extrabold uppercase tracking-[0.02em]" style={{ color: textmark, fontFamily: "var(--font-hero), sans-serif" }}>
+        <span className="text-[15px] font-extrabold uppercase tracking-[0.02em]" style={{ color: textmark, fontFamily: "var(--font-body), sans-serif" }}>
           {name}
         </span>
       )}

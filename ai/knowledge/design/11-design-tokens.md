@@ -71,8 +71,8 @@ Nested radii should step down with the inner element's padding. Existing arbitra
 
 ## Typography contract
 
-- Urbanist: headings, section labels, buttons and expressive UI text (`font-urbanist`).
-- Inter: body/reading text and the hero copy. It is the default body font (`body { font-family: var(--font-hero) … }` in `globals.css`, variable provided by `next/font`); text inherits it, so no class is needed. There is no `font-hero` utility.
+- Urbanist: headings and the wordmark (`h1–h6` and `.font-display` in `globals.css`). The `font-urbanist` utility resolves to the body face, not Urbanist ("Typography split").
+- DM Sans: body/reading text and the hero copy. It is the default body font (`body { font-family: var(--font-body) … }` in `globals.css`, variable provided by `next/font`); text inherits it, so no class is needed. There is no `font-body` utility; `font-sans` also maps to DM Sans (`--font-sans` in `@theme`).
 - Use the role-based type scale in [03-typography](03-typography.md); do not add another font family or invent a new scale per section.
 
 ## Exceptions and change control

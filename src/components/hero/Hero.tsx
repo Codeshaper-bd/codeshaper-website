@@ -1,4 +1,4 @@
-import { heroInter } from "./heroFont";
+import { bodyFont } from "@/lib/fonts";
 import { PALETTES, paletteDelay } from "./heroPalette";
 import HeroGlobe from "./HeroGlobe";
 import HeroAsk from "./HeroAsk";
@@ -77,7 +77,7 @@ function ProofText({ text }: { text: string }) {
  * only while [data-hero][data-intro] is set (by the inline script below; not
  * on <html>, whose attributes React resets when it hydrates).
  *
- * Hero copy uses Inter (heroFont.ts); the header and the rest of the site
+ * Hero copy uses DM Sans (lib/fonts.ts); the header and the rest of the site
  * stay on Urbanist. `theme-light` scopes the site's light tokens here, which
  * also gives the global :focus-visible ring a dark, visible colour.
  *
@@ -177,7 +177,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <section
         aria-labelledby="hero-heading"
-        className={`theme-light relative isolate flex flex-col overflow-hidden rounded-b-[28px] bg-[#ffffff] sm:rounded-b-[32px] lg:min-h-[calc(100svh-16px)] intro:h-[calc(100svh-16px)] ${heroInter.className}`}
+        className={`theme-light relative isolate flex flex-col overflow-hidden rounded-b-[28px] bg-[#ffffff] sm:rounded-b-[32px] lg:min-h-[calc(100svh-16px)] intro:h-[calc(100svh-16px)] ${bodyFont.className}`}
       >
         {/* Background (decorative; never intercepts pointer events), the same
             for the intro and the hero (owner request): a pale lavender mist,
@@ -325,7 +325,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
           {/* two lines from lg (explicit breaks); natural wrapping below */}
           <h1
             id="hero-heading"
-            className="mt-6 text-balance text-[clamp(28px,7.6vw,34px)] font-[580] leading-[1.1] tracking-[-0.032em] text-[#0b0f19] sm:text-[40px] lg:text-[44px] xl:text-[48px]"
+            className="font-display mt-6 text-balance text-[clamp(28px,7.6vw,34px)] font-[580] leading-[1.1] tracking-[-0.032em] text-[#0b0f19] sm:text-[40px] lg:text-[44px] xl:text-[48px]"
           >
             <span className="inline-block lg:block lg:whitespace-nowrap" data-reveal>
               {c.line1}
