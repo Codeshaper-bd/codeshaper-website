@@ -212,4 +212,7 @@ Standing decisions from the owner. They override general best practice. Add new 
 | 2026-12-10 | Homepage hero headline ("Tell us what you want to build…") is set in **Urbanist**, like other headings; the rest of the hero copy stays DM Sans. |
 | 2026-12-10 | Review slider images replaced: the 30 transparent portraits (Downloads/Transf) on the warm wash, with made-up names and reviews, development only. Real reviews show as text cards without photos. Supersedes the earlier slider portraits (ts-1 to ts-5 and the "John Doe" examples). |
 | 2026-12-10 | Review cards cycle through four soft backgrounds: peach (the original), lavender, mint and sky blue; the quote mark takes the matching colour. |
+| 2026-12-10 | /reviews is a single list page (no page per testimonial): all testimonials in a grid, no slider, using the same cards as the homepage. |
+| 2026-12-10 | Homepage client reviews section has an "All reviews" button (to /reviews) beside the arrows. |
+| 2026-12-10 | Review photo cards have a soft blur at the bottom, behind the text, for readability. |
 - 2026-12-03 (Phase 07A): unverified or conflicting company claims stay out of AI knowledge until the owner confirms them; knowledge stays off in conversations; live voice mute and end sit inside the composer.

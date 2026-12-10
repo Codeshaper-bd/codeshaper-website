@@ -151,7 +151,7 @@ function CursorHover({ label }: { label: "Play" | "Drag" }) {
   );
 }
 
-function PhotoCard({ r, tone, onPlay }: { r: Review & { photo: string }; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void }) {
+function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: string }; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
   const cutout = r.photo.startsWith(CUTOUTS); // transparent: needs a backdrop
   const inner = (
     <>
@@ -164,6 +164,8 @@ function PhotoCard({ r, tone, onPlay }: { r: Review & { photo: string }; tone: T
         className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/c:scale-[1.05]"
       />
       <span aria-hidden className={`absolute inset-0 ${cutout ? "bg-[linear-gradient(to_top,rgba(11,15,25,0.9)_0%,rgba(11,15,25,0.55)_20%,rgba(11,15,25,0)_40%)]" : "bg-[linear-gradient(to_top,rgba(11,15,25,0.9)_0%,rgba(11,15,25,0.55)_32%,rgba(11,15,25,0)_60%)]"}`} />
+      {/* a soft blur behind the words, fading in so it has no edge */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] backdrop-blur-md [mask-image:linear-gradient(to_top,black_50%,transparent)]" />
       <span className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
         {r.company && <Company r={r} dark />}
         <Tag r={r} />
@@ -200,7 +202,7 @@ function PhotoCard({ r, tone, onPlay }: { r: Review & { photo: string }; tone: T
         </span>
       </span>
 
-      <CursorHover label={r.video ? "Play" : "Drag"} />
+      {(r.video || drag) && <CursorHover label={r.video ? "Play" : "Drag"} />}
     </>
   );
 
@@ -211,13 +213,13 @@ function PhotoCard({ r, tone, onPlay }: { r: Review & { photo: string }; tone: T
       {inner}
     </button>
   ) : (
-    <figure onPointerMove={followMouse} className={`${cls} cursor-none`}>{inner}</figure>
+    <figure onPointerMove={followMouse} className={`${cls} ${drag ? "cursor-none" : ""}`}>{inner}</figure>
   );
 }
 
-function QuoteCard({ r, tone, onPlay }: { r: Review; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void }) {
+function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
   return (
-    <figure onPointerMove={followMouse} className="group/c relative flex h-full cursor-none flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] p-6">
+    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] p-6`}>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0"
@@ -263,16 +265,135 @@ function QuoteCard({ r, tone, onPlay }: { r: Review; tone: Tone; onPlay: (r: Rev
           </Link>
         )}
       </figcaption>
-      <CursorHover label="Drag" />
+      {drag && <CursorHover label="Drag" />}
     </figure>
+  );
+}
+
+/** The full video review, in a pop-up. */
+function VideoDialog({ open, onClosed }: { open: Review | null; onClosed: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const playerRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d || !open) return;
+    if (!d.open) d.showModal();
+    document.body.style.overflow = "hidden";
+    d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+    playerRef.current?.play().catch(() => {});
+  }, [open]);
+  const close = () => {
+    playerRef.current?.pause();
+    dialogRef.current?.close();
+  };
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={() => {
+        document.body.style.overflow = "";
+        onClosed();
+      }}
+      aria-label={open ? `Video review from ${open.name}` : "Video review"}
+      className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0"
+    >
+      {open?.video && (
+        <div className="flex h-full items-center justify-center p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
+          <div className="svc-dialog-panel w-full max-w-5xl overflow-hidden rounded-[24px] bg-[#0b0f19] shadow-[0_40px_100px_-30px_rgba(11,15,25,0.6)]">
+            {youtubeId(open.video.src) ? (
+              // a YouTube review plays in its privacy-friendly player; Shorts stay upright
+              <div className={isShort(open.video.src) ? "mx-auto aspect-[9/16] max-h-[72dvh] bg-black" : "aspect-video w-full bg-black"}>
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeId(open.video.src)}?autoplay=1&rel=0&modestbranding=1`}
+                  title={`Video review from ${open.name}`}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            ) : (
+              <video ref={playerRef} src={open.video.src} poster={open.photo} controls playsInline className="aspect-video w-full bg-black" />
+            )}
+            <div className="flex items-center justify-between gap-4 p-5">
+              <span className="flex items-center gap-3">
+                {open.photo && (
+                  <span className="relative h-10 w-10 overflow-hidden rounded-full">
+                    <Image src={open.photo} alt="" fill sizes="40px" className="object-cover" />
+                  </span>
+                )}
+                <span className="leading-tight">
+                  <span className="flex items-center gap-2 font-urbanist text-[14px] font-semibold text-white">
+                    {open.name}
+                    <Tag r={open} />
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 font-urbanist text-[12.5px] text-white/70">
+                    {[open.role, open.company].filter(Boolean).join(", ")}
+                    {open.market && (
+                      <>
+                        <Flag market={open.market} />
+                        {open.market}
+                      </>
+                    )}
+                  </span>
+                </span>
+              </span>
+              <button
+                type="button"
+                data-autofocus
+                onClick={close}
+                aria-label="Close video"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+/** Every testimonial at once, with the homepage cards: the /reviews page. */
+export function TestimonialsGrid() {
+  const returnTo = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState<Review | null>(null);
+  const play = (r: Review, from: HTMLElement) => {
+    returnTo.current = from;
+    setOpen(r);
+  };
+  return (
+    <>
+      <ul aria-label="Client reviews" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {REVIEWS.map((r, i) => {
+          // shifted by one each row of four, so a column is not all one colour
+          const tone = TONES[(i + Math.floor(i / TONES.length)) % TONES.length];
+          return (
+            <li key={`${r.photo ?? r.name}-${i}`} className="relative h-[480px]">
+              {r.photo ? (
+                <PhotoCard r={r as Review & { photo: string }} tone={tone} onPlay={play} drag={false} />
+              ) : (
+                <QuoteCard r={r} tone={tone} onPlay={play} drag={false} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <VideoDialog
+        open={open}
+        onClosed={() => {
+          setOpen(null);
+          returnTo.current?.focus();
+        }}
+      />
+    </>
   );
 }
 
 export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }) {
   const c = homeCopy("testimonials", copy);
   const railRef = useRef<HTMLUListElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const playerRef = useRef<HTMLVideoElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState<Review | null>(null);
 
@@ -415,18 +536,6 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
     return () => cancelAnimationFrame(raf);
   }, [paused]);
 
-  useEffect(() => {
-    const d = dialogRef.current;
-    if (!d || !open) return;
-    if (!d.open) d.showModal();
-    document.body.style.overflow = "hidden";
-    d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
-    playerRef.current?.play().catch(() => {});
-  }, [open]);
-  const close = () => {
-    playerRef.current?.pause();
-    dialogRef.current?.close();
-  };
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
@@ -441,6 +550,14 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                 </SectionTitle>
               </div>
               <div className="flex items-center gap-2">
+                {/* same pill as "All case studies" */}
+                <Link
+                  href="/reviews"
+                  className="mr-2 inline-flex h-11 items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                >
+                  All reviews
+                  <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
+                </Link>
                 {[
                   { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft },
                   { d: 1 as const, label: "Next reviews", Icon: ArrowRight },
@@ -525,71 +642,13 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
         </Reveal>
       </section>
 
-      {/* full video player */}
-      <dialog
-        ref={dialogRef}
-        onClose={() => {
-          document.body.style.overflow = "";
+      <VideoDialog
+        open={open}
+        onClosed={() => {
           setOpen(null);
           returnTo.current?.focus();
         }}
-        aria-label={open ? `Video review from ${open.name}` : "Video review"}
-        className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0"
-      >
-        {open?.video && (
-          <div className="flex h-full items-center justify-center p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
-            <div className="svc-dialog-panel w-full max-w-5xl overflow-hidden rounded-[24px] bg-[#0b0f19] shadow-[0_40px_100px_-30px_rgba(11,15,25,0.6)]">
-              {youtubeId(open.video.src) ? (
-                // a YouTube review plays in its privacy-friendly player; Shorts stay upright
-                <div className={isShort(open.video.src) ? "mx-auto aspect-[9/16] max-h-[72dvh] bg-black" : "aspect-video w-full bg-black"}>
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${youtubeId(open.video.src)}?autoplay=1&rel=0&modestbranding=1`}
-                    title={`Video review from ${open.name}`}
-                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    className="h-full w-full"
-                  />
-                </div>
-              ) : (
-                <video ref={playerRef} src={open.video.src} poster={open.photo} controls playsInline className="aspect-video w-full bg-black" />
-              )}
-              <div className="flex items-center justify-between gap-4 p-5">
-                <span className="flex items-center gap-3">
-                  {open.photo && (
-                    <span className="relative h-10 w-10 overflow-hidden rounded-full">
-                      <Image src={open.photo} alt="" fill sizes="40px" className="object-cover" />
-                    </span>
-                  )}
-                  <span className="leading-tight">
-                    <span className="flex items-center gap-2 font-urbanist text-[14px] font-semibold text-white">
-                      {open.name}
-                      <Tag r={open} />
-                    </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 font-urbanist text-[12.5px] text-white/70">
-                      {[open.role, open.company].filter(Boolean).join(", ")}
-                      {open.market && (
-                        <>
-                          <Flag market={open.market} />
-                          {open.market}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  data-autofocus
-                  onClick={close}
-                  aria-label="Close video"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-                >
-                  <X size={18} aria-hidden />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
+      />
     </div>
   );
 }
