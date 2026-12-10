@@ -29,51 +29,50 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  * the name alone. Never an invented mark. `wordmark`: the logo already
  * spells the name, so the name is not repeated.
  */
-type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; nw?: number; h?: number; wordmark?: boolean; textmark?: string };
+type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; nw?: number; wordmark?: boolean; textmark?: string };
 
 /**
  * The clients with the logos the owner supplied (26 Nov 2026), each a full
- * wordmark: `nw` is the file's natural width (every file is 128px tall) and
- * `h` the height it shows at, tuned so the marks weigh the same side by side.
+ * wordmark: `nw` is the file's natural width (every file is 128px tall).
  * They stay the fallback for the CMS list (matched by name).
  */
-const logo = (name: string, industry: string, file: string, nw: number, h = 28): Client => ({ name, industry, img: `/media/clients/logo-${file}.png`, nw, h, wordmark: true });
+const logo = (name: string, industry: string, file: string, nw: number): Client => ({ name, industry, img: `/media/clients/logo-${file}.png`, nw, wordmark: true });
 
-/** Shrinks every supplied logo together (owner asked for them a little smaller, 26 Nov 2026). */
-const LOGO_SCALE = 0.8;
+/** Every logo shows at this height (owner, 10 Dec 2026). */
+const LOGO_HEIGHT = 18;
 
 const ROWS: Client[][] = [
   [
-    logo("Desh Group", "Conglomerate", "desh-group", 584, 30),
+    logo("Desh Group", "Conglomerate", "desh-group", 584),
     logo("Microsoft", "Technology", "microsoft", 604),
-    logo("Quality Feeds Limited", "Agro & food", "quality-feeds", 756, 30),
-    logo("Q Hotel Dhaka", "Hospitality", "q-hotel-dhaka", 724, 28),
-    logo("Elite Capital Group", "FinTech", "elite-capital", 536, 34),
-    logo("Essentialist", "Travel", "essentialist", 1080, 20),
-    logo("Webflow", "SaaS", "webflow", 764, 26),
-    logo("Lexa Shield", "Security", "lexa-shield", 712, 30),
+    logo("Quality Feeds Limited", "Agro & food", "quality-feeds", 756),
+    logo("Q Hotel Dhaka", "Hospitality", "q-hotel-dhaka", 724),
+    logo("Elite Capital Group", "FinTech", "elite-capital", 536),
+    logo("Essentialist", "Travel", "essentialist", 1080),
+    logo("Webflow", "SaaS", "webflow", 764),
+    logo("Lexa Shield", "Security", "lexa-shield", 712),
   ],
   [
-    logo("Shinest Group", "Apparel", "shinest", 728, 28),
-    logo("Fiverr", "Marketplace", "fiverr", 428, 26),
-    logo("Quinta dos Vales", "Hospitality", "quinta-dos-vales", 1004, 24),
-    logo("Envato", "Marketplace", "envato", 560, 28),
-    logo("DTech Corporation", "Technology", "dtech", 340, 40),
-    logo("MYTH LIFESTYLE", "Fashion", "myth", 280, 38),
-    logo("Upwork", "Marketplace", "upwork", 412, 30),
+    logo("Shinest Group", "Apparel", "shinest", 728),
+    logo("Fiverr", "Marketplace", "fiverr", 428),
+    logo("Quinta dos Vales", "Hospitality", "quinta-dos-vales", 1004),
+    logo("Envato", "Marketplace", "envato", 560),
+    logo("DTech Corporation", "Technology", "dtech", 340),
+    logo("MYTH LIFESTYLE", "Fashion", "myth", 280),
+    logo("Upwork", "Marketplace", "upwork", 412),
   ],
   [
-    logo("Framer", "Design tools", "framer", 476, 26),
-    logo("Fennec", "eCommerce", "fennec", 776, 26),
-    logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212, 26),
-    logo("Astrica Trading", "Trading", "astrica", 668, 34),
-    logo("Regray Stone", "Real estate", "regray-stone", 1000, 22),
-    logo("Banizo", "SaaS", "banizo", 532, 30),
+    logo("Framer", "Design tools", "framer", 476),
+    logo("Fennec", "eCommerce", "fennec", 776),
+    logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212),
+    logo("Astrica Trading", "Trading", "astrica", 668),
+    logo("Regray Stone", "Real estate", "regray-stone", 1000),
+    logo("Banizo", "SaaS", "banizo", 532),
   ],
 ];
 
 /**
- * The strip: CMS › Settings › Clients and figures › Clients, in that order (owner, 25 Nov 2026).
+ * The strip: CMS › Settings › Clients and figures › Clients, shown alphabetically by name (owner, 10 Dec 2026).
  * A client without its own logo keeps the built-in mark of the same name, else shows the name.
  */
 const BUILT = new Map(ROWS.flat().map((c) => [c.name.toLowerCase(), c]));
@@ -85,11 +84,13 @@ const CLIENTS: Client[] = SITE.proof?.clients?.length
     })
   : ROWS.flat();
 
+const SORTED_CLIENTS = [...CLIENTS].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+
 /** Desktop rows, as in the owner's reference: 5 / 6 / 6 / 4. Clients added later go in further rows of 6. */
 const ROW_SIZES = [5, 6, 6, 4];
 const CLIENT_ROWS: Client[][] = [];
-for (let start = 0; start < CLIENTS.length; start += CLIENT_ROWS[CLIENT_ROWS.length - 1].length) {
-  CLIENT_ROWS.push(CLIENTS.slice(start, start + (ROW_SIZES[CLIENT_ROWS.length] ?? 6)));
+for (let start = 0; start < SORTED_CLIENTS.length; start += CLIENT_ROWS[CLIENT_ROWS.length - 1].length) {
+  CLIENT_ROWS.push(SORTED_CLIENTS.slice(start, start + (ROW_SIZES[CLIENT_ROWS.length] ?? 6)));
 }
 
 const TINTS = {
@@ -119,15 +120,15 @@ const INDUSTRY_TINT: Record<string, keyof typeof TINTS> = {
   "Real estate": "amber",
 };
 
-function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, h, wordmark, textmark }: Client) {
+function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, wordmark, textmark }: Client) {
   const hasLogo = Boolean(Icon || img);
   return (
     <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:h-[50px] sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100">
       {img ? (
-        nw && h ? (
-        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((h * LOGO_SCALE * nw) / 128), height: Math.round(h * LOGO_SCALE) }} className="shrink-0 object-contain" />
+        nw ? (
+        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((LOGO_HEIGHT * nw) / 128), height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       ) : (
-        <Image src={img} alt="" width={(w ?? 32) * 2} height={wordmark ? 64 : 56} style={{ width: w, height: wordmark ? 32 : 28 }} className="shrink-0 object-contain" />
+        <Image src={img} alt="" width={(w ?? 32) * 2} height={LOGO_HEIGHT * 2} style={{ width: w, height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       )
       ) : Icon ? (
         <span className="grid h-7 shrink-0 place-items-center" style={{ color, minWidth: 28, transform: nudge ? `translateY(${nudge}px)` : undefined }}>
