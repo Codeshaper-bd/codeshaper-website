@@ -46,6 +46,7 @@ export default function IndustryHero({
   cover,
   ctaLabel = "Talk about your industry",
   secondary,
+  booking = "message",
 }: {
   slug: string;
   name: string;
@@ -55,6 +56,8 @@ export default function IndustryHero({
   cover?: string;
   ctaLabel?: string;
   secondary?: { label: string; href: string };
+  /** which side of the booking window the main button opens: "message" (form) or "" (calendar) */
+  booking?: string;
 }) {
   const photo = photoFor(slug, cover);
   return (
@@ -93,7 +96,7 @@ export default function IndustryHero({
             <SectionDescription className="mt-5 !text-ink">{intro}</SectionDescription>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {/* without JavaScript it still goes to the contact page */}
-              <Link href="/contact" data-booking="message" className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]">
+              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]">
                 {ctaLabel}
                 <ArrowRight size={15} strokeWidth={1.75} aria-hidden />
               </Link>

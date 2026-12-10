@@ -12,13 +12,13 @@ import { contactChannels } from "@/lib/publishedContact";
 const APPROVED = "";
 const DRAFT = "You don't need to know anything about AI to write to us. Tell us which part of your day takes too long, and we'll tell you honestly whether AI can help.";
 
-export default function IndustryContactNote() {
+export default function IndustryContactNote({ onLight = false }: { onLight?: boolean }) {
   const founder = founderBy("cofounder");
   const quote = APPROVED || (process.env.NODE_ENV !== "production" ? DRAFT : "");
   const number = contactChannels().whatsapp.replace(/\D/g, "");
 
   return (
-    <figure className="mt-10 max-w-lg rounded-[24px] border border-[#0b0f19]/10 bg-light-surface p-6 sm:p-7">
+    <figure className={`mt-10 max-w-lg rounded-[24px] border border-[#0b0f19]/10 p-6 sm:p-7 ${onLight ? "bg-white" : "bg-light-surface"}`}>
       {quote && (
         <>
           {!APPROVED && <p className="mb-4 w-fit rounded-full bg-[#fef3c7] px-3 py-1 font-urbanist text-[11px] font-semibold text-[#92400e]">Draft quote, not approved. Hidden on the live site.</p>}

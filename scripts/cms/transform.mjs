@@ -131,6 +131,99 @@ function homeSections(v, warn) {
   });
 }
 
+// ── industry page sections (CMS › Industries › Page sections) ────────────────
+const num = (v, min, max, dflt) => (Number.isFinite(Number(v)) && v !== "" && v !== null ? Math.min(max, Math.max(min, Math.round(Number(v)))) : dflt);
+const TONES = ["done", "person", "wait"];
+const RISKS = ["high", "medium", "low"];
+
+/** One example screen. Returns undefined when its kind's rows are missing. */
+function storyScreen(m) {
+  const app = words(m.screen_app) ?? words(m.title);
+  switch (m.screen_kind) {
+    case "inbox": {
+      const r = rows(m.inbox_rows, ["who", "text", "status"]).map((x) => ({ who: x.who, text: x.text, status: x.status, tone: TONES.includes(x.tone) ? x.tone : "done" }));
+      return r.length ? { kind: "inbox", app, rows: r } : undefined;
+    }
+    case "extract": {
+      const f = rows(m.extract_fields, ["label", "value"]).map((x) => strip({ label: x.label, value: x.value, check: x.check || undefined }));
+      return f.length ? { kind: "extract", app, file: words(m.extract_file) ?? "document.pdf", lines: lines(m.extract_lines), fields: f, action: words(m.action) ?? "Check and save" } : undefined;
+    }
+    case "draft": {
+      const parts = rows(m.draft_parts, ["label", "text"]).map((x) => strip({ label: x.label, text: x.text, check: words(x.check) }));
+      return parts.length ? { kind: "draft", app, title: words(m.draft_title) ?? app, meta: words(m.draft_meta) ?? "Draft", parts, action: words(m.action) ?? "Edit and approve" } : undefined;
+    }
+    case "risk": {
+      const r = rows(m.risk_rows, ["time", "who", "why"]).map((x) => ({ time: x.time, who: x.who, why: x.why, risk: RISKS.includes(x.risk) ? x.risk : "medium" }));
+      return r.length ? { kind: "risk", app, day: words(m.risk_day) ?? "Tomorrow", rows: r, action: words(m.action) ?? "Send reminders" } : undefined;
+    }
+  }
+  return undefined;
+}
+
+const STORY_TYPES = ["cost", "segments", "build", "flow", "value", "plan", "trust", "proof", "faq", "cta"];
+
+/** One section, or undefined when it is switched off or not complete enough to show. */
+function storySection(type, d, warn, name) {
+  const title = words(d.title);
+  switch (type) {
+    case "cost": {
+      const evidence = rows(d.evidence, ["value", "label", "source_label", "source_url"]).filter((e) => /^https:\/\//.test(e.source_url)).map((e) => ({ value: e.value, label: e.label, source: { label: e.source_label, url: e.source_url } }));
+      if (!title || !words(d.question) || !words(d.answer)) {
+        warn(`${name}: "Where the day goes" needs a heading, a question and an answer, so it is not shown`);
+        return undefined;
+      }
+      return { type, title, question: words(d.question), answer: words(d.answer), evidence, dayLabel: words(d.day_label) ?? "A working day" };
+    }
+    case "segments": {
+      const items = rows(d.items, ["name", "text"]).map((x) => strip({ name: x.name, text: x.text, start: num(x.start, 1, 6, 1) - 1, photo: x.photo?.url, alt: words(x.alt) ?? x.photo?.alt }));
+      return items.length ? strip({ type, title, items }) : undefined;
+    }
+    case "build": {
+      const modules = rows(d.modules, ["time", "moment", "pain", "title", "fix"]).flatMap((m) => {
+        const screen = storyScreen(m);
+        if (!screen) warn(`${name}: the module "${m.title}" has no complete example screen, so it is left out`);
+        return screen ? [{ time: m.time, moment: m.moment, pain: m.pain, title: m.title, fix: m.fix, screen }] : [];
+      });
+      return modules.length ? strip({ type, title, modules }) : undefined;
+    }
+    case "flow": {
+      const steps = rows(d.steps, ["title", "text"]).map((x) => ({ lane: num(x.lane, 1, 3, 2) - 1, title: x.title, text: x.text }));
+      return steps.length && title ? { type, title, lanes: [words(d.lane_1) ?? "Customer", words(d.lane_2) ?? "AI assistant", words(d.lane_3) ?? "Your team"], steps } : undefined;
+    }
+    case "value":
+      return words(d.unit) ? strip({ type, title, unit: words(d.unit), perDay: num(d.per_day, 1, 1000, 40), minutes: num(d.minutes, 1, 120, 4), share: num(d.share, 10, 90, 50) }) : undefined;
+    case "plan": {
+      const phases = rows(d.phases, ["when", "title", "text", "get", "need"]).map((x) => ({ when: x.when, title: x.title, text: x.text, get: x.get, need: x.need }));
+      return strip({ type, title, firstTask: words(d.first_task) ?? "", phases: phases.length === 3 ? phases : undefined });
+    }
+    case "trust": {
+      const always = lines(d.always);
+      return title && always.length ? { type, title, always, never: lines(d.never), rules: lines(d.rules) } : undefined;
+    }
+    case "proof":
+    case "faq":
+    case "cta":
+      return strip({ type, title });
+  }
+  return undefined;
+}
+
+/** CMS › Industries › Page sections → the section-list page, or undefined when there are none. */
+export function storyPage(i, warn = () => {}) {
+  const d = i.data ?? {};
+  const seen = new Set();
+  const sections = (Array.isArray(d.sections) ? d.sections : []).flatMap((r) => {
+    const type = r?.type;
+    const data = r?.data ?? {};
+    if (!STORY_TYPES.includes(type) || data.on === false || seen.has(type)) return [];
+    seen.add(type);
+    const sec = storySection(type, data, warn, i.title);
+    return sec ? [sec] : [];
+  });
+  if (!sections.length) return undefined;
+  return { headline: words(d.headline) ?? i.title, intro: words(d.intro) ?? words(d.summary) ?? "", sections, faqs: faqs(d.faqs) };
+}
+
 export function toSite(raw, warn = () => {}) {
   const by = (k) => Object.fromEntries((raw[k] ?? []).map((x) => [x.slug, x]));
   const cats = by("post_categories"), tags = by("tags"), authors = by("authors"), tech = by("technologies");
@@ -246,7 +339,10 @@ export function toSite(raw, warn = () => {}) {
     });
   };
   for (const s of all) if (s.kind !== "subgroup") details.services[s.slug] = detail(s);
-  for (const i of indRaw) details.industries[i.slug] = { ...detail(i), ...strip({ image: i.cover?.url, problemSolutions: rows(i.data?.problem_solutions, ["problem", "solution"]) }) };
+  for (const i of indRaw) details.industries[i.slug] = { ...detail(i), ...strip({ image: i.cover?.url, problemSolutions: rows(i.data?.problem_solutions, ["problem", "solution"]), page: storyPage(i, warn) }) };
+  // CMS › Settings › Industry pages: the "How we work" phases every industry page shares
+  const ipShared = rows(raw.site?.industry_pages?.phases, ["when", "title", "text", "get", "need"]).map((x) => ({ when: x.when, title: x.title, text: x.text, get: x.get, need: x.need }));
+  details.industryPage = strip({ phases: ipShared.length === 3 ? ipShared : undefined });
   for (const m of uniq("engagement_models")) details.models[m.slug] = detail(m);
   for (const c of caseRaw) details.caseStudies[c.slug] = strip({ html: c.body, seo: seo(c), faqs: faqs(c.data?.faqs), cta: cta(c), video: has(c.data?.video?.url) ? { url: c.data.video.url } : undefined, beforeAfter: rows(c.data?.before_after, ["title", "before", "after"]) });
 
