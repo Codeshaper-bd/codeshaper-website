@@ -30,7 +30,7 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
 /**
  * Services as a bento of product cards (Stripe "Payments" pattern).
  *
- *  · Each of the five service groups is a card: one outcome headline and a
+ *  · Each of the five service groups is a card: its name as the title and a
  *    small, realistic mockup of what we ship in that group, on a soft
  *    corner wash taken from the hero palettes.
  *  · Clicking a card (or its + button) opens a detail dialog: headline,
@@ -41,7 +41,7 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  *    md 2 columns (agents full width, then pairs); mobile one column.
  *
  * Names, routes and service lists come from data/services.ts; only the
- * headline and the visual live here.
+ * headline (shown in the dialog) and the visual live here.
  */
 
 type Palette = { wash: string; dot: string };
@@ -186,24 +186,27 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
               const Visual = item.visual;
               return (
                 <li key={item.group.slug} className={item.span ?? ""}>
-                  <article className="relative flex h-[460px] flex-col overflow-hidden rounded-[20px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.04)] sm:h-[480px]">
+                  {/* a click anywhere opens the details; keyboard users get the button inside */}
+                  <article
+                    onClick={() => setOpenIdx(i)}
+                    className="group relative flex h-[460px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#0b0f19]/[0.14] hover:shadow-[0_24px_44px_-28px_rgba(11,15,25,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-[480px]"
+                  >
                     <Wash palette={item.palette} />
 
                     <div className="relative z-10 p-6 sm:p-7">
                       <div className="flex items-center justify-between gap-4">
-                        <p className="flex items-center gap-2 font-urbanist text-[12.5px] font-semibold text-ink-dim">
-                          <span className="h-1.5 w-1.5 rounded-full" style={{ background: item.palette.dot }} />
+                        {/* the service's own name is the card's title (owner, 10 Dec 2026: no second headline) */}
+                        <h3 className="flex flex-wrap items-center gap-2 font-urbanist text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.palette.dot }} />
                           {item.group.name}
                           {item.group.flagship && (
                             <span className="rounded-full bg-[#0b0f19] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
                               New
                             </span>
                           )}
-                        </p>
-                        {/* the whole card is this button's hit area (after:inset-0) */}
+                        </h3>
                         <button
                           type="button"
-                          onClick={() => setOpenIdx(i)}
                           aria-haspopup="dialog"
                           aria-label={`${item.group.name}: see details`}
                           className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-[#5b4fd6] outline-none after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-aurora-violet/50"
@@ -211,9 +214,6 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                           <ExpandIcon />
                         </button>
                       </div>
-                      <h3 className="mt-3 max-w-[26ch] font-urbanist text-[21px] font-semibold leading-[1.2] tracking-[-0.01em] text-ink sm:text-[23px]">
-                        {item.headline}
-                      </h3>
                       <div className="mt-4 flex items-center gap-3">
                         <span className="flex -space-x-1.5">
                           {item.tools.map((t) => (
@@ -227,8 +227,9 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                             </span>
                           ))}
                         </span>
-                        <span className="font-urbanist text-[12px] font-medium text-ink-faint">
-                          {item.services.length} services
+                        <span className="inline-flex items-center gap-1 font-urbanist text-[13px] font-semibold text-ink underline-offset-4 group-hover:underline">
+                          See {item.services.length} services
+                          <ArrowRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
                         </span>
                       </div>
                     </div>
@@ -241,6 +242,19 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
               );
             })}
           </ul>
+
+          {/* for the visitor who has read the cards and still cannot choose */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4 lg:mt-10">
+            <p className="font-urbanist text-[15px] font-semibold text-ink">{c.helpText}</p>
+            <Link
+              href="/contact"
+              data-booking
+              className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+            >
+              {c.helpButton}
+              <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
 

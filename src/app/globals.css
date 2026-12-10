@@ -1467,29 +1467,19 @@ a.svc-card:hover .mega-icon-tile {
 }
 
 /* ── Service card motion (services-bento/visuals.tsx) ────────────────
-   Slow looping scenes in CSS only, Stripe-style. Each .sv-step appears at
-   its --d delay within a --cyc cycle, holds, then fades for the next loop. */
-.sv-step, .sv-type { animation: sv-in-0 var(--cyc, 9s) cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
-.sv-blip { animation: sv-blip var(--cyc, 9s) ease var(--d, 0s) infinite backwards; }
-@keyframes sv-step {
-  0% { opacity: 0; transform: translateY(6px); }
-  6% { opacity: 1; transform: none; }
-  86% { opacity: 1; transform: none; }
-  94%, 100% { opacity: 0; transform: none; }
-}
+   Short scenes in CSS only. Each .sv-step appears once after its --d delay
+   and stays, so the words are always readable (owner, 10 Dec 2026). */
+.sv-step, .sv-type { animation: sv-appear 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) 1 both; }
+@keyframes sv-appear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* typing bubble: shows briefly before the reply */
-@keyframes sv-blip {
-  0% { opacity: 0; } 4%, 11% { opacity: 1; } 13%, 100% { opacity: 0; }
-}
+.sv-blip { animation: sv-blip 0.6s ease 0.2s 1 both; }
+@keyframes sv-blip { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
 .sv-typing i { display: block; width: 5px; height: 5px; border-radius: 9999px; background: #6c63d9; opacity: 0.5; animation: sv-dot 0.9s ease-in-out infinite; }
 .sv-typing i:nth-child(2) { animation-delay: 0.15s; }
 .sv-typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes sv-dot { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-3px); opacity: 0.9; } }
-/* AI answer lines type in left to right */
+/* AI answer lines type in from the left */
 .sv-type { transform-origin: left; }
-@keyframes sv-type {
-  0% { transform: scaleX(0); } 10% { transform: scaleX(1); } 88% { transform: scaleX(1); opacity: 1; } 96%, 100% { transform: scaleX(1); opacity: 0; }
-}
 /* a button being pressed (scale + soft glow), once per cycle */
 .sv-press { animation: sv-press var(--cyc, 9s) ease var(--d, 0s) infinite; }
 @keyframes sv-press {
@@ -1501,14 +1491,14 @@ a.svc-card:hover .mega-icon-tile {
 /* a live dot with a soft ping */
 .sv-live::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: sv-ping 2s ease-out infinite; }
 @keyframes sv-ping { 0% { transform: scale(1); opacity: 0.6; } 80%, 100% { transform: scale(2.8); opacity: 0; } }
-/* bars grow, fills fill, then reset */
-.sv-bar { transform-origin: bottom; animation: sv-bar 7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 45ms) infinite backwards; }
-@keyframes sv-bar { 0% { transform: scaleY(0.12); } 25%, 88% { transform: scaleY(1); } 100% { transform: scaleY(0.12); } }
-.sv-fill { transform-origin: left; animation: sv-fill var(--cyc, 7s) cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-@keyframes sv-fill { 0% { transform: scaleX(0); } 30%, 88% { transform: scaleX(1); } 100% { transform: scaleX(0); } }
+/* bars grow and fills fill once, then stay */
+.sv-bar { transform-origin: bottom; animation: sv-bar 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i, 0) * 30ms) 1 both; }
+@keyframes sv-bar { from { transform: scaleY(0.12); } to { transform: scaleY(1); } }
+.sv-fill { transform-origin: left; animation: sv-fill 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+@keyframes sv-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 /* score ring fills to its value */
-.sv-ring { animation: sv-ring 8s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
-@keyframes sv-ring { 0% { stroke-dashoffset: var(--c); } 22%, 88% { stroke-dashoffset: var(--off); } 100% { stroke-dashoffset: var(--c); } }
+.sv-ring { animation: sv-ring 1.4s cubic-bezier(0.22, 1, 0.36, 1) 1 both; }
+@keyframes sv-ring { from { stroke-dashoffset: var(--c); } to { stroke-dashoffset: var(--off); } }
 /* a slowly flowing gradient (storefront banner) */
 .sv-flow-bg { background-size: 220% 220%; animation: sv-flow 9s ease-in-out infinite alternate; }
 @keyframes sv-flow { 0% { background-position: 0% 40%; } 100% { background-position: 100% 60%; } }
@@ -1533,29 +1523,6 @@ a.svc-card:hover .mega-icon-tile {
   .sv-step, .sv-type, .sv-press, .sv-bar, .sv-fill, .sv-ring, .sv-flow-bg, .sv-cursor, .sv-typing i, .sv-live::after { animation: none !important; }
   .sv-blip { display: none; }
 }
-
-/* scene steps: appear at k*4% of the cycle, all reset together at 90-96% */
-@keyframes sv-in-0 { 0% { opacity: 0; transform: translateY(6px); } 6%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-1 { 0%, 4% { opacity: 0; transform: translateY(6px); } 10%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-2 { 0%, 8% { opacity: 0; transform: translateY(6px); } 14%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-3 { 0%, 12% { opacity: 0; transform: translateY(6px); } 18%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-4 { 0%, 16% { opacity: 0; transform: translateY(6px); } 22%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-5 { 0%, 20% { opacity: 0; transform: translateY(6px); } 26%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-6 { 0%, 24% { opacity: 0; transform: translateY(6px); } 30%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-7 { 0%, 28% { opacity: 0; transform: translateY(6px); } 34%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-8 { 0%, 32% { opacity: 0; transform: translateY(6px); } 38%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-9 { 0%, 36% { opacity: 0; transform: translateY(6px); } 42%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-10 { 0%, 40% { opacity: 0; transform: translateY(6px); } 46%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-11 { 0%, 44% { opacity: 0; transform: translateY(6px); } 50%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-12 { 0%, 48% { opacity: 0; transform: translateY(6px); } 54%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-13 { 0%, 52% { opacity: 0; transform: translateY(6px); } 58%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-14 { 0%, 56% { opacity: 0; transform: translateY(6px); } 62%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-15 { 0%, 60% { opacity: 0; transform: translateY(6px); } 66%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-16 { 0%, 64% { opacity: 0; transform: translateY(6px); } 70%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-17 { 0%, 68% { opacity: 0; transform: translateY(6px); } 74%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-18 { 0%, 72% { opacity: 0; transform: translateY(6px); } 78%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-19 { 0%, 76% { opacity: 0; transform: translateY(6px); } 82%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
-@keyframes sv-in-20 { 0%, 80% { opacity: 0; transform: translateY(6px); } 86%, 90% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; transform: none; } }
 
 /* ── Service line art (services-bento/lineArt.tsx): slow, transform-only ── */
 .la-ribbon { animation: la-drift 14s ease-in-out infinite alternate; transform-origin: center; }

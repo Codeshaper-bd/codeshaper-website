@@ -8,9 +8,9 @@ import { Bot, Check, Database, FileText, Building2, Users, Sparkles, MousePointe
  * images, no client JS; every mockup is decorative (the card's text and the
  * detail dialog carry the information), so callers wrap them in aria-hidden.
  *
- * Motion (globals.css "Service card motion"): each mockup plays a slow,
- * looping scene in CSS only (transform/opacity, staggered with --d), like
- * Stripe's cards. Off under reduced motion, where the finished state shows.
+ * Motion (globals.css "Service card motion"): each mockup builds up once in
+ * CSS only (transform/opacity, staggered with --d) and stays complete; only
+ * small accents keep moving. Off under reduced motion.
  *
  * Type scale inside mockups, kept to three sizes so they read like real
  * product UI: 11px labels, 12px text, 13px titles (one number size, 20px).
@@ -25,12 +25,10 @@ const TEXT = "text-[12px] leading-snug text-[#272b3d]";
 const TITLE = "text-[13px] font-semibold text-[#272b3d]";
 
 /**
- * A step in a looping scene: appears at d seconds into a cycle-second loop
- * and holds until the whole scene resets together (keyframes sv-in-0…20 in
- * globals.css, one per 4% of the cycle).
+ * A step in a scene: appears once, in order, and stays. `d` is its place in the
+ * scene's script in seconds; played faster so nothing is missing for long.
  */
-const step = (d: number, cycle = 9): CSSProperties =>
-  ({ "--cyc": `${cycle}s`, animationName: `sv-in-${Math.min(20, Math.round((d / cycle) * 25))}` }) as CSSProperties;
+const step = (d: number): CSSProperties => ({ "--d": `${(d * 0.35).toFixed(2)}s` }) as CSSProperties;
 /** A one-off effect (press, typing) at d seconds, repeating every cycle. */
 const at = (d: number, cycle = 9): CSSProperties => ({ "--d": `${d}s`, "--cyc": `${cycle}s` }) as CSSProperties;
 
@@ -75,7 +73,7 @@ export function AgentsVisual() {
           </div>
           <div className="relative min-h-[52px]">
             {/* typing, then the reply */}
-            <span className="sv-typing sv-blip absolute right-0 top-0 flex gap-1 rounded-[12px] rounded-tr-[4px] bg-[#efeaff] px-3 py-2.5" style={at(1)}>
+            <span className="sv-typing sv-blip absolute right-0 top-0 flex gap-1 rounded-[12px] rounded-tr-[4px] bg-[#efeaff] px-3 py-2.5" >
               <i /> <i /> <i />
             </span>
             <div className={`sv-step ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] bg-[#efeaff] px-3 py-2 text-[12px] leading-snug text-[#2a2470]`} style={step(2.1)}>
@@ -241,7 +239,7 @@ export function DesignVisual() {
           <p className={`uppercase tracking-[0.1em] ${LABEL}`}>Step 2 of 3</p>
           <p className="mt-1 text-[15px] font-semibold leading-tight text-[#272b3d]">Set up your workspace</p>
           <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-[#f1eef8]">
-            <div className="sv-fill h-full w-2/3 rounded-full bg-[#e96aa8]" style={{ "--cyc": "7s" } as CSSProperties} />
+            <div className="sv-fill h-full w-2/3 rounded-full bg-[#e96aa8]" />
           </div>
           <p className={`mt-3.5 ${LABEL}`}>Workspace name</p>
           <div className="mt-1 flex h-8 items-center rounded-lg border border-[#e96aa8]/60 px-2.5 text-[12px] text-[#272b3d] shadow-[0_0_0_3px_rgba(233,106,168,0.14)]">
@@ -252,7 +250,7 @@ export function DesignVisual() {
               Continue
             </div>
             {/* design-tool selection, appears after the click */}
-            <div className="sv-step pointer-events-none absolute -inset-1" style={step(3.1, 7)}>
+            <div className="sv-step pointer-events-none absolute -inset-1" style={step(3.1)}>
               <span className="absolute inset-0 rounded-[10px] border border-[#5b8cff]" />
               {["-left-[4px] -top-[4px]", "-right-[4px] -top-[4px]", "-bottom-[4px] -left-[4px]", "-bottom-[4px] -right-[4px]"].map((p) => (
                 <span key={p} className={`absolute h-[7px] w-[7px] border border-[#5b8cff] bg-white ${p}`} />
@@ -342,10 +340,10 @@ export function WebVisual() {
           <Search size={11} /> AI search answer
         </p>
         <div className="mt-2 space-y-1.5">
-          <div className="sv-type h-1 w-full rounded-full bg-[#0b0f19]/10" style={step(0.4, 8)} />
-          <div className="sv-type h-1 w-4/5 rounded-full bg-[#0b0f19]/10" style={step(1, 8)} />
+          <div className="sv-type h-1 w-full rounded-full bg-[#0b0f19]/10" style={step(0.4)} />
+          <div className="sv-type h-1 w-4/5 rounded-full bg-[#0b0f19]/10" style={step(1)} />
         </div>
-        <span className="sv-step mt-2.5 inline-flex items-center gap-1 rounded-md bg-[#fff1e6] px-1.5 py-0.5 text-[11px] font-semibold text-[#b4500f]" style={step(1.7, 8)}>
+        <span className="sv-step mt-2.5 inline-flex items-center gap-1 rounded-md bg-[#fff1e6] px-1.5 py-0.5 text-[11px] font-semibold text-[#b4500f]" style={step(1.7)}>
           Source: yourstore.com
         </span>
       </Panel>
