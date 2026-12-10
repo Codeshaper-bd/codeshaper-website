@@ -34,7 +34,7 @@ export default function IndustryAI({ slug, name }: { slug: string; name: string 
           </Reveal>
           <ol className="grid gap-4 sm:grid-cols-2">
             {items.map(([title, what], i) => (
-              <li key={title} className={`rounded-[22px] border p-6 ${i === 0 ? "border-[#6557e8]/30 bg-gradient-to-br from-[#f3f1ff] to-[#e4ecfd]" : "border-[#0b0f19]/10 bg-white"}`}>
+              <li key={title} className={`rounded-[22px] border p-6 ${i === 0 ? "border-[#0b0f19]/40 bg-white" : "border-[#0b0f19]/10 bg-white"}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span aria-hidden className="font-urbanist text-[13px] font-bold tabular-nums text-ink-dim">0{i + 1}</span>
                   {i === 0 && <span className="rounded-full bg-[#0b0f19] px-3 py-1 font-urbanist text-[11px] font-semibold text-white">Start here</span>}

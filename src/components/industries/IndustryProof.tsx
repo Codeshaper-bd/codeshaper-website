@@ -5,6 +5,7 @@ import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading
 import Reveal from "@/components/system/Reveal";
 import { getCaseStudyBySlug } from "@/lib/caseStudies";
 import reviews from "@/content/reviews.json";
+import type { Review } from "@/data/reviews";
 
 /**
  * /industries proof: one case study with a real screenshot, and real client
@@ -13,23 +14,27 @@ import reviews from "@/content/reviews.json";
  */
 const NAMES = ["Sydney Liu", "Whitney Thompson", "Lavi Hendin"];
 // shown until a client's own photo is added in CMS › Reviews: never a stand-in face
-const TINTS = ["from-[#e9e5ff] to-[#d6cdff]", "from-[#ffe7d6] to-[#ffd3b5]", "from-[#dcecff] to-[#c3dcff]"];
 const initials = (name: string) => name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
 
-export default function IndustryProof() {
-  const story = getCaseStudyBySlug("essentialist");
-  const quotes = NAMES.flatMap((n) => reviews.find((r) => r.real && r.name === n) ?? []);
+/**
+ * An industry can pick its own case study and reviews (CMS › Industries ›
+ * Links); otherwise the shared ones show. Only real reviews are used.
+ */
+export default function IndustryProof({ card = true, caseSlug, picked, title }: { card?: boolean; caseSlug?: string; picked?: Review[]; title?: string }) {
+  const story = (caseSlug && getCaseStudyBySlug(caseSlug)) || getCaseStudyBySlug("essentialist");
+  const own = (picked ?? []).filter((r) => r.real).slice(0, 3);
+  const quotes: Review[] = own.length ? own : NAMES.flatMap((n) => (reviews as Review[]).find((r) => r.real && r.name === n) ?? []);
 
   return (
-    <div className="bg-light-surface p-3 sm:p-4">
-      <section aria-labelledby="proof-heading" className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20">
+    <div className={`bg-light-surface ${card ? "p-3 sm:p-4" : ""}`}>
+      <section aria-labelledby="proof-heading" className={`theme-light relative overflow-hidden py-14 lg:py-20 ${card ? "rounded-[32px] bg-canvas" : ""}`}>
         <div className="mx-auto max-w-[1200px] px-5 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <SectionEyebrow>Real work</SectionEyebrow>
                 <SectionTitle id="proof-heading" className="max-w-lg text-balance">
-                  Proof from clients, not promises from us.
+                  {title || "Proof from clients, not promises from us."}
                 </SectionTitle>
               </div>
               <Link href="/case-studies" className="inline-flex items-center gap-1.5 font-urbanist text-[14px] font-semibold text-ink">
@@ -40,7 +45,7 @@ export default function IndustryProof() {
 
           {story && (
             <Reveal>
-              <Link href={`/case-studies/${story.slug}`} className="group mt-10 grid overflow-hidden rounded-[22px] border border-[#0b0f19]/10 bg-light-surface lg:grid-cols-[1.2fr_1fr]">
+              <Link href={`/case-studies/${story.slug}`} className={`group mt-10 grid overflow-hidden rounded-[22px] border border-[#0b0f19]/10 lg:grid-cols-[1.2fr_1fr] ${card ? "bg-light-surface" : "bg-white"}`}>
                 <div className="relative min-h-[220px] lg:min-h-[340px]">
                   <Image src={story.image} alt={story.imageAlt ?? `${story.project} screen`} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
                 </div>
@@ -57,11 +62,11 @@ export default function IndustryProof() {
           )}
 
           <div className="mt-5 grid gap-5 md:grid-cols-3">
-            {quotes.map((q, i) => (
-              <figure key={q.name} className="flex flex-col rounded-[22px] border border-[#0b0f19]/10 p-7">
+            {quotes.map((q) => (
+              <figure key={q.name} className="flex flex-col rounded-[22px] border border-[#0b0f19]/10 bg-white p-7">
                 <blockquote className="flex-1 font-urbanist text-[15px] leading-relaxed text-ink">&ldquo;{q.quote}&rdquo;</blockquote>
                 <figcaption className="mt-6 flex items-center gap-3 border-t border-[#0b0f19]/10 pt-4 font-urbanist">
-                  <span aria-hidden className={`relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br text-[13.5px] font-bold text-ink ${TINTS[i % TINTS.length]}`}>
+                  <span aria-hidden className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-[#0b0f19]/10 bg-light-surface text-[13.5px] font-bold text-ink">
                     {"photo" in q && typeof q.photo === "string" ? <Image src={q.photo} alt="" fill sizes="44px" className="object-cover" /> : initials(q.name)}
                   </span>
                   <span>

@@ -2,6 +2,8 @@ import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { SITE } from "@/lib/siteSettings";
 import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data/services";
 import { ALL_INDUSTRIES } from "@/lib/navigation";
+import { INDUSTRY_STORY, storyAnswer } from "@/lib/industryStory";
+import { industryDetail } from "@/lib/details";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { BLOG_POSTS } from "@/lib/blog";
 import { REAL_REVIEWS } from "@/data/reviews";
@@ -33,6 +35,18 @@ export function GET() {
   }
 
   push("## Industries", "", ...ALL_INDUSTRIES.map((i) => `- [${i.label}](${url(i.href)})${i.desc ? `: ${flat(i.desc)}` : ""}`), "");
+
+  // the section-list industry pages: CMS first, the built-in entry otherwise
+  for (const ind of ALL_INDUSTRIES) {
+    const slug = ind.href.split("/").pop() ?? "";
+    const cms = industryDetail(slug).page;
+    const story = cms?.sections?.length ? cms : INDUSTRY_STORY[slug];
+    const answer = story && storyAnswer(story);
+    if (!story || !answer) continue;
+    push(`### ${flat(answer.question)}`, "", `URL: ${url(ind.href)}`, "", flat(answer.text), "");
+    for (const f of story.faqs) push(`- Q: ${flat(f.q)}`, `  A: ${flat(f.a)}`);
+    push("");
+  }
 
   push("## How we engage", "", ...ENGAGEMENT_MODELS.map((m) => `- [${m.title ?? m.label}](${url(m.href)}): ${flat(m.longDescription ?? m.desc)}`), "");
 
