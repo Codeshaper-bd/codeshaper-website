@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronDown, ArrowRight } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
@@ -69,30 +70,33 @@ export default function FAQ({ copy }: { copy?: CopyOf<"faq"> }) {
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-    <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="faq-heading">
+    <section className="theme-light relative overflow-clip rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="faq-heading">
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
-          <div>
+          {/* stays in view while a long list of answers scrolls past */}
+          <div className="lg:sticky lg:top-28 lg:self-start">
             <Reveal>
               <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
               <SectionTitle id="faq-heading" className="max-w-[13ch] text-balance">{c.title}</SectionTitle>
             </Reveal>
 
             <Reveal delay={120}>
-              {/* no box: a quiet line and one button */}
-              <div className="mt-8 border-t border-[#0b0f19]/[0.08] pt-6">
-                <p className="font-urbanist text-[16px] font-semibold text-ink">{c.askTitle}</p>
-                <p className="mt-1 max-w-[34ch] font-urbanist text-[14px] leading-relaxed text-ink-dim">{c.askText}</p>
-                <Link
-                  href="/contact"
-                  className="group/cta mt-5 inline-flex items-center gap-2 rounded-full bg-[#0b0f19] py-2 pl-5 pr-2 font-urbanist text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
-                >
-                  {c.askButton}
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover/cta:translate-x-0.5">
-                    <ArrowRight size={14} strokeWidth={2} aria-hidden />
-                  </span>
-                </Link>
+              {/* the black card, with a rabbit running across its top edge */}
+              <div className="relative mt-36">
+                {/* the owner's artwork, from Dashcode */}
+                <Image src="/media/rabbit-running.svg" alt="" width={156} height={167} unoptimized className="rabbit-run pointer-events-none absolute -top-[80px] left-0 z-10" />
+                <div className="rounded-[24px] bg-[#0b0f19] px-6 pb-7 pt-[116px]">
+                  <p className="font-urbanist text-[17px] font-bold leading-snug text-white">{c.askTitle}</p>
+                  <p className="mt-1.5 max-w-[34ch] font-urbanist text-[13.5px] leading-relaxed text-white/65">{c.askText}</p>
+                  <Link
+                    href="/contact"
+                    className="group/cta mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-urbanist text-[13px] font-semibold text-[#0b0f19] transition-transform duration-300 hover:scale-[1.03]"
+                  >
+                    {c.askButton}
+                    <ArrowRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover/cta:translate-x-0.5" />
+                  </Link>
+                </div>
               </div>
             </Reveal>
           </div>

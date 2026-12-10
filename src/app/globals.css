@@ -738,6 +738,14 @@ form[data-show-errors="true"] :invalid {
   min-height: 0;
 }
 
+/* The rabbit running on the spot on the homepage FAQ card: this is its bounce;
+   the legs and arms move inside rabbit-running.svg. */
+.rabbit-run { animation: rabbit-run 0.25s ease-in-out infinite; }
+@keyframes rabbit-run { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .rabbit-run { animation: none; }
+}
+
 /* Reduced motion: kill every Pass 2 loop/animation, keep content visible */
 @media (prefers-reduced-motion: reduce) {
   .faq-panel {
