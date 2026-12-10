@@ -1,9 +1,10 @@
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { SITE } from "@/lib/siteSettings";
 import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data/services";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { BLOG_POSTS } from "@/lib/blog";
+import { REAL_REVIEWS } from "@/data/reviews";
 import { LLMS_EXTRA, LLMS_FACTS, LLMS_SUMMARY, flat } from "@/lib/llms";
 
 /**
@@ -31,7 +32,7 @@ export function GET() {
     if (inGroup.length) push(...inGroup.map((s) => `- [${s.title}](${url(servicePath(s.slug))}): ${flat(s.summary)}`), "");
   }
 
-  push("## Industries", "", ...INDUSTRIES.map((i) => `- [${i.label}](${url(i.href)})${i.desc ? `: ${flat(i.desc)}` : ""}`), "");
+  push("## Industries", "", ...ALL_INDUSTRIES.map((i) => `- [${i.label}](${url(i.href)})${i.desc ? `: ${flat(i.desc)}` : ""}`), "");
 
   push("## How we engage", "", ...ENGAGEMENT_MODELS.map((m) => `- [${m.title ?? m.label}](${url(m.href)}): ${flat(m.longDescription ?? m.desc)}`), "");
 
@@ -43,6 +44,12 @@ export function GET() {
       if (meta.length) push(...meta.map((m) => `- ${m}`), "");
       if (c.stats?.length) push("Results:", "", ...c.stats.map((s) => `- ${s.value} ${s.label}`), "");
     }
+  }
+
+  const reviews = REAL_REVIEWS.filter((r) => r.real);
+  if (reviews.length) {
+    push("## Client reviews", "", `URL: ${url("/reviews")}`, "");
+    push(...reviews.map((r) => `- "${flat(r.quote)}" (${[r.name, r.role, r.company, r.market].filter(Boolean).join(", ")})`), "");
   }
 
   if (BLOG_POSTS.length) {

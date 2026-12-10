@@ -147,27 +147,29 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
   );
 }
 
-export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
+/** `compact`: tighter spacing (industry pages). `bare`: the logos only (industries list). */
+export default function TrustStrip({ copy, compact, bare }: { copy?: CopyOf<"trustStrip">; compact?: boolean; bare?: boolean }) {
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
-      aria-labelledby="clients-heading"
-      className="theme-light relative overflow-clip bg-gradient-to-b from-white to-light-surface py-16 font-urbanist lg:py-24"
+      aria-labelledby={bare ? undefined : "clients-heading"}
+      aria-label={bare ? "Clients" : undefined}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-white to-light-surface py-16 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <Reveal>
+        {!bare && <Reveal>
           <h2
             id="clients-heading"
             className="mx-auto max-w-none text-balance text-center text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink"
           >
             {c.title} <span className="block text-ink-dim">{c.titleDim}</span>
           </h2>
-        </Reveal>
+        </Reveal>}
 
         <Reveal delay={100}>
           {/* every client at once, static (owner: no moving carousel); set rows on wide screens, free wrapping below */}
-          <div className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 lg:mt-12 xl:flex-col">
+          <div className={`mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 xl:flex-col ${bare ? "" : "mt-8 lg:mt-12"}`}>
             {CLIENT_ROWS.map((row, i) => (
               <ul key={row[0].name} aria-label={`Clients, row ${i + 1}`} className="contents xl:flex xl:items-center xl:justify-center xl:gap-x-11">
                 {row.map((c) => (
@@ -178,7 +180,7 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
           </div>
         </Reveal>
 
-        <Reveal delay={160}>
+        {!bare && <Reveal delay={160}>
           <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-2 rounded-full border border-[#0b0f19]/[0.07] bg-white/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10">
             <Globe2 size={14} aria-hidden className="shrink-0 text-[#5b4fd6]" />
             <span>
@@ -186,7 +188,7 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
               <span className="hidden sm:inline"> across the Americas, Europe, the Middle East, Africa and Asia-Pacific</span>
             </span>
           </p>
-        </Reveal>
+        </Reveal>}
       </div>
     </section>
   );

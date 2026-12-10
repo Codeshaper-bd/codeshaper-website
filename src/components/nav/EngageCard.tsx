@@ -1,7 +1,7 @@
 import Link from "next/link";
 import * as Nav from "@radix-ui/react-navigation-menu";
 import { ArrowRight } from "lucide-react";
-import { ENGAGEMENT_MODELS } from "@/data/services";
+import { MENU_ENGAGEMENT } from "@/data/services";
 import { Icon } from "@/lib/icons";
 
 /**
@@ -13,7 +13,7 @@ export default function EngageCard() {
     <div className="menu-col engage-box rounded-[20px] p-4">
       <p className="mega-col-label mb-3 px-1">How We Engage</p>
       <ul className="space-y-0.5">
-        {ENGAGEMENT_MODELS.map((m) => (
+        {MENU_ENGAGEMENT.map((m) => (
           <li key={m.href}>
             <Nav.Link asChild>
               <Link href={m.href} className="mega-row group flex items-start gap-3 rounded-xl p-2.5">

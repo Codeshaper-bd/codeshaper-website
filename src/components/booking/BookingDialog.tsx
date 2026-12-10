@@ -49,12 +49,12 @@ function parseCal(link?: string) {
   }
 }
 
-export default function BookingDialog({ calLink, founders, minutes, channels, onClose }: { calLink?: string; founders: Founder[]; minutes: number; channels: Channels; onClose: () => void }) {
+export default function BookingDialog({ initialView = "calendar", calLink, founders, minutes, channels, onClose }: { initialView?: "calendar" | "message"; calLink?: string; founders: Founder[]; minutes: number; channels: Channels; onClose: () => void }) {
   const cal = parseCal(calLink);
   const closeRef = useRef<HTMLButtonElement>(null);
   const rightRef = useRef<HTMLElement>(null);
   const [ready, setReady] = useState(false);
-  const [view, setView] = useState<"calendar" | "message">("calendar");
+  const [view, setView] = useState<"calendar" | "message">(initialView);
 
   // open: lock the page, pause smooth scroll, focus the close button; Esc closes; focus returns on close
   useEffect(() => {
@@ -73,6 +73,11 @@ export default function BookingDialog({ calLink, founders, minutes, channels, on
       before?.focus?.();
     };
   }, [onClose]);
+
+  // opened on the form: on phones the founders come first, so bring the form up
+  useEffect(() => {
+    if (initialView === "message") rightRef.current?.scrollIntoView({ block: "start" });
+  }, [initialView]);
 
   // the calendar in the site's colours, without its own event-details column (the left side says it)
   useEffect(() => {

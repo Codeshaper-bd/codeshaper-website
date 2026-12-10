@@ -22,7 +22,8 @@ const ASKS_TO_BOOK = /\bbook\b/i;
 export type Channels = { email: string; phone: string; whatsapp: string };
 
 export default function BookingProvider({ calLink, founders, minutes, channels }: { calLink?: string; founders: Founder[]; minutes: number; channels: Channels }) {
-  const [open, setOpen] = useState(false);
+  // which side the window opens on; data-booking="message" starts on the form
+  const [open, setOpen] = useState<false | "calendar" | "message">(false);
 
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -39,11 +40,11 @@ export default function BookingProvider({ calLink, founders, minutes, channels }
       }
       if (!marked && !(toContact && ASKS_TO_BOOK.test(a.textContent ?? ""))) return;
       e.preventDefault();
-      setOpen(true);
+      setOpen(a.getAttribute("data-booking") === "message" ? "message" : "calendar");
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, []);
 
-  return open ? <BookingDialog calLink={calLink} founders={founders} minutes={minutes} channels={channels} onClose={() => setOpen(false)} /> : null;
+  return open ? <BookingDialog initialView={open} calLink={calLink} founders={founders} minutes={minutes} channels={channels} onClose={() => setOpen(false)} /> : null;
 }

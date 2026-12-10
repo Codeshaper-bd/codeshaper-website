@@ -24,6 +24,7 @@ export default function DetailPage({
   ctaLabel = "Talk about this",
   related,
   relatedTitle = "Related",
+  hero,
   children,
 }: {
   breadcrumbs: Crumb[];
@@ -35,11 +36,14 @@ export default function DetailPage({
   ctaLabel?: string;
   related: RelatedLink[];
   relatedTitle?: string;
+  /** Replaces the standard hero (industry pages have their own, with a photo). */
+  hero?: React.ReactNode;
   /** Extra sections between the intro and the related links. */
   children?: React.ReactNode;
 }) {
   return (
     <>
+      {hero ?? (
       <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] sm:rounded-b-[32px] bg-canvas pb-16 pt-32 lg:pb-20 lg:pt-36">
         <HeroBackdrop />
@@ -77,6 +81,7 @@ export default function DetailPage({
         </div>
       </section>
       </div>
+      )}
 
       {children}
 

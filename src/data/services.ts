@@ -99,6 +99,14 @@ export type EngagementModel = {
 
 export const ENGAGEMENT_MODELS: EngagementModel[] = content.models;
 
+/** Shorter names for the header menus (owner, 10 Dec 2026). Pages keep their full names. */
+const MENU_ENGAGEMENT_NAMES: Record<string, string> = {
+  "/staff-augmentation": "Team Augmentation",
+  "/hire-dedicated-developers": "Dedicated Team",
+  "/offshore-development-center": "Offshore Development",
+};
+export const MENU_ENGAGEMENT: EngagementModel[] = ENGAGEMENT_MODELS.map((m) => ({ ...m, label: MENU_ENGAGEMENT_NAMES[m.href] ?? m.label }));
+
 /* -------------------------------------------------------------------------- */
 /* Mega menu extras                                                           */
 /* -------------------------------------------------------------------------- */

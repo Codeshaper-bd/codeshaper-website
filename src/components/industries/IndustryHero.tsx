@@ -1,0 +1,113 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import Breadcrumbs from "@/components/system/Breadcrumbs";
+import HeroBackdrop from "@/components/system/HeroBackdrop";
+import TrustStrip from "@/components/sections/TrustStrip";
+import { mainPage } from "@/lib/mainPages";
+import type { CopyOf } from "@/lib/homeCopy";
+import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+
+/**
+ * The hero of every industry page (owner, 10 Dec 2026): a full photo behind
+ * the page gradient, which stays thick behind the words and thins out to the
+ * right (downwards on phones). The main button opens the booking window on its
+ * message form. The homepage's client logos follow right under it.
+ */
+
+// the same words as the homepage's client strip (CMS › Home)
+const CLIENTS_COPY = (mainPage("home").sections as { key: string; copy?: CopyOf<"trustStrip"> }[] | undefined)?.find((x) => x.key === "trustStrip")?.copy;
+
+// where each photo's subject sits, so it survives the crop
+const FOCUS: Record<string, string> = { travel: "50% 55%", "real-estate": "60% 50%", luxury: "60% 55%", rmg: "70% 55%" };
+
+const MASK_CSS = `
+  .industry-mask { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); }
+  @media (min-width: 1024px) {
+    .industry-mask { -webkit-mask-image: linear-gradient(to right, #000 18%, rgba(0,0,0,.96) 30%, rgba(0,0,0,.82) 42%, rgba(0,0,0,.52) 54%, rgba(0,0,0,.22) 66%, transparent 82%); mask-image: linear-gradient(to right, #000 18%, rgba(0,0,0,.96) 30%, rgba(0,0,0,.82) 42%, rgba(0,0,0,.52) 54%, rgba(0,0,0,.22) 66%, transparent 82%); }
+  }
+`;
+
+/** A cover picked in the CMS, else public/media/industries/<slug>-hero.jpg. */
+function photoFor(slug: string, cover?: string) {
+  if (cover) return cover;
+  const file = `/media/industries/${slug}-hero.jpg`;
+  return existsSync(join(process.cwd(), "public", file)) ? file : undefined;
+}
+
+export default function IndustryHero({
+  slug,
+  name,
+  eyebrow = name,
+  title,
+  intro,
+  cover,
+  ctaLabel = "Talk about your industry",
+  secondary,
+}: {
+  slug: string;
+  name: string;
+  eyebrow?: string;
+  title: string;
+  intro: string;
+  cover?: string;
+  ctaLabel?: string;
+  secondary?: { label: string; href: string };
+}) {
+  const photo = photoFor(slug, cover);
+  return (
+    <>
+    <div className="theme-light bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+      <section
+        aria-labelledby="industry-hero-heading"
+        className={`page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas pt-28 sm:rounded-b-[32px] lg:flex lg:min-h-[540px] lg:flex-col lg:justify-center lg:pb-14 lg:pt-32 ${photo ? "pb-72" : "pb-14"}`}
+      >
+        {photo ? (
+          <div aria-hidden className="absolute inset-0 -z-10">
+            <style>{MASK_CSS}</style>
+            {/* on phones the photo sits under the words, so faces are not cropped away */}
+            <div className="absolute inset-x-0 bottom-0 h-[350px] lg:top-0 lg:h-auto">
+              <Image src={photo} alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: FOCUS[slug] ?? "65% 30%" }} />
+            </div>
+            <div className="absolute inset-0 bg-[#8f80f0]/15 mix-blend-multiply" />
+            <div className="industry-mask absolute inset-0 isolate">
+              <HeroBackdrop />
+            </div>
+            {/* keeps the menu readable over the photo */}
+            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-white via-white/75 to-transparent" />
+          </div>
+        ) : (
+          <HeroBackdrop />
+        )}
+        <div className="mx-auto w-full max-w-[1200px] px-6 lg:px-10">
+          <div className="max-w-xl">
+            <div className="flex">
+              <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Industries", href: "/industries" }, { label: name }]} />
+            </div>
+            <SectionEyebrow>{eyebrow}</SectionEyebrow>
+            <SectionTitle as="h1" size="lg" id="industry-hero-heading" className="text-balance">
+              {title}
+            </SectionTitle>
+            <SectionDescription className="mt-5 !text-ink">{intro}</SectionDescription>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              {/* without JavaScript it still goes to the contact page */}
+              <Link href="/contact" data-booking="message" className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]">
+                {ctaLabel}
+                <ArrowRight size={15} strokeWidth={1.75} aria-hidden />
+              </Link>
+              {secondary && (
+                <a href={secondary.href} className="inline-flex items-center rounded-full border border-[#0b0f19]/15 bg-white/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-white">
+                  {secondary.label}
+                </a>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+    <TrustStrip copy={CLIENTS_COPY} compact />
+    </>
+  );
+}

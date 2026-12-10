@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import Reveal from "@/components/system/Reveal";
-import { PRODUCTS, PRODUCT_LINEUP, type Product } from "@/lib/products";
+import { PRODUCTS, PRODUCT_LINEUP, soldLabel, type Product } from "@/lib/products";
 import ProductIndex, { type IndexItem } from "./ProductIndex";
 import { homeCopy, type CopyOf } from "@/lib/homeCopy";
 import DotField from "@/components/sections/human-ai-flow/DotField";
@@ -33,7 +33,7 @@ function price(p: Product): string | undefined {
 function facts(p: Product): { value: string; label: string }[] {
   const out: { value: string; label: string }[] = [];
   const proof = (p.stats ?? []).find((s) => /\d/.test(s.value));
-  if (proof) out.push({ value: proof.value, label: proof.label.replace(/^Copies sold on /i, "Sold on ") });
+  if (proof) out.push({ value: proof.value, label: soldLabel(proof.label) });
   const pr = price(p);
   // only a real figure earns a spot ("On request" says nothing a buyer can compare)
   if (pr?.startsWith("From ")) out.push({ value: pr.slice(5), label: "Starting price" });
@@ -49,7 +49,7 @@ export default function ProductsShowcase({ copy }: { copy?: CopyOf<"products"> }
   // the first five here (owner, 25 Nov 2026: "up to Dashcode"); every product is on /products
   const items: IndexItem[] = PRODUCT_LINEUP.slice(0, 5).map((l) => {
     const p = byName.get(l.label.toLowerCase());
-    return { name: l.label, href: l.href, image: l.image, line: p?.tagline ?? l.note, ...(p ? { page: `/products/${p.slug}`, category: p.category, stage: p.stage, image: l.image ?? p.image, facts: facts(p) } : {}) };
+    return { name: l.label, href: l.href, image: l.image, line: p?.tagline ?? l.note, ...(p ? { category: p.category, stage: p.stage, image: l.image ?? p.image, facts: facts(p) } : {}) };
   });
   if (!items.length) return null;
 
