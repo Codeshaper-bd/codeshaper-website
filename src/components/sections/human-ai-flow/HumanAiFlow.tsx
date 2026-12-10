@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties, type MutableRefObject } from "react";
 import Image from "next/image";
-import { Check, ClipboardList, Code2, Pause, Play, Rocket, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { Check, ClipboardList, Code2, Pause, Play, Plus, Rocket, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import { usePrefersReducedMotion } from "@/lib/motion";
@@ -23,8 +23,8 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  *    whose line takes that phase's colour. The right side shows what AI
  *    does and what humans do in that phase.
  *  · Phases cycle while on screen; hover pauses, a click selects and stops,
- *    a pause button is always available (WCAG 2.2.2). SVG animations are
- *    paused while the section is off screen. Reduced motion: no cycling,
+ *    a pause button is always available (WCAG 2.2.2). SVG and CSS animations
+ *    are paused while the section is off screen. Reduced motion: no cycling,
  *    no packets, no spinning ring, static dots.
  *  · Background: canvas dot grid (DotField) across the whole section,
  *    masked to fade at top and bottom. Dots wave around the mouse, and a
@@ -94,10 +94,9 @@ const W = 480;
 const H = 350;
 const HUB = { x: 240, y: 184, size: 72 };
 
-/* iOS-style glass: translucent fill, background blur + saturation, a bright
-   top edge and a soft drop shadow. Pair with <Sheen /> for the highlight. */
+/* Frosted glass surface: lightweight backdrop-blur-md + crisp specular edge */
 const GLASS =
-  "border border-white/70 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(11,15,25,0.05),0_14px_30px_-16px_rgba(11,15,25,0.28)]";
+  "border border-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(11,15,25,0.05),0_14px_30px_-16px_rgba(11,15,25,0.26)]";
 
 /** diagonal specular highlight across a glass surface */
 function Sheen() {
@@ -105,10 +104,11 @@ function Sheen() {
     <span
       aria-hidden
       className="pointer-events-none absolute inset-0 rounded-[inherit]"
-      style={{ background: "linear-gradient(140deg, rgba(255,255,255,0.75) 0%, rgba(255,255,255,0.12) 38%, rgba(255,255,255,0) 60%)" }}
+      style={{ background: "linear-gradient(140deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.10) 38%, rgba(255,255,255,0) 60%)" }}
     />
   );
 }
+
 const SRC_Y = 40; // source node centre
 const SRC_BOTTOM = 66;
 const AI_X = 96;
@@ -127,12 +127,30 @@ const phasePath = (px: number) => {
   return `M${HUB.x},${HUB_B} V${BUS_Y - 16} Q${HUB.x},${BUS_Y} ${HUB.x + 16 * s},${BUS_Y} H${px - 16 * s} Q${px},${BUS_Y} ${px},${BUS_Y + 16} V${PHASE_TOP}`;
 };
 
-function Packet({ path, dur, delay = "0s", color, animate }: { path: string; dur: string; delay?: string; color: string; animate: boolean }) {
+/**
+ * A streak of light gliding along a connector (globals.css "hai-streak"):
+ * a soft wide glow, the coloured body, and a white-hot core at its front,
+ * like light running through a fibre. Replaces the round dot packets
+ * (owner, 9 Dec 2026: "more premium").
+ */
+function Streak({ path, dur, delay = "0s", color, animate, len = 22 }: { path: string; dur: string; delay?: string; color: string; animate: boolean; len?: number }) {
   if (!animate) return null;
+  const head = Math.round(len * 0.55);
+  const run = { "--dur": dur, "--delay": delay } as CSSProperties;
   return (
-    <circle r={3.2} fill="#fff" stroke={color} strokeWidth={2}>
-      <animateMotion dur={dur} begin={delay} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.55 1" path={path} />
-    </circle>
+    <g className="hai-streak" style={run}>
+      <path d={path} pathLength={100} fill="none" stroke={color} strokeOpacity={0.3} strokeWidth={11} strokeLinecap="round" style={{ "--len": len } as CSSProperties} />
+      <path d={path} pathLength={100} fill="none" stroke={color} strokeWidth={3.2} strokeLinecap="round" style={{ "--len": len } as CSSProperties} />
+      <path
+        d={path}
+        pathLength={100}
+        fill="none"
+        stroke="#fff"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        style={{ "--len": head, "--shift": len - head } as CSSProperties}
+      />
+    </g>
   );
 }
 
@@ -144,7 +162,7 @@ function SourceNode({ x, label, sub, Icon, c }: { x: number; label: string; sub:
   return (
     <div
       aria-hidden
-      className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-[14px] bg-white/50 py-2 pl-2 pr-3.5 ${GLASS}`}
+      className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-[14px] bg-white/65 py-2 pl-2 pr-3.5 ${GLASS}`}
       style={{ left: x, top: SRC_Y }}
     >
       <Sheen />
@@ -159,7 +177,7 @@ function SourceNode({ x, label, sub, Icon, c }: { x: number; label: string; sub:
   );
 }
 
-function Diagram({
+const Diagram = memo(function Diagram({
   active,
   onPick,
   animate,
@@ -181,8 +199,8 @@ function Diagram({
         {/* inputs */}
         <path d={AI_PATH} fill="none" stroke={AI_C.line} strokeWidth={1.75} />
         <path d={PEOPLE_PATH} fill="none" stroke={PEOPLE_C.line} strokeWidth={1.75} />
-        <Packet path={AI_PATH} dur="2.6s" color={AI_C.solid} animate={animate} />
-        <Packet path={PEOPLE_PATH} dur="2.6s" delay="1.3s" color={PEOPLE_C.solid} animate={animate} />
+        <Streak path={AI_PATH} dur="3.2s" color={AI_C.solid} animate={animate} />
+        <Streak path={PEOPLE_PATH} dur="3.2s" delay="1.6s" color={PEOPLE_C.solid} animate={animate} />
 
         {/* outputs */}
         {PX.map((px, i) =>
@@ -203,7 +221,8 @@ function Diagram({
             strokeDasharray="100 100"
             className={animate ? "hai-draw" : ""}
           />
-          <Packet path={phasePath(PX[active])} dur="1.9s" delay="0.7s" color={ac.solid} animate={animate} />
+          {/* light running from the hub to the active phase, once the draw lands */}
+          <Streak path={phasePath(PX[active])} dur="2.4s" delay="0.8s" color={ac.solid} animate={animate} len={18} />
         </g>
 
         {/* ports */}
@@ -220,17 +239,23 @@ function Diagram({
       <SourceNode x={AI_X} label="AI" sub="Drafts and checks" Icon={Sparkles} c={AI_C} />
       <SourceNode x={PEOPLE_X} label="Human" sub="Decides and approves" Icon={UserRound} c={PEOPLE_C} />
 
-      {/* hub: the CodeShaper mark on liquid glass. A gradient turns slowly
-          behind it: blurred outside as a halo, crisp along the edge as a ring,
-          and seen through the frosted tile as shifting pastel colour. */}
+      {/* hub: the CodeShaper mark on liquid glass. Static radial ambient halo
+          avoids per-frame Gaussian blur; only the crisp inner conic ring turns
+          while the section is visible. */}
       <div aria-hidden className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: HUB.x, top: HUB.y }}>
         <span
-          className={`absolute -inset-5 rounded-full opacity-60 blur-xl ${animate ? "hai-spin" : ""}`}
-          style={{ background: HUB_GRADIENT, animationDuration: "11s", animationDirection: "reverse" }}
+          className="pointer-events-none absolute -inset-8 rounded-full opacity-70"
+          style={{
+            background:
+              "radial-gradient(circle, rgba(134,118,255,0.28) 0%, rgba(240,138,108,0.16) 45%, transparent 72%)",
+          }}
         />
         <span className="relative block overflow-hidden rounded-[22px] p-[2px] shadow-[0_18px_36px_-14px_rgba(91,79,214,0.55)]" style={{ width: HUB.size, height: HUB.size }}>
-          <span className={`absolute -inset-[60%] ${animate ? "hai-spin" : ""}`} style={{ background: HUB_GRADIENT }} />
-          <span className={`relative grid h-full w-full place-items-center rounded-[20px] bg-white/60 ${GLASS} border-white/50`}>
+          <span
+            className={`absolute -inset-[60%] ${animate ? "hai-spin" : ""}`}
+            style={{ background: HUB_GRADIENT, willChange: animate ? "transform" : undefined }}
+          />
+          <span className={`relative grid h-full w-full place-items-center rounded-[20px] bg-white/70 ${GLASS} border-white/50`}>
             <Sheen />
             <Image src="/brand/favicon.png" alt="" width={32} height={32} className="relative h-8 w-8 rounded-[8px] drop-shadow-[0_4px_8px_rgba(75,63,184,0.35)]" />
           </span>
@@ -241,56 +266,60 @@ function Diagram({
       {PHASES.map((p, i) => {
         const on = i === active;
         const Icon = p.icon;
-        return [
-          /* coloured glow behind the active node, picked up by its glass */
-          on && (
-            <span
-              key={`${p.name}-glow`}
-              aria-hidden
-              className="lens-fade-in absolute h-9 w-20 -translate-x-1/2 -translate-y-1/2 rounded-full blur-lg"
-              style={{ left: PX[i], top: PHASE_Y + 4, background: `${p.color.solid}66` }}
-            />
-          ),
-          <button
-            key={p.name}
-            ref={(el) => {
-              phaseRefs.current[i] = el;
-            }}
-            type="button"
-            aria-pressed={on}
-            aria-controls="hai-detail"
-            tabIndex={compact ? -1 : undefined}
-            aria-hidden={compact || undefined}
-            onClick={() => onPick(i)}
-            className={`group absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-[13px] py-1.5 pl-1.5 pr-3 font-urbanist text-[13px] font-semibold transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-[calc(50%+1px)] ${GLASS}`}
-            style={
-              {
-                left: PX[i],
-                top: PHASE_Y,
-                color: on ? p.color.text : "var(--color-ink-dim)",
-                backgroundColor: on ? `${p.color.solid}1c` : "rgba(255,255,255,0.5)",
-                borderColor: on ? `${p.color.solid}55` : undefined,
-              } as CSSProperties
-            }
-          >
-            <Sheen />
-            <span
-              className="relative grid h-6 w-6 place-items-center rounded-[7px] transition-colors duration-300"
-              style={{
-                background: on ? `linear-gradient(160deg, ${p.color.solid}cc, ${p.color.solid})` : p.color.tint,
-                color: on ? "#fff" : p.color.text,
-                boxShadow: on ? `inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 10px -3px ${p.color.solid}` : undefined,
+        return (
+          <div key={p.name} className="contents">
+            {/* radial ambient glow behind the active node (no filter blur pass) */}
+            {on && (
+              <span
+                aria-hidden
+                className="lens-fade-in pointer-events-none absolute h-16 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  left: PX[i],
+                  top: PHASE_Y + 4,
+                  background: `radial-gradient(circle, ${p.color.solid}38 0%, transparent 70%)`,
+                }}
+              />
+            )}
+            <button
+              ref={(el) => {
+                phaseRefs.current[i] = el;
               }}
+              type="button"
+              aria-pressed={on}
+              aria-controls="hai-detail"
+              tabIndex={compact ? -1 : undefined}
+              aria-hidden={compact || undefined}
+              onClick={() => onPick(i)}
+              className={`group absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-[13px] py-1.5 pl-1.5 pr-3 font-urbanist text-[13px] font-semibold transition-[background-color,border-color,color,transform] duration-300 hover:-translate-y-[calc(50%+1px)] ${GLASS}`}
+              style={
+                {
+                  left: PX[i],
+                  top: PHASE_Y,
+                  color: on ? p.color.text : "var(--color-ink-dim)",
+                  backgroundColor: on ? `${p.color.solid}1f` : "rgba(255,255,255,0.62)",
+                  borderColor: on ? `${p.color.solid}55` : undefined,
+                } as CSSProperties
+              }
             >
-              <Icon size={13} strokeWidth={2} />
-            </span>
-            <span className="relative">{p.name}</span>
-          </button>,
-        ];
+              <Sheen />
+              <span
+                className="relative grid h-6 w-6 place-items-center rounded-[7px] transition-colors duration-300"
+                style={{
+                  background: on ? `linear-gradient(160deg, ${p.color.solid}cc, ${p.color.solid})` : p.color.tint,
+                  color: on ? "#fff" : p.color.text,
+                  boxShadow: on ? `inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 10px -3px ${p.color.solid}` : undefined,
+                }}
+              >
+                <Icon size={13} strokeWidth={2} />
+              </span>
+              <span className="relative">{p.name}</span>
+            </button>
+          </div>
+        );
       })}
     </div>
   );
-}
+});
 
 export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) {
   const c = homeCopy("humanAiFlow", copy);
@@ -322,15 +351,18 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
   useEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
-    if (inView) svg.unpauseAnimations();
+    if (inView && !reduced) svg.unpauseAnimations();
     else svg.pauseAnimations();
-  }, [inView]);
+  }, [inView, reduced]);
 
   // scale the fixed-size diagram to its column
   useEffect(() => {
     const el = fitRef.current;
     if (!el) return;
-    const ro = new ResizeObserver(([e]) => setScale(Math.min(1.12, e.contentRect.width / W)));
+    const ro = new ResizeObserver(([e]) => {
+      const next = Math.min(1.12, e.contentRect.width / W);
+      setScale((prev) => (Math.abs(prev - next) < 0.002 ? prev : next));
+    });
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -348,16 +380,20 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
       first.current = false;
       return;
     }
+    if (!inView) return;
     const b = phaseRefs.current[active]?.getBoundingClientRect();
     if (b) dotsRef.current?.pulse(b.left + b.width / 2, b.top + b.height / 2);
-  }, [active]);
+  }, [active, inView]);
 
-  const pick = (i: number) => {
+  const pick = useCallback((i: number) => {
     setActive(i);
     setStopped(true);
-  };
+  }, []);
+
   const compact = scale < 0.84;
   const phase = phases[active];
+  const animateDiagram = !reduced && inView;
+
 
   return (
     <section aria-labelledby="human-ai-heading" className="theme-light relative overflow-hidden bg-light-surface py-16 lg:py-24">
@@ -404,7 +440,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
               <div ref={fitRef} className="w-full">
                 <div className="mx-auto" style={{ width: W * scale, height: H * scale }}>
                   <div style={{ transform: `scale(${scale})`, transformOrigin: "top left" }}>
-                    <Diagram active={active} onPick={pick} animate={!reduced} phaseRefs={phaseRefs} svgRef={svgRef} compact={compact} />
+                    <Diagram active={active} onPick={pick} animate={animateDiagram} phaseRefs={phaseRefs} svgRef={svgRef} compact={compact} />
                   </div>
                 </div>
               </div>
@@ -412,7 +448,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
               <div>
                 {/* phase switcher for narrow screens (the diagram's buttons are too small there) */}
                 {compact && (
-                  <div className="mb-6 grid grid-cols-4 gap-1 rounded-[14px] border border-[#0b0f19]/[0.07] bg-white/80 p-1 backdrop-blur-sm">
+                  <div className="mb-6 grid grid-cols-4 gap-1 rounded-[14px] border border-[#0b0f19]/[0.07] bg-white/85 p-1">
                     {phases.map((p, i) => {
                       const on = i === active;
                       return (
@@ -433,16 +469,27 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
                 )}
 
                 <div id="hai-detail" key={active} className="lens-fade-in">
-                  <p
-                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em]"
-                    style={{ background: phase.color.tint, color: phase.color.text }}
-                  >
-                    <phase.icon size={12} strokeWidth={2.2} aria-hidden />
-                    {phase.name}
-                  </p>
-                  <h3 className="mt-3 font-urbanist text-[22px] font-bold leading-tight tracking-[-0.01em] text-ink sm:text-[26px]">{phase.title}</h3>
+                  <div className="flex items-center gap-3">
+                    <p
+                      className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em]"
+                      style={{
+                        background: phase.color.tint,
+                        color: phase.color.text,
+                        boxShadow: `inset 0 0 0 1px ${phase.color.solid}26`,
+                      }}
+                    >
+                      <phase.icon size={12} strokeWidth={2.2} aria-hidden />
+                      {phase.name}
+                    </p>
+                    <span className="font-urbanist text-[12px] font-semibold tabular-nums tracking-[0.08em] text-[#6b7180]" aria-hidden>
+                      0{active + 1} / 0{phases.length}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-3.5 font-urbanist text-[22px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[27px]">{phase.title}</h3>
                   <p className="mt-2 max-w-[46ch] font-urbanist text-[15px] leading-relaxed text-ink-dim">{phase.body}</p>
 
+                  {/* AI does / Human does: the 23 Nov 2026 cards, no hover (owner, 9 Dec 2026) */}
                   <div className="mt-6 grid gap-3 sm:grid-cols-2">
                     {[
                       { label: "AI does", Icon: Sparkles, items: phase.ai, c: AI_C },

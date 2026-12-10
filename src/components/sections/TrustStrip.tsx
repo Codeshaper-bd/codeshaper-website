@@ -1,12 +1,10 @@
 import { Globe2 } from "lucide-react";
-import { SiWebflow, SiFiverr, SiUpwork, SiFramer } from "react-icons/si";
 import type { IconType } from "react-icons";
 import Image from "next/image";
 import Reveal from "@/components/system/Reveal";
 import { COUNTRIES_SERVED } from "@/lib/facts";
 import { SITE } from "@/lib/siteSettings";
 import { homeCopy, type CopyOf } from "@/lib/homeCopy";
-import DotField from "@/components/sections/human-ai-flow/DotField";
 
 /**
  * Clients strip, between the hero and Services: three rows of monochrome
@@ -31,48 +29,46 @@ import DotField from "@/components/sections/human-ai-flow/DotField";
  * the name alone. Never an invented mark. `wordmark`: the logo already
  * spells the name, so the name is not repeated.
  */
-type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; wordmark?: boolean; textmark?: string };
+type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; nw?: number; h?: number; wordmark?: boolean; textmark?: string };
 
-/** Microsoft's four-colour mark (the icon sets carry it in one colour only). */
-function MicrosoftMark() {
-  return (
-    <svg viewBox="0 0 22 22" width="18" height="18" aria-hidden>
-      <rect width="10" height="10" fill="#F25022" />
-      <rect x="12" width="10" height="10" fill="#7FBA00" />
-      <rect y="12" width="10" height="10" fill="#00A4EF" />
-      <rect x="12" y="12" width="10" height="10" fill="#FFB900" />
-    </svg>
-  );
-}
+/**
+ * The clients with the logos the owner supplied (26 Nov 2026), each a full
+ * wordmark: `nw` is the file's natural width (every file is 128px tall) and
+ * `h` the height it shows at, tuned so the marks weigh the same side by side.
+ * They stay the fallback for the CMS list (matched by name).
+ */
+const logo = (name: string, industry: string, file: string, nw: number, h = 28): Client => ({ name, industry, img: `/media/clients/logo-${file}.png`, nw, h, wordmark: true });
 
-/** The clients as they were in code: their logos stay the fallback for the CMS list (by name). */
+/** Shrinks every supplied logo together (owner asked for them a little smaller, 26 Nov 2026). */
+const LOGO_SCALE = 0.8;
+
 const ROWS: Client[][] = [
   [
-    { name: "Desh Group", industry: "Conglomerate", img: "/media/clients/desh-mark.png", w: 20 },
-    { name: "Microsoft", industry: "Technology", icon: MicrosoftMark },
-    { name: "Quality Feeds Limited", industry: "Agro & food", img: "/media/clients/quality-feeds.png", w: 150, wordmark: true },
-    { name: "Q Hotel Dhaka", industry: "Hospitality" },
-    { name: "Elite Capital Group", industry: "FinTech" }, // CHECK
-    { name: "Essentialist", industry: "Travel", img: "/media/clients/essentialist.png", w: 46 },
-    { name: "Webflow", industry: "SaaS", icon: SiWebflow, color: "#146EF5" },
-    { name: "Lexa Shield", industry: "Security" }, // CHECK
+    logo("Desh Group", "Conglomerate", "desh-group", 584, 30),
+    logo("Microsoft", "Technology", "microsoft", 604),
+    logo("Quality Feeds Limited", "Agro & food", "quality-feeds", 756, 30),
+    logo("Q Hotel Dhaka", "Hospitality", "q-hotel-dhaka", 724, 28),
+    logo("Elite Capital Group", "FinTech", "elite-capital", 536, 34),
+    logo("Essentialist", "Travel", "essentialist", 1080, 20),
+    logo("Webflow", "SaaS", "webflow", 764, 26),
+    logo("Lexa Shield", "Security", "lexa-shield", 712, 30),
   ],
   [
-    { name: "Shinest Group", industry: "Apparel", textmark: "#d32f1f" },
-    { name: "Fiverr", industry: "Marketplace", icon: SiFiverr, color: "#1DBF73", size: 58, nudge: -10, wordmark: true },
-    { name: "Quinta dos Vales", industry: "Hospitality", img: "/media/clients/quinta-dos-vales.png", w: 26 },
-    { name: "Envato", industry: "Marketplace", img: "/media/clients/envato.svg", w: 96, wordmark: true },
-    { name: "DTech Corporation", industry: "Technology" }, // CHECK
-    { name: "MYTH LIFESTYLE", industry: "Fashion", img: "/media/clients/myth.png", w: 64, wordmark: true },
-    { name: "Upwork", industry: "Marketplace", icon: SiUpwork, color: "#14A800" },
+    logo("Shinest Group", "Apparel", "shinest", 728, 28),
+    logo("Fiverr", "Marketplace", "fiverr", 428, 26),
+    logo("Quinta dos Vales", "Hospitality", "quinta-dos-vales", 1004, 24),
+    logo("Envato", "Marketplace", "envato", 560, 28),
+    logo("DTech Corporation", "Technology", "dtech", 340, 40),
+    logo("MYTH LIFESTYLE", "Fashion", "myth", 280, 38),
+    logo("Upwork", "Marketplace", "upwork", 412, 30),
   ],
   [
-    { name: "Framer", industry: "Design tools", icon: SiFramer, color: "#0b0f19" },
-    { name: "Fennec", industry: "eCommerce", img: "/media/clients/fennec.png", w: 24 },
-    { name: "Super Oil Refinery", industry: "Energy" },
-    { name: "Astrica Trading", industry: "Trading" }, // CHECK
-    { name: "GoPosly", industry: "SaaS" }, // CHECK
-    { name: "Regray Stone", industry: "Real estate" }, // CHECK
+    logo("Framer", "Design tools", "framer", 476, 26),
+    logo("Fennec", "eCommerce", "fennec", 776, 26),
+    logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212, 26),
+    logo("Astrica Trading", "Trading", "astrica", 668, 34),
+    logo("Regray Stone", "Real estate", "regray-stone", 1000, 22),
+    logo("Banizo", "SaaS", "banizo", 532, 30),
   ],
 ];
 
@@ -116,12 +112,16 @@ const INDUSTRY_TINT: Record<string, keyof typeof TINTS> = {
   "Real estate": "amber",
 };
 
-function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, wordmark, textmark }: Client) {
+function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, h, wordmark, textmark }: Client) {
   const hasLogo = Boolean(Icon || img);
   return (
     <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:gap-3 sm:py-2.5 sm:pl-3 sm:pr-3.5 transition-transform duration-300 hover:-translate-y-0.5">
       {img ? (
+        nw && h ? (
+        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((h * LOGO_SCALE * nw) / 128), height: Math.round(h * LOGO_SCALE) }} className="shrink-0 object-contain" />
+      ) : (
         <Image src={img} alt="" width={(w ?? 32) * 2} height={wordmark ? 64 : 56} style={{ width: w, height: wordmark ? 32 : 28 }} className="shrink-0 object-contain" />
+      )
       ) : Icon ? (
         <span className="grid h-7 shrink-0 place-items-center" style={{ color, minWidth: 28, transform: nudge ? `translateY(${nudge}px)` : undefined }}>
           <Icon aria-hidden size={size} />
@@ -147,13 +147,11 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
       aria-labelledby="clients-heading"
       className="theme-light relative overflow-clip bg-gradient-to-b from-white to-light-surface py-16 font-urbanist lg:py-24"
     >
-      {/* the shared dotted background (as Human + AI), fading out at the top and bottom */}
-      <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         <Reveal>
           <h2
             id="clients-heading"
-            className="mx-auto max-w-[34ch] text-balance text-center text-[19px] font-semibold leading-snug tracking-[-0.01em] text-ink sm:text-[22px]"
+            className="mx-auto max-w-[34ch] text-balance text-center text-[48px] font-semibold leading-snug tracking-[-0.01em] text-ink"
           >
             {c.title} <span className="text-ink-dim">{c.titleDim}</span>
           </h2>
@@ -161,7 +159,7 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
 
         <Reveal delay={100}>
           {/* every client at once, static (owner: no moving carousel); rows wrap and stay centred */}
-          <ul aria-label="Clients" className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:gap-x-10 sm:gap-y-5 lg:mt-10">
+          <ul aria-label="Clients" className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12">
             {CLIENTS.map((c) => (
               <Wordmark key={c.name} {...c} />
             ))}

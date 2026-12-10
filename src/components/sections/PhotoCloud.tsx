@@ -34,8 +34,14 @@ export default function PhotoCloud({ children }: { children: ReactNode }) {
     const motion = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 600px)");
     const tiles = Array.from(stage.querySelectorAll<HTMLElement>(`.${styles.tile}`));
     let pointerFrame = 0;
+    // Cached from layout instead of read with getComputedStyle on every
+    // scroll frame (a forced style recalc, every frame, was half the jank).
+    let inset = 0;
+    let travel = 1;
     function measure() {
-      if (!stage) return;
+      if (!stage || !track) return;
+      inset = parseFloat(getComputedStyle(stage).top) || 0;
+      travel = Math.max(1, track.offsetHeight - stage.offsetHeight);
       const width = stage.clientWidth;
       const height = stage.clientHeight;
       tiles.forEach((tile, index) => {
@@ -55,16 +61,26 @@ export default function PhotoCloud({ children }: { children: ReactNode }) {
     }
     let frame = 0;
     let near = false;
+    // only touch the two custom properties when the value actually changes:
+    // the stage is sticky for most of the track, so a write per frame kept
+    // invalidating the style of all ten photo tiles for nothing
+    let loose = "";
+    let reveal = "";
     function update() {
       frame = 0;
       if (!track || !stage) return;
-      const inset = parseFloat(getComputedStyle(stage).top) || 0;
-      const travel = Math.max(1, track.offsetHeight - stage.offsetHeight);
       const progress = Math.min(1, Math.max(0, (inset - track.getBoundingClientRect().top) / (travel * .85)));
       const eased = progress * progress * (3 - 2 * progress);
-      stage.style.setProperty("--loose", motion.matches ? String(1 - eased) : "0");
-      const reveal = Math.min(1, Math.max(0, (eased - .44) / .56));
-      stage.style.setProperty("--reveal", motion.matches ? String(reveal) : "1");
+      const nextLoose = motion.matches ? String(1 - eased) : "0";
+      if (nextLoose !== loose) {
+        loose = nextLoose;
+        stage.style.setProperty("--loose", nextLoose);
+      }
+      const nextReveal = motion.matches ? String(Math.min(1, Math.max(0, (eased - .44) / .56))) : "1";
+      if (nextReveal !== reveal) {
+        reveal = nextReveal;
+        stage.style.setProperty("--reveal", nextReveal);
+      }
     }
     function schedule() {
       if (near && motion.matches && !frame) frame = requestAnimationFrame(update);

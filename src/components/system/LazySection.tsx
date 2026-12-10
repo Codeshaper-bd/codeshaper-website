@@ -58,11 +58,22 @@ const DORMANT = { contentVisibility: "auto", containIntrinsicSize: "auto 1000px"
 /** Sections whose real height is far from the 1000px placeholder (Tools pins for 3 screens): skipping is not worth the jump when they first render. */
 const ALWAYS_LAID_OUT = new Set<string>(["techStack"]);
 
-export default function LazySection({ name, props, rootMargin = "800px 0px" }: { name: SectionName; props?: Record<string, unknown>; rootMargin?: string }) {
+/**
+ * techStack pins for 3 screens and its chunk is heavy (58 icons + physics):
+ * wake it from much further out, and without waiting for a first interaction,
+ * so it is mounted and animating before the visitor reaches it, and a hard
+ * reload parked on the section starts the story instead of sitting on the
+ * server fallback.
+ */
+const EARLY_WAKE = new Set<string>(["techStack"]);
+const EARLY_ROOT_MARGIN = "2500px 0px";
+
+export default function LazySection({ name, props, rootMargin }: { name: SectionName; props?: Record<string, unknown>; rootMargin?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   // server: render the section; client: start dormant (keep the server HTML)
   const [awake, setAwake] = useState(() => typeof window === "undefined");
   const serverHtml = useRef("");
+  const margin = rootMargin ?? (EARLY_WAKE.has(name) ? EARLY_ROOT_MARGIN : "800px 0px");
 
   useEffect(() => {
     if (awake) return;
@@ -75,10 +86,10 @@ export default function LazySection({ name, props, rootMargin = "800px 0px" }: {
       serverHtml.current = el.innerHTML; // shown while the chunk downloads
       setAwake(true);
     };
-    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && wake(), { rootMargin });
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && wake(), { rootMargin: margin });
     // Watch only once the visitor interacts (scroll, touch, key, pointer):
     // nothing wakes during the page load itself, and they still wake 800px
-    // before they come into view.
+    // before they come into view. Early-wake sections observe immediately.
     const ARM = ["scroll", "wheel", "touchstart", "pointerdown", "pointermove", "keydown"] as const;
     let armed = false;
     const arm = () => {
@@ -87,7 +98,11 @@ export default function LazySection({ name, props, rootMargin = "800px 0px" }: {
       ARM.forEach((ev) => window.removeEventListener(ev, arm));
       io.observe(el);
     };
-    ARM.forEach((ev) => window.addEventListener(ev, arm, { passive: true }));
+    if (EARLY_WAKE.has(name)) {
+      io.observe(el);
+    } else {
+      ARM.forEach((ev) => window.addEventListener(ev, arm, { passive: true }));
+    }
     const onFocus = () => wake();
     el.addEventListener("focusin", onFocus);
     return () => {
@@ -95,7 +110,7 @@ export default function LazySection({ name, props, rootMargin = "800px 0px" }: {
       ARM.forEach((ev) => window.removeEventListener(ev, arm));
       el.removeEventListener("focusin", onFocus);
     };
-  }, [awake, rootMargin]);
+  }, [awake, margin, name]);
 
   const dormant = ALWAYS_LAID_OUT.has(name) ? undefined : DORMANT;
   if (!awake) return <div ref={ref} style={dormant} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;

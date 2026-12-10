@@ -50,7 +50,7 @@ test("an unreadable time never means a session that cannot expire", () => {
 });
 
 test("the notice version is the CMS's", () => {
-  assert.equal(NOTICE_VERSION, "dev-2026-11-26");
+  assert.equal(NOTICE_VERSION, "dev-2026-12-03");
 });
 
 test("the client renews the session, and names a new attempt before sending it", async () => {
@@ -77,4 +77,15 @@ test("ending an ended session changes nothing, so the screen does not ask the se
   const over = ended(clock, SERVER + 1000);
   assert.equal(sessionClock(over, SERVER + 1000).state, "expired");
   assert.equal(ended(over, SERVER + 5000), over);
+});
+
+test("connected mode makes up nothing in the browser: only checked server components are drawn", () => {
+  const hook = readFileSync("src/components/ai-prototype/useLiveConsultation.ts", "utf8");
+  // no scripted consultant, no invented cards, replies or proposals, and no "simulated" label on answers
+  assert.doesNotMatch(hook, /\brespond\(/);
+  assert.doesNotMatch(hook, /parseProposals|simulated:|synthetic:\s*true/);
+  assert.match(hook, /response\.components|response, `CodeShaper AI/);
+  // the server's answer goes through the closed-list check before anything is drawn
+  const client = readFileSync("src/lib/ai/client.ts", "utf8");
+  assert.match(client, /parseResponse/);
 });

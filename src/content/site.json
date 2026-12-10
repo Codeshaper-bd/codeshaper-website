@@ -137,12 +137,12 @@
     "industry": "Trading"
    },
    {
-    "name": "GoPosly",
-    "industry": "SaaS"
-   },
-   {
     "name": "Regray Stone",
     "industry": "Real estate"
+   },
+   {
+    "name": "Banizo",
+    "industry": "SaaS"
    }
   ],
   "countries": [

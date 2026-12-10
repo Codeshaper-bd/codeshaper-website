@@ -2,12 +2,10 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { BRIEF_MAX, saveBrief } from "@/lib/briefHandoff";
 import { ArrowUp, Bot, Mic, Rocket, RefreshCw, CornerDownLeft, type LucideIcon } from "lucide-react";
-import type { Handoff } from "@/components/ai-prototype/Workspace";
-import type { Founder } from "@/lib/founders";
+import { holdBox, openAi, resumeAi, useAi } from "@/components/ai-host/store";
 
 /**
  * Hero project prompt, in the compact "AI input" pattern: one white input
@@ -46,14 +44,10 @@ const EXAMPLES = [
 
 const MAX_LINES = 5;
 
-// written out here so a production build can drop the window and its code altogether
-const Workspace =
-  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1"
-    ? dynamic(() => import("@/components/ai-prototype/Workspace"), { ssr: false })
-    : null;
+// written out here so a production build can drop the way into the window altogether
+const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1";
 
-/** `founders` is given only to the prototype: the people its human handoff shows. */
-export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
+export default function HeroAsk() {
   const [value, setValue] = useState("");
   const [focused, setFocused] = useState(false);
   const [example, setExample] = useState(0);
@@ -61,15 +55,15 @@ export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const hasText = value.trim().length > 0;
   const router = useRouter();
-  const [consultation, setConsultation] = useState<{ open: boolean; handoff: Handoff | null }>({ open: false, handoff: null });
-  const opened = useRef(0);
+  // the window itself is mounted once, in the root layout (components/ai-host)
+  const consultation = useAi();
+  useEffect(() => holdBox({ draft: setValue, taken: () => setValue("") }), []);
 
-  const openConsultation = (mode: Handoff["mode"]) =>
-    setConsultation({ open: true, handoff: { id: ++opened.current, mode, text: value.trim(), origin: formRef.current?.getBoundingClientRect() } });
+  const openConsultation = (mode: "text" | "voice") => openAi(mode, value.trim(), formRef.current?.getBoundingClientRect());
 
   // keep the words in this tab and open the form; if storage is blocked, the form's own POST goes ahead
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    if (Workspace) {
+    if (AI) {
       e.preventDefault();
       if (hasText) openConsultation("text");
       return;
@@ -181,11 +175,11 @@ export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
         </div>
 
         <div className="flex items-center justify-between gap-3 px-3 pb-3 pt-2 sm:px-3.5">
-          {Workspace && consultation.handoff && !consultation.open ? (
+          {AI && consultation.handoff && !consultation.open ? (
             // closing the window keeps the conversation; this is the way back to it
             <button
               type="button"
-              onClick={() => setConsultation((c) => ({ ...c, open: true }))}
+              onClick={resumeAi}
               className="mr-auto min-h-10 rounded-full px-2.5 text-[12.5px] font-semibold text-[#4f46e5] underline decoration-[#4f46e5]/30 underline-offset-4 hover:decoration-[#4f46e5]"
             >
               Resume<span className="hidden sm:inline"> your consultation</span>
@@ -195,10 +189,10 @@ export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
             <kbd className="inline-flex h-5 items-center rounded-md border border-[#0b0f19]/10 bg-[#f6f7f9] px-1.5 font-sans text-[11px] text-[#4b5263]">
               <CornerDownLeft size={11} strokeWidth={2} aria-hidden />
             </kbd>
-            {Workspace ? "Prototype · nothing is sent" : "to continue · nothing is sent yet"}
+            {AI ? "Prototype · nothing is sent" : "to continue · nothing is sent yet"}
           </span>
           )}
-          {Workspace && (
+          {AI && (
             <span className="mr-auto flex items-center gap-1 sm:ml-auto sm:mr-0">
               <button
                 type="button"
@@ -215,9 +209,9 @@ export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
           <button
             type="submit"
             onClick={onSendClick}
-            aria-label={Workspace ? "Start the AI consultation (prototype)" : "Continue to the contact form"}
-            title={Workspace ? "Start the AI consultation (prototype)" : "Continue to the contact form"}
-            className={`${Workspace ? "" : "ml-auto "}grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-[0.94] ${
+            aria-label={AI ? "Start the AI consultation (prototype)" : "Continue to the contact form"}
+            title={AI ? "Start the AI consultation (prototype)" : "Continue to the contact form"}
+            className={`${AI ? "" : "ml-auto "}grid h-9 w-9 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-200 active:scale-[0.94] ${
               hasText ? "bg-[#0b0f19] text-white hover:bg-[#262b3a]" : "bg-[#eceef2] text-[#8a90a0]"
             }`}
           >
@@ -225,21 +219,6 @@ export default function HeroAsk({ founders = [] }: { founders?: Founder[] }) {
           </button>
         </div>
       </form>
-
-      {/* mounted from the first opening on, so closing it keeps the conversation */}
-      {Workspace && consultation.handoff && (
-        <Workspace
-          founders={founders}
-          open={consultation.open}
-          handoff={consultation.handoff}
-          onClose={(draft) => {
-            // unsent words come back to the box they started in
-            if (draft) setValue(draft);
-            setConsultation((c) => ({ ...c, open: false }));
-          }}
-          onTaken={() => setValue("")}
-        />
-      )}
 
       {/* idea tray, tucked under the card */}
       <div className="hero-ask-tray mx-3 -mt-3 rounded-b-[18px] px-2 pb-1.5 pt-[18px] sm:mx-4">

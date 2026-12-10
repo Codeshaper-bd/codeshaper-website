@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   SiAnthropic,
   SiDjango,
@@ -197,19 +197,16 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
- * The brand icons are drawn in the browser only (this section is loaded on
- * approach, see LazySection), not sent in the server HTML: 58 brand SVGs were
- * ~84 KB of the page. The names stay in the HTML as text (what search engines
- * and screen readers use); a same-size slot keeps the layout identical.
+ * The brand icons ship in the server HTML, so the grouped cards (and the
+ * while-it-loads fallback, see LazySection) show them on first paint instead
+ * of placeholder slots that fill in after the section wakes. That costs
+ * ~84 KB of homepage HTML — accepted so a cold load never reads icon-less.
  */
-const noop = () => () => {};
-const useInBrowser = () => useSyncExternalStore(noop, () => true, () => false);
-
 function Chip({ t }: { t: Tech }) {
-  const Icon = useInBrowser() ? t.icon : null;
+  const Icon = t.icon;
   return (
     <span className="inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-[#0b0f19]/[0.08] bg-white px-2.5 font-urbanist text-[12.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
-      {Icon ? <Icon size={14} color={t.color} /> : t.icon ? <span aria-hidden className="inline-block h-[14px] w-[14px] shrink-0" /> : <span className="text-[10px] font-bold" style={{ color: t.color === "#ffffff" ? "#0b0f19" : `color-mix(in srgb, ${t.color} 62%, #000)` }}>{t.badge}</span>}
+      {Icon ? <Icon size={14} color={t.color} /> : <span className="text-[10px] font-bold" style={{ color: t.color === "#ffffff" ? "#0b0f19" : `color-mix(in srgb, ${t.color} 62%, #000)` }}>{t.badge}</span>}
       {t.name}
     </span>
   );
@@ -300,11 +297,15 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
     let last = performance.now();
     let visible = false;
     let ps = -1;
+    // drift clock that only advances while the loop runs: pausing the loop
+    // and resuming later continues the float instead of jumping its phase
+    let t = 0;
+    let lastKick = performance.now();
     const frame = (now: number) => {
       raf = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const t = now / 1000;
+      t += dt;
       const r = track.getBoundingClientRect();
       const target = clamp((stickyTop - r.top) / (r.height - stageH));
       // smoothed progress: glides toward the scroll position instead of jumping with it
@@ -402,9 +403,14 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
       });
       field.style.opacity = String(1 - c);
 
-      if (visible) raf = requestAnimationFrame(frame);
+      // Sleep once the story has settled: the chips used to keep redrawing
+      // (and keep one CPU core busy) for as long as the section was on
+      // screen. Any scroll, resize or drag wakes the loop again.
+      const calm = Math.abs(ps - target) < 0.001 && !drag && !vel.some((v) => Math.hypot(v.x, v.y) > 1);
+      if (visible && !(calm && now - lastKick > 1200)) raf = requestAnimationFrame(frame);
     };
     const kick = () => {
+      lastKick = performance.now();
       if (!raf) {
         last = performance.now();
         raf = requestAnimationFrame(frame);
@@ -419,6 +425,7 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
       (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
       vel[i] = { x: 0, y: 0 };
       drag = { i, px: e.clientX, py: e.clientY, t: performance.now(), vx: 0, vy: 0 };
+      kick();
     };
     const onMove = (e: PointerEvent) => {
       if (!drag) return;

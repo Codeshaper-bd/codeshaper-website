@@ -26,3 +26,53 @@ export function visibleWhileStreaming(text: string): string {
   const finishedOtherwise = /[.!।]$/.test(tail);
   return !finishedOtherwise && OPENS_A_QUESTION.test(tail) ? whole.slice(0, cut).trim() : whole;
 }
+
+const TABLE_RULE = /^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+const TABLE_ROW = /^\s*\|.*\|\s*$/;
+
+/**
+ * Replies are plain text, but some models write Markdown anyway. This turns it into plain lines before it is
+ * shown or copied: tables become "- first cell: other cells" lines (the header row and the rule line are
+ * dropped), <br> becomes a line break or ", " inside a table, headings, bold, italics and code marks lose their
+ * symbols, and links keep their words. Text without Markdown comes back unchanged.
+ */
+export function plainText(text: string): string {
+  const lines = text.split("\n");
+  const out: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (TABLE_RULE.test(line) && line.includes("-")) continue;
+    if (TABLE_ROW.test(line)) {
+      // a header row is the one directly above the rule line
+      if (i + 1 < lines.length && TABLE_RULE.test(lines[i + 1])) continue;
+      const cells = line
+        .trim()
+        .replace(/^\||\|$/g, "")
+        .split("|")
+        .map((c) =>
+          c
+            .replace(/<br\s*\/?>/gi, ", ")
+            .replace(/\s+/g, " ")
+            .trim()
+            .replace(/\s*,\s*/g, ", ")
+            .replace(/(^|, )[•·*-] /g, "$1")
+            .replace(/^,\s*|,\s*$/g, "")
+            .trim(),
+        )
+        .filter(Boolean);
+      if (cells.length) out.push(`- ${cells[0]}${cells.length > 1 ? `: ${cells.slice(1).join(" · ")}` : ""}`);
+      continue;
+    }
+    out.push(line.replace(/<br\s*\/?>/gi, "\n").replace(/^\s{0,3}#{1,6}\s+/, ""));
+  }
+  return out
+    .join("\n")
+    .replace(/<\/?(?:b|i|u|em|strong|p|span|code)>/gi, "")
+    .replace(/\*\*([^*\n]+)\*\*/g, "$1")
+    .replace(/__([^_\n]+)__/g, "$1")
+    .replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g, "$1$2")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/\[([^\]\n]+)\]\((?:https?:\/\/|\/)[^)\s]*\)/g, "$1")
+    .replace(/\*\*/g, "")
+    .replace(/\n{3,}/g, "\n\n");
+}

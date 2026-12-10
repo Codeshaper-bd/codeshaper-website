@@ -104,3 +104,10 @@ test("a new conversation starts both afresh, with a new identifier, but never wh
   const sending = play(inquiryReducer, newInquiry("a"), [...FILLED, "REVIEW", "CONFIRM"]);
   assert.equal(inquiryReducer(sending, { type: "RESET", id: "b" }), sending, "a submission on its way keeps its record");
 });
+
+test("sharing the brief with a booking is off until ticked, and changing it needs a new review", () => {
+  assert.equal(newBooking().includeBrief, false);
+  const review = play(bookingReducer, newBooking(), [{ type: "PICK", slot }, ...FILLED, "REVIEW"]);
+  const changed = play(bookingReducer, review, [{ type: "INCLUDE_BRIEF", value: true }]);
+  assert.deepEqual([changed.state, changed.includeBrief, changed.prepared], ["details", true, null]);
+});

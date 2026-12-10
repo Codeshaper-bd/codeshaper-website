@@ -5,6 +5,17 @@ import type { MarkHandle } from "./createMark";
 
 type Status = "loading" | "ready" | "static";
 
+/** Keep the intro warm only where Hero.tsx can enable it. */
+const loadIntroModules = () =>
+  Promise.all([import("./createMark"), import("./createHands"), import("gsap"), import("gsap/ScrollTrigger")]);
+const introCanRun =
+  typeof window !== "undefined" &&
+  window.matchMedia("(min-width:1024px) and (min-height:640px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)").matches &&
+  !/[?&]intro=off/.test(window.location.search) &&
+  !window.location.hash;
+const introModules = introCanRun ? loadIntroModules() : null;
+if (introModules) introModules.catch(() => {}); // a rejection is handled in setup()
+
 /** Cursor cue copy: while the pieces are scattered, then once the mark is whole. */
 const CUE_SHAPE = "Scroll to shape it";
 const CUE_ENTER = "Keep scrolling to step inside";
@@ -76,12 +87,7 @@ export default function HeroIntro() {
 
     const setup = async () => {
       try {
-        const [{ createMark }, { createHands, handColours }, { gsap }, { ScrollTrigger }] = await Promise.all([
-          import("./createMark"),
-          import("./createHands"),
-          import("gsap"),
-          import("gsap/ScrollTrigger"),
-        ]);
+        const [{ createMark }, { createHands, handColours }, { gsap }, { ScrollTrigger }] = await (introModules ?? loadIntroModules());
         // The safety timer in Hero.tsx may have cancelled the intro.
         if (cancelled || !hostRef.current || !root.hasAttribute("data-intro")) {
           if (!cancelled) setStatus("static");
@@ -415,7 +421,9 @@ export default function HeroIntro() {
     // fade in a moment after the first move. This keeps the WebGL start-up
     // (the heaviest work on the page) out of the first load. "armed" tells
     // the safety timer in Hero.tsx that the intro is alive.
-    const FALLBACK_MS = 9000;
+    // Long enough to clear the first paint, short enough that the 3D stage
+    // appears within a couple of seconds instead of nine.
+    const FALLBACK_MS = 2000;
     const START_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart", "scroll"] as const;
     let started = false;
     const go = () => {

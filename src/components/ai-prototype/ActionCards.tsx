@@ -119,32 +119,36 @@ function Problem({ children }: { children: React.ReactNode }) {
 }
 
 export function ContactCard({ actions, brief }: { actions: Actions; brief: BriefFields }) {
-  const { inquiry, inquire, confirmations } = actions;
+  const { inquiry, inquire, confirmations, live } = actions;
   const [tried, setTried] = useState(false);
   const heading = useStep(inquiry.state);
   const c = inquiry.contact;
   const [more, setMore] = useState(false);
   // only what is needed is asked; the rest opens on request, or when something is already in it
   const extras = more || !!c.phone || !!c.message;
-  const errors = tried ? contactErrors(c) : {};
+  const errors = { ...(tried ? contactErrors(c) : {}), ...inquiry.refusal.fields };
   const set = (field: ContactField) => (value: string) => inquire({ type: "CHANGE", field, value });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
-    check(c, "ai-contact", () => inquire({ type: "REVIEW" }));
+    check(c, "ai-contact", () => inquire({ type: "REVIEW", remote: live }));
   };
-  const summary = inquiry.includeBrief && hasBrief(brief) ? briefToText(brief) : "";
-  const rows = ([["Name", c.name], ["Email", c.email], ["Phone", c.phone], ["Message", c.message], ["Project brief", summary]] as [string, string][]).filter(([, v]) => v);
-  const title = { draft: "Write to the team", reviewing: "Check what will be shared", submitting: "Submitting", submitted: "Submitted (simulated)", failed: "It did not go through" }[inquiry.state];
-  const note = { draft: "Draft", reviewing: "Waiting for your confirmation", submitting: "Pending", submitted: "Simulated result", failed: "Not sent" }[inquiry.state];
+  // connected: exactly what the server will save (its preview); scripted: what is on screen
+  const sent = inquiry.prepared?.preview;
+  const briefLines = sent?.brief ? Object.entries(sent.brief.fields).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join("; ") : v}`).join("\n") : "";
+  const summary = live ? briefLines : inquiry.includeBrief && hasBrief(brief) ? briefToText(brief) : "";
+  const shown = live && sent ? sent.contact : c;
+  const rows = ([["Name", shown.name], ["Email", shown.email], ["Phone", shown.phone], ["Message", shown.message], ["Project brief", summary], ["Discussed", sent?.interests.join(", ") ?? ""]] as [string, string][]).filter(([, v]) => v);
+  const sim = live ? "" : " (simulated)";
+  const title = { draft: "Write to the team", preparing: "Checking your details", reviewing: "Check what will be shared", submitting: "Submitting", submitted: `Submitted${sim}`, failed: "It did not go through" }[inquiry.state];
+  const note = { draft: "Draft", preparing: "Pending", reviewing: "Waiting for your confirmation", submitting: "Pending", submitted: live ? "Received" : "Simulated result", failed: "Not sent" }[inquiry.state];
+  const final = inquiry.refusal.code === "final";
 
   if (inquiry.state === "submitted" && confirmations.inquiry) {
     return (
       <section aria-label="Contact the team" data-card="contact" data-state={inquiry.state} className="scroll-mt-4">
-        <Done heading={heading} title="Inquiry submitted (simulated)">
-          <p>
-            <strong>Nothing was actually sent.</strong> Live, this appears only after our system confirms receipt.
-          </p>
+        <Done heading={heading} title={live ? "Message received" : "Inquiry submitted (simulated)"}>
+          <p>{live ? <>The team has your message and will reply by email.</> : <><strong>Nothing was actually sent.</strong> Live, this appears only after our system confirms receipt.</>}</p>
           <p className={META}>
             {c.email} · Reference {confirmations.inquiry.reference}
           </p>
@@ -156,6 +160,8 @@ export function ContactCard({ actions, brief }: { actions: Actions; brief: Brief
   return (
     <section aria-label="Contact the team" data-card="contact" data-state={inquiry.state} className={SURFACE}>
       <Head heading={heading} title={title} note={note} />
+      {inquiry.state === "draft" && inquiry.refusal.problem && <Problem>{inquiry.refusal.problem}</Problem>}
+      {inquiry.state === "preparing" && <Sending text="Checking your details." />}
       {inquiry.state === "draft" && (
         <form
           action="/contact/continue"
@@ -179,7 +185,7 @@ export function ContactCard({ actions, brief }: { actions: Actions; brief: Brief
                 Add phone or message
               </button>
             )}
-            {hasBrief(brief) && (
+            {(hasBrief(brief) || live) && (
               <label className="flex min-h-9 items-center gap-2 text-[13.5px] text-content max-sm:min-h-11 pointer-coarse:min-h-11">
                 <input type="checkbox" className="h-4 w-4 accent-[#0b0f19]" checked={inquiry.includeBrief} onChange={(e) => inquire({ type: "INCLUDE_BRIEF", value: e.target.checked })} />
                 Include the project brief
@@ -196,15 +202,18 @@ export function ContactCard({ actions, brief }: { actions: Actions; brief: Brief
       )}
       {(inquiry.state === "reviewing" || inquiry.state === "failed" || inquiry.state === "submitting") && (
         <>
-          {inquiry.state === "failed" && <Problem>Nothing was sent (simulated failure). Your details are kept.</Problem>}
+          {inquiry.state === "failed" && <Problem>{live ? (inquiry.refusal.problem ?? "Nothing was confirmed as sent. Your details are kept.") : "Nothing was sent (simulated failure). Your details are kept."}</Problem>}
+          {inquiry.state === "reviewing" && inquiry.refusal.problem && <Problem>{inquiry.refusal.problem}</Problem>}
           <Rows rows={rows} />
           {inquiry.state === "submitting" ? (
-            <Sending text="Submitting (simulated). Please wait for the result." />
+            <Sending text={live ? "Submitting. Please wait for the result." : "Submitting (simulated). Please wait for the result."} />
           ) : (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              <button type="button" className={PRIMARY} onClick={() => inquire({ type: "CONFIRM" })}>
-                {inquiry.state === "failed" ? "Try again (simulated)" : "Confirm and send (simulated)"}
-              </button>
+              {!final && (
+                <button type="button" className={PRIMARY} onClick={() => inquire({ type: "CONFIRM" })}>
+                  {inquiry.state === "failed" ? `Try again${sim}` : `Confirm and send${sim}`}
+                </button>
+              )}
               <button type="button" className={GHOST} onClick={() => inquire({ type: "EDIT" })}>
                 Edit
               </button>
@@ -223,35 +232,46 @@ const when = (iso: string, zone: string) => show(iso, zone, { weekday: "short", 
 
 type Calendar = Extract<Proposal, { type: "booking_calendar" }>;
 
-export function BookingCard({ actions, calendar }: { actions: Actions; calendar: Calendar }) {
-  const { booking, book, confirmations, timeZone, setTimeZone } = actions;
+export function BookingCard({ actions, calendar: scripted, brief }: { actions: Actions; calendar: Calendar; brief: BriefFields }) {
+  const { booking, book, confirmations, timeZone, setTimeZone, live, loadAvailability, calendar: served, meeting: made } = actions;
+  // connected: the server's times (in UTC, shown in the visitor's zone) and its meeting type; scripted: the demonstration data
+  const calendar: Calendar = live && served.value ? { type: "booking_calendar", demo: true, duration_minutes: served.value.meeting_type.minutes, days: served.value.days } : scripted;
+  const simulated = !live || served.value?.simulated !== false;
+  const sim = simulated ? " (simulated)" : "";
+  useEffect(() => {
+    if (live) void loadAvailability(timeZone);
+  }, [live, loadAvailability, timeZone]);
   const [day, setDay] = useState(0);
   const [tried, setTried] = useState(false);
   const heading = useStep(booking.state);
   const c = booking.contact;
-  const errors = tried ? contactErrors(c) : {};
+  const errors = { ...(tried ? contactErrors(c) : {}), ...booking.refusal.fields };
   const set = (field: ContactField) => (value: string) => book({ type: "CHANGE", field, value });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     setTried(true);
-    check(c, "ai-booking", () => book({ type: "REVIEW" }));
+    check(c, "ai-booking", () => book({ type: "REVIEW", remote: live }));
   };
   const zones = [...new Set([timeZone, ...ZONES])];
   const slots = calendar.days[day]?.slots ?? [];
-  const title = { picking: "Choose a time", details: "Your details", reviewing: "Check the meeting", submitting: "Booking", confirmed: "Booked (simulated)", failed: "The booking did not go through" }[booking.state];
+  const title = { picking: "Choose a time", details: "Your details", preparing: "Checking the time", reviewing: "Check the meeting", submitting: "Booking", confirmed: `Booked${sim}`, failed: "The booking did not go through" }[booking.state];
+  const final = booking.refusal.code === "final";
+  const start = made?.start ?? booking.slot;
+  const attached = booking.prepared?.preview.brief;
+  const shared = !booking.includeBrief ? "" : live ? (attached ? Object.entries(attached.fields).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join("; ") : v}`).join("\n") : "Nothing noted yet") : briefToText(brief);
   const meeting: [string, string][] = booking.slot
-    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call (demonstration)`], ["With your details", `${c.name} · ${c.email}`]]
+    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call${simulated ? " (demonstration)" : ""}`], ["With your details", `${c.name} · ${c.email}`], ...(shared ? ([["Project brief", shared]] as [string, string][]) : [])]
     : [];
 
-  if (booking.state === "confirmed" && confirmations.booking && booking.slot) {
+  if (booking.state === "confirmed" && confirmations.booking && start) {
     return (
       <section aria-label="Book a call" data-card="booking" data-state={booking.state} className="scroll-mt-4">
-        <Done heading={heading} title="Meeting booked (simulated)">
+        <Done heading={heading} title={`Meeting booked${sim}`}>
           <p>
-            {when(booking.slot, timeZone)} ({timeZone.replace(/_/g, " ")}) · {calendar.duration_minutes} minutes · video call
+            {when(start, timeZone)} ({timeZone.replace(/_/g, " ")}) · {calendar.duration_minutes} minutes · video call
           </p>
           <p className={META}>
-            <strong>No real booking was made.</strong> Reference {confirmations.booking.reference}
+            {simulated ? <strong>No real booking was made. </strong> : "A confirmation will be emailed. "}Reference {confirmations.booking.reference}
           </p>
         </Done>
       </section>
@@ -260,11 +280,14 @@ export function BookingCard({ actions, calendar }: { actions: Actions; calendar:
 
   return (
     <section aria-label="Book a call" data-card="booking" data-state={booking.state} className={SURFACE}>
-      <Head heading={heading} title={title} note="Demonstration availability" />
+      <Head heading={heading} title={title} note={simulated ? "Demonstration availability" : "Live availability"} />
+      {live && served.status === "loading" && !served.value && <Sending text="Loading available times." />}
+      {live && served.status === "error" && <Problem>Times could not be loaded. Please try again, or use the contact page.</Problem>}
+      {booking.state === "preparing" && <Sending text="Checking the time is still free." />}
       {booking.state === "picking" && (
         <>
-          <p className={META}>{calendar.duration_minutes} minutes · video call · made-up times</p>
-          {booking.taken.length > 0 && <Problem>That time was just taken (simulated). Choose another.</Problem>}
+          <p className={META}>{calendar.duration_minutes} minutes · video call{simulated ? " · made-up times" : ""}</p>
+          {booking.taken.length > 0 && <Problem>That time was just taken. Choose another.</Problem>}
           <div role="group" aria-label="Date" className="mt-2.5 flex flex-wrap gap-1">
             {calendar.days.slice(0, 4).map((d, i) => (
               <button key={d.date} type="button" aria-pressed={day === i} onClick={() => setDay(i)} className={`h-9 rounded-[9px] px-3 text-[13.5px] transition-colors max-sm:h-11 max-sm:flex-1 max-sm:px-1 pointer-coarse:h-11 ${day === i ? "bg-brand-soft font-semibold text-content" : "text-content-muted hover:bg-content/[0.05] hover:text-content"}`}>
@@ -314,10 +337,17 @@ export function BookingCard({ actions, calendar }: { actions: Actions; calendar:
               Change time
             </button>
           </p>
+          {booking.refusal.problem && <Problem>{booking.refusal.problem}</Problem>}
           <div className="mt-1.5 grid gap-2.5 sm:grid-cols-2">
             <Input id="ai-booking-name" label="Name" autoComplete="name" value={c.name} error={errors.name} onChange={set("name")} />
             <Input id="ai-booking-email" label="Email" type="email" autoComplete="email" value={c.email} error={errors.email} onChange={set("email")} />
           </div>
+          {(live || hasBrief(brief)) && (
+            <label className="mt-1.5 flex min-h-9 items-center gap-2 text-[13.5px] text-content max-sm:min-h-11 pointer-coarse:min-h-11">
+              <input type="checkbox" className="h-4 w-4 accent-[#0b0f19]" checked={booking.includeBrief} onChange={(e) => book({ type: "INCLUDE_BRIEF", value: e.target.checked })} />
+              Share the project brief with the team (optional)
+            </label>
+          )}
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
             <button type="submit" className={PRIMARY}>
               Review booking
@@ -328,15 +358,19 @@ export function BookingCard({ actions, calendar }: { actions: Actions; calendar:
       )}
       {(booking.state === "reviewing" || booking.state === "failed" || booking.state === "submitting") && (
         <>
-          {booking.state === "failed" && <Problem>No booking was made (simulated failure). Your choice is kept.</Problem>}
+          {booking.state === "failed" && <Problem>{live ? (booking.refusal.problem ?? "Nothing was confirmed as booked. Your choice is kept.") : "No booking was made (simulated failure). Your choice is kept."}</Problem>}
+          {booking.state === "reviewing" && booking.refusal.problem && <Problem>{booking.refusal.problem}</Problem>}
           <Rows rows={meeting} />
           {booking.state === "submitting" ? (
-            <Sending text="Booking (simulated). Please wait for the result." />
+            <Sending text={`Booking${sim}. Please wait for the result.`} />
           ) : (
             <div className="mt-3 flex flex-wrap gap-1.5">
-              <button type="button" className={PRIMARY} onClick={() => book({ type: "CONFIRM" })}>
-                {booking.state === "failed" ? "Try again (simulated)" : "Confirm booking (simulated)"}
-              </button>
+              {!final && (
+                <button type="button" className={PRIMARY} onClick={() => book({ type: "CONFIRM" })}>
+                  {booking.state === "failed" ? `Try again${sim}` : `Confirm booking${sim}`}
+                </button>
+              )}
+              {final && <Fallback />}
               <button type="button" className={GHOST} onClick={() => book({ type: "CHANGE_TIME" })}>
                 Change time
               </button>

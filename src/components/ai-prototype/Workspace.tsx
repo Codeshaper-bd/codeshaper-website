@@ -1,33 +1,35 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type Lenis from "lenis";
-import { ArrowUpRight, CalendarClock, MessageSquareText, Mic, MoreHorizontal, SquarePen, UserRound, X } from "lucide-react";
+import { ArrowUpRight, CalendarClock, MoreHorizontal, SquarePen, UserRound, X } from "lucide-react";
 import MarkSvg from "@/components/brand/MarkSvg";
 import type { Scenario } from "@/lib/ai/mockConsultant";
-import { initialVoice, voiceReducer } from "@/lib/ai/voiceMachine";
+import { addDictated } from "@/lib/ai/liveMachine";
 import type { CardActions } from "./Cards";
 import { BODY, FIELD, FIELD_LABEL, GHOST, ICON, META, PRIMARY, SECONDARY } from "./ui";
 import Composer from "./Composer";
-import Conversation, { AssistantTurn, holders, Steps, VisitorTurn } from "./Conversation";
+import Conversation, { AssistantTurn, VisitorTurn } from "./Conversation";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import { useActions, type BookingResult, type InquiryResult } from "./useActions";
-import type { Reply } from "./useConsultation";
 import { useConsultation, type Problem } from "./useConsultation";
 import { useLiveConsultation } from "./useLiveConsultation";
 import SessionNotice from "./SessionNotice";
 import { useDialog } from "./useDialog";
 import styles from "./ai.module.css";
-import VoiceView from "./VoiceView";
+import VoiceDock from "./VoiceDock";
+import { useVoiceEngine } from "./useVoiceEngine";
+import { usePathname } from "next/navigation";
+import { fetchPage, pagePath, type PageInfo } from "@/lib/ai/pageContext";
+import { voiceSample } from "@/lib/ai/mockConsultant";
 import type { Founder } from "@/lib/founders";
-import { VOICE_STYLES, type VoiceStyle } from "./VoiceVisual";
 
 /**
  * PROTOTYPE (UX02): the website turned conversational. A full-screen canvas on the hero's own
  * background, one centred column, and everything (brief, inquiry, booking) completed inside it.
  * For assistive technology it is a dialog: focus stays in it, Escape closes it, the page waits.
- * No backend, no microphone, nothing stored, every action simulated.
+ * Text, dictation and live voice are one conversation: no separate screens.
  */
 export type Handoff = { id: number; text: string; mode: "text" | "voice"; origin?: DOMRect };
 /** `onClose` gets the unsent words, so the homepage box can hold them again. */
@@ -57,41 +59,64 @@ function over(box: DOMRect, composer: DOMRect) {
 export default function Workspace({ open, handoff, founders, onClose, onTaken }: Props) {
   const [announcement, setAnnouncement] = useState("");
   const announce = useCallback((t: string) => setAnnouncement(t), []);
-  const actions = useActions(announce);
-  const chat = useChat(announce, actions.prefill);
+  const actions = useActions(announce, CONNECTED);
+  // the page behind the window: offered to the assistant unless the visitor says not to
+  const path = usePathname();
+  const [page, setPage] = useState<PageInfo | null>(null);
+  const [unused, setUnused] = useState("");
+  const using = useRef<string | undefined>(undefined);
+  using.current = path === unused ? undefined : pagePath(path);
+  const pageNow = useCallback(() => using.current, []);
+  useEffect(() => {
+    if (!CONNECTED || !open) return;
+    let gone = false;
+    setPage(null);
+    void fetchPage(path).then((p) => !gone && setPage(p));
+    return () => {
+      gone = true;
+    };
+  }, [path, open]);
+  const about = page && page.path !== "/" && path !== unused ? page : null;
+  const chat = useChat(announce, actions.prefill, pageNow);
   /** why the session could not start, shown under the note */
   const [refused, setRefused] = useState<Problem | null>(null);
   const [starting, setStarting] = useState(false);
-  const [view, setView] = useState<"text" | "voice">("text");
-  const [voice, dispatch] = useReducer(voiceReducer, initialVoice);
+  /** live voice was asked for; it starts as soon as it can */
+  const [wantsLive, setWantsLive] = useState(false);
   const [draft, setDraft] = useState("");
   /** the first-use note has been read; the visitor's first words wait until then */
   const [accepted, setAccepted] = useState(false);
   const [waiting, setWaiting] = useState("");
   const [menu, setMenu] = useState(false);
-  const [look, setLook] = useState<VoiceStyle>("orb");
   const closing = useRef(false);
   const menuBox = useRef<HTMLDivElement>(null);
-  const [failTranscription, setFailTranscription] = useState(false);
-  const [denyMicrophone, setDenyMicrophone] = useState(false);
   const taken = useRef(0);
   const dialog = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const backdrop = useRef<HTMLDivElement>(null);
   const composer = useRef<HTMLDivElement>(null);
-
-  const leaveVoice = () => {
-    // ending and restarting keeps the (simulated) permission, and stops every voice timer
-    dispatch({ type: "END" });
-    dispatch({ type: "RESTART" });
-  };
-  const showText = (text?: string) => {
-    leaveVoice();
-    if (text) setDraft(text);
-    setView("text");
-    requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
-  };
+  const lastReply = chat.messages.findLast((m) => m.from === "assistant");
+  const engine = useVoiceEngine({
+    connected: CONNECTED,
+    active: open && accepted,
+    reply: lastReply?.from === "assistant" ? { id: lastReply.id, state: lastReply.state, text: lastReply.text, requestId: "requestId" in lastReply ? lastReply.requestId : undefined } : undefined,
+    busy: chat.busy,
+    hold: draft.trim().length > 0,
+    sample: () => voiceSample(chat.session()),
+    send: (text) => chat.send(text),
+    dictated: (text) => setDraft((d) => addDictated(d, text)),
+  });
+  useEffect(() => {
+    if (!wantsLive) return;
+    if (engine.off) {
+      setWantsLive(false);
+      return announce("Voice is not available. You can keep typing.");
+    }
+    if (!engine.available) return;
+    setWantsLive(false);
+    engine.startLive();
+  }, [wantsLive, engine]);
   const finishClose = () => {
     closing.current = false;
     onClose(draft || waiting);
@@ -100,7 +125,8 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   const close = (animated = true) => {
     if (closing.current) return;
     if (!chat.live) chat.stop();
-    leaveVoice();
+    engine.endLive();
+    setWantsLive(false);
     setMenu(false);
     const el = dialog.current;
     if (!animated || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return finishClose();
@@ -132,7 +158,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
   useEffect(() => {
     if (!open || !handoff || handoff.id === taken.current) return;
     taken.current = handoff.id;
-    setView(handoff.mode);
+    if (handoff.mode === "voice") setWantsLive(true);
     if (!handoff.text) return;
     if (handoff.mode === "voice") setDraft(handoff.text);
     else if (!accepted) setWaiting(handoff.text);
@@ -156,7 +182,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
       setWaiting("");
       onTaken();
     }
-    requestAnimationFrame(() => (view === "text" ? input.current : dialog.current)?.focus({ preventScroll: true }));
+    requestAnimationFrame(() => (wantsLive ? dialog.current : input.current)?.focus({ preventScroll: true }));
   };
 
   // the page behind stays still; phones: follow the part of the screen the keyboard leaves
@@ -201,9 +227,10 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
 
   if (!open) return null;
 
-  const toVoice = () => {
+  const talk = () => {
     if (!chat.live) chat.stop();
-    setView("voice");
+    if (engine.available) return engine.startLive();
+    setWantsLive(true);
   };
   const send = (text: string) => {
     // until the note is accepted, words only wait
@@ -212,12 +239,14 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
       setDraft("");
       return;
     }
+    engine.typed();
     if (chat.send(text) && text === draft) setDraft("");
   };
-  /** The inline contact and booking steps. No AI is involved, so they work before the note is accepted. */
+  /** Contact and booking. Before the note is accepted, a connected window opens the website's contact page instead. */
   const step = (kind: "contact" | "booking") => {
     setMenu(false);
-    if (!accepted) setView("text");
+    // connected, nothing can be sent without a session, and a session starts only on agreement: the site's own form
+    if (chat.live && !accepted) return void window.open("/contact", "_blank", "noopener");
     chat.open(kind);
   };
   const cards: CardActions = {
@@ -228,12 +257,13 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     onConfirmBrief: chat.confirmBrief,
     onContact: () => step("contact"),
     onBook: () => step("booking"),
+    server: CONNECTED,
   };
   const fresh = () => {
     setMenu(false);
     chat.reset();
     actions.restart();
-    leaveVoice();
+    engine.endLive();
     setDraft("");
     setWaiting("");
     announce("New conversation");
@@ -243,10 +273,6 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     setMenu(false);
     run();
   };
-  const held = holders(chat.messages);
-  const latest = chat.messages.findLast((m): m is Reply => m.from === "assistant" && m.state === "done");
-  const voiceStep = latest && (latest.proposals?.length || latest.response?.components.length) ? <Steps reply={latest} cards={cards} actions={actions} held={held} /> : undefined;
-
   /** The first-use note, in the conversation. Until it is accepted nothing reaches the assistant. */
   const note = (
     <>
@@ -257,6 +283,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
           : "In this prototype my replies are scripted and nothing you write or say leaves your browser. Please leave out anything confidential."}{" "}
         I can&rsquo;t agree a price, a date or a contract.
       </p>
+      {chat.live && (
+        <p className={`mt-2 ${BODY}`}>
+          If you are reading a page of this website, its address may be sent with your message so that I can answer about it, and is erased with the conversation. You can switch that off below.
+        </p>
+      )}
       {refused && (
         <p role="alert" data-refused={refused} className="mt-2 text-[14px] text-content">
           {refused === "ai_disabled" ? "The assistant is switched off." : refused === "rate_limited" ? "Too many new conversations for now. Try again later." : "The assistant cannot be reached right now."} You can still contact the team.
@@ -264,7 +295,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
       )}
       <div className="mt-3 flex flex-wrap gap-1.5">
         <button type="button" data-autofocus className={PRIMARY} onClick={() => void accept()} disabled={starting}>
-          {waiting && view === "text" ? "Send my message" : view === "voice" ? "Agree and use voice" : "Agree and start"}
+          {waiting ? "Send my message" : wantsLive ? "Agree and use voice" : "Agree and start"}
         </button>
         <button type="button" className={SECONDARY} onClick={() => step("contact")}>
           Contact the team without AI
@@ -306,21 +337,6 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                 </p>
               </span>
             </span>
-            {/* phones: the composer's microphone and the voice screen's "Switch to text" do this */}
-            <div role="group" aria-label="How to talk" className="hidden shrink-0 rounded-[11px] bg-white/75 p-0.5 ring-1 ring-border sm:flex">
-              {([["text", "Text", MessageSquareText], ["voice", "Voice", Mic]] as const).map(([v, label, Icon]) => (
-                <button
-                  key={v}
-                  type="button"
-                  aria-pressed={view === v}
-                  onClick={() => (v === "text" ? showText() : toVoice())}
-                  className={`inline-flex h-8 items-center gap-1.5 rounded-[9px] px-3 font-urbanist text-[13px] font-semibold transition-colors pointer-coarse:h-10 ${view === v ? "bg-content text-surface" : "text-content-muted hover:text-content"}`}
-                >
-                  <Icon size={15} aria-hidden />
-                  {label}
-                </button>
-              ))}
-            </div>
             <span className="flex shrink-0 items-center justify-end gap-0.5 sm:flex-1">
               <button type="button" className={HEAD_LINK} onClick={() => step("contact")}>
                 <UserRound size={14} aria-hidden /> Contact
@@ -353,16 +369,11 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                   <SquarePen size={16} aria-hidden /> New conversation
                 </button>
               )}
-              <button type="button" className={`${MENU_ITEM} sm:hidden`} onClick={pick(() => (view === "text" ? toVoice() : showText()))}>
-                {view === "text" ? <Mic size={16} aria-hidden /> : <MessageSquareText size={16} aria-hidden />}
-                {view === "text" ? "Voice mode" : "Text mode"}
-              </button>
               <fieldset className="mt-1 border-t border-border px-2.5 pb-1 pt-2.5 text-[13px]">
                 <legend className="sr-only">Prototype controls</legend>
                 <p aria-hidden className="font-urbanist text-[12px] font-bold uppercase tracking-[0.1em] text-content-muted">Prototype controls</p>
                 {(
                   [
-                    ["Voice look", look, setLook, VOICE_STYLES],
                     ...(chat.live ? [] : [["Next reply", chat.scenario, chat.setScenario, SCENARIOS]]),
                     ["Next inquiry", actions.inquiryResult, actions.setInquiryResult, [["ok", "Succeeds"], ["failed", "Fails"]] as [InquiryResult, string][]],
                     ["Next booking", actions.bookingResult, actions.setBookingResult, [["ok", "Succeeds"], ["slot_taken", "Time just taken"], ["failed", "Fails"]] as [BookingResult, string][]],
@@ -377,33 +388,13 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                     </select>
                   </label>
                 ))}
-                <label className="mt-1 flex h-9 items-center gap-2 max-sm:h-11 pointer-coarse:h-11">
-                  <input type="checkbox" checked={denyMicrophone} onChange={(e) => setDenyMicrophone(e.target.checked)} /> Microphone is blocked
-                </label>
-                <label className="flex h-9 items-center gap-2 max-sm:h-11 pointer-coarse:h-11">
-                  <input type="checkbox" checked={failTranscription} onChange={(e) => setFailTranscription(e.target.checked)} /> Transcription fails
-                </label>
               </fieldset>
             </div>
           </>
         )}
 
         <div data-arrives className="flex min-h-0 flex-1 flex-col">
-          {view === "voice" ? (
-            <VoiceView
-              voice={voice}
-              dispatch={dispatch}
-              chat={chat}
-              look={look}
-              failTranscription={failTranscription}
-              denyMicrophone={denyMicrophone}
-              notice={accepted ? undefined : <div className="mt-6 w-full max-w-[560px] text-left">{note}</div>}
-              step={voiceStep}
-              onBook={() => step("booking")}
-              onText={showText}
-            />
-          ) : (
-            <Conversation chat={chat} cards={cards} actions={actions} onSend={send}>
+            <Conversation chat={chat} cards={cards} actions={actions} onSend={send} voice={accepted ? engine : undefined}>
               {!accepted && (
                 <div className={`space-y-6 ${chat.messages.length ? "mb-6" : "my-auto"}`}>
                   {waiting && <VisitorTurn text={waiting} note="Not sent yet" />}
@@ -412,10 +403,10 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
               )}
               {accepted && chat.messages.length === 0 && (
                 <div className="my-auto py-6">
-                  <h3 className="max-w-xl text-balance font-urbanist text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px]">What would you like to build?</h3>
+                  <h3 className="max-w-xl text-balance font-urbanist text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px]">{about ? `Ask about ${about.title}` : "What would you like to build?"}</h3>
                   <p className="mt-2 max-w-md text-[15px] leading-relaxed text-content-muted">Describe an idea or a problem, or ask about our work. A person is one step away.</p>
                   <ul aria-label="Suggested questions" className="mt-5 grid gap-x-8 border-t border-border sm:grid-cols-2">
-                    {STARTERS.map((t) => (
+                    {(about?.questions ?? STARTERS).map((t) => (
                       <li key={t} className="border-b border-border">
                         <button type="button" onClick={() => send(t)} className="group flex min-h-11 w-full items-center justify-between gap-3 text-left font-urbanist text-[14.5px] font-semibold text-content">
                           {t}
@@ -427,17 +418,25 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                 </div>
               )}
             </Conversation>
-          )}
         </div>
 
         {/* the same box all the way: the hero's, now where the conversation is written */}
         {chat.live && accepted && <SessionNotice live={chat.live} />}
 
-        {view === "text" && (
-          <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
-            <Composer inputRef={input} value={draft} onChange={setDraft} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Brief, cards, contact, booking and voice are simulated." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} onVoice={toVoice} />
-          </div>
+        {about && (
+          <p data-page-context className="mx-auto flex w-full max-w-[800px] shrink-0 items-center gap-2 px-4 text-[12.5px] text-content-muted sm:px-7">
+            <span className="min-w-0 truncate">Reading with you: {about.title}</span>
+            <button type="button" className="min-h-8 shrink-0 font-semibold text-content underline decoration-border-strong underline-offset-4 pointer-coarse:min-h-11" onClick={() => (setUnused(path), announce("The assistant will not use this page"))}>
+              Don&rsquo;t use this page
+            </button>
+          </p>
         )}
+
+        <VoiceDock engine={engine} typing={draft.trim().length > 0} />
+
+        <div ref={composer} className={`shrink-0 origin-top ${styles.writer}`}>
+          <Composer inputRef={input} value={draft} onChange={(v) => (engine.clearDictationError(), setDraft(v))} busy={chat.busy} waiting={!accepted} footnote={chat.live ? "Test service: replies are synthetic. Messages and bookings are saved only in the test system. Voice is a test feature." : "Prototype: scripted replies, simulated actions. Nothing is sent."} onSend={send} onStop={chat.stop} voice={accepted && engine.available ? engine : undefined} unavailable={engine.off ? "Voice is switched off in this test system, so dictation and live voice are unavailable. Typing works as usual." : undefined} onLive={talk} />
+        </div>
 
         <p role="status" aria-live="polite" className="sr-only">
           {announcement}

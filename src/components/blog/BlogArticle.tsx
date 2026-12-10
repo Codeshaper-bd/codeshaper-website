@@ -307,7 +307,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
               {detail.author?.bio && (
                 <div className="mt-12 flex gap-5 rounded-[24px] border border-hairline-light bg-white p-6">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {detail.author.photo && <img src={detail.author.photo} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />}
+                  {detail.author.photo && <img src={detail.author.photo} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-full object-cover" />}
                   <div>
                     <p className="font-urbanist text-[15px] font-bold text-ink">
                       {detail.author.name}

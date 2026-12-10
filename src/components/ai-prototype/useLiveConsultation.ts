@@ -2,21 +2,24 @@
 
 import { useCallback, useRef, useState } from "react";
 import { createAiClient } from "@/lib/ai/client";
-import { parseResponse, type AssistantResponse, type BriefFields, type Component } from "@/lib/ai/contract";
+import { parseResponse, type AssistantResponse, type BriefFields } from "@/lib/ai/contract";
 import { ended, NOTICE_VERSION, outcomeOf, touched, trackSession, type Clock, type SessionTimes } from "@/lib/ai/live";
 import { demoDays, separateContact, type Contact } from "@/lib/ai/actions";
-import { parseProposals, type Proposal } from "@/lib/ai/proposals";
-import { newSession, respond, type Scenario, type Session } from "@/lib/ai/mockConsultant";
+import type { Proposal } from "@/lib/ai/proposals";
+import { newSession, type Scenario, type Session } from "@/lib/ai/mockConsultant";
 import type { Consultation, Message, Problem, Reply } from "./useConsultation";
 
 /**
  * The conversation connected to the website's gateway and, behind it, the CMS with its FAKE provider.
  *
- * From the server: the words of each answer, the session, limits, cost control and every failure.
- * Made here in the browser, and labelled so: the brief, suggested replies, cards, contact and
- * booking steps. They are design simulations and are dropped when the service provides them.
+ * From the server: the words of each answer, the session, limits, cost control and every failure,
+ * and the components and actions of an answer, drawn only after parseResponse has checked them
+ * against the closed list in contract.ts. Anything else is plain text.
+ * Not generated here any more: cards, suggested replies or a brief made up in the browser. What is
+ * left is the visitor's own brief editing and the two labelled local steps (message to the team,
+ * demonstration times), which the visitor opens and which do not use AI.
  */
-export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void): Consultation {
+export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void, page: () => string | undefined = () => undefined): Consultation {
   const [client] = useState(() => createAiClient());
   const [messages, setMessages] = useState<Message[]>([]);
   const [brief, setBrief] = useState<BriefFields>(() => newSession().brief);
@@ -25,6 +28,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const [clock, setClock] = useState<Clock | null>(null);
   const simulation = useRef<Session>(newSession());
   const hasSession = useRef(false);
+  /** a new session being opened after "New conversation"; a message waits for it instead of opening a second one */
+  const opening = useRef<Promise<Problem | null> | null>(null);
+  /** forms already shown in this conversation: one the assistant opens by itself is not opened twice */
+  const formsShown = useRef({ contact: false, booking: false });
   /** the server ended the session: a new one is started only when the visitor chooses to */
   const lapsed = useRef(false);
   /** counts sessions: a late answer about an earlier one must not end the current one */
@@ -63,7 +70,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     }
   };
 
-  type Work = { requestId: string; said: string; retryOf?: string };
+  type Work = { requestId: string; said: string; retryOf?: string; page?: string };
 
   const deliver = async (id: number, work: Work) => {
     const mine = generation.current;
@@ -79,6 +86,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     };
 
     if (lapsed.current) return done({ state: "problem", problem: "session_expired", retry: "new_attempt" }, "Your session has ended");
+    if (opening.current) await opening.current;
     if (!hasSession.current) {
       const problem = await start();
       if (mine !== generation.current) return;
@@ -92,7 +100,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     };
     let response: AssistantResponse;
     try {
-      response = work.retryOf ? await client.newAttempt(work.retryOf, onText, undefined, work.requestId) : await client.send(work.said, onText, { requestId: work.requestId });
+      response = work.retryOf ? await client.newAttempt(work.retryOf, onText, undefined, work.requestId, work.page) : await client.send(work.said, onText, { requestId: work.requestId, page: work.page });
     } catch {
       return done({ state: "problem", problem: "network", retry: "same_id" }, "The connection dropped");
     }
@@ -104,23 +112,12 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       if (outcome.problem === "session_expired") over();
       return done({ state: "problem", problem: outcome.problem, retry: outcome.retry, retryAfter: response.error?.retry_after }, "The reply did not arrive");
     }
-    // SIMULATED, from the same words: what cards a later service might send with this answer
-    const sim = respond(simulation.current, work.said);
-    const parsed = parseResponse(sim.response);
-    simulation.current = sim.session;
-    setBrief(sim.session.brief);
-    if (parsed?.components.some((c: Component) => c.type === "project_brief")) setConfirmed(false);
-    done(
-      {
-        state: "done",
-        text: response.text,
-        response,
-        synthetic: true,
-        simulated: { components: parsed?.components ?? [], actions: parsed?.actions ?? [] },
-        proposals: parseProposals(sim.proposals),
-      },
-      `CodeShaper AI: ${response.text}`,
-    );
+    // only what the server sent and the contract accepted (response.components, response.actions)
+    done({ state: "done", text: response.text, response }, `CodeShaper AI: ${response.text}`);
+    // the visitor asked for a call or for the team: the form opens in the conversation, no button to find
+    const kinds = (response.components ?? []).map((c) => c.type);
+    const wanted = kinds.includes("consultation") ? "booking" : kinds.includes("contact_preview") ? "contact" : null;
+    if (wanted && !formsShown.current[wanted]) open(wanted);
   };
 
   const send = (text: string) => {
@@ -132,8 +129,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     const visitor = nextId.current++;
     const id = nextId.current++;
     const requestId = crypto.randomUUID();
-    setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId }]);
-    void deliver(id, { requestId, said: forAssistant });
+    // the address at the moment of asking: another try reads the same page, a new question reads the new one
+    const asked = page();
+    setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId, page: asked }]);
+    void deliver(id, { requestId, said: forAssistant, page: asked });
     return true;
   };
 
@@ -148,7 +147,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     patch(id, { state: "thinking", text: "", problem: undefined, response: undefined, requestId });
     void (async () => {
       if (expired) await start(true);
-      await deliver(id, { requestId, said: m.asked, retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
+      await deliver(id, { requestId, said: m.asked, page: m.page, retryOf: m.retry === "new_attempt" && !expired ? m.requestId : undefined });
     })();
   };
 
@@ -174,14 +173,24 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   /** A new conversation ends the old session, which erases its words on the server. */
   const reset = () => {
     clear();
+    formsShown.current = { contact: false, booking: false };
     lapsed.current = false;
     if (!hasSession.current) return;
     hasSession.current = false;
     setClock(null);
-    client.end().catch(() => {});
+    // the old session ends, then a new one opens at once: live voice and dictation need a session before anything is typed
+    const next = client
+      .end()
+      .catch(() => {})
+      .then(() => start(true))
+      .finally(() => {
+        if (opening.current === next) opening.current = null;
+      });
+    opening.current = next;
   };
 
   const open = (kind: "contact" | "booking") => {
+    formsShown.current[kind] = true;
     const id = nextId.current++;
     const proposal: Proposal =
       kind === "contact" ? { type: "contact_capture", include_brief: true } : { type: "booking_calendar", demo: true, duration_minutes: 30, days: demoDays(Date.now()) };
@@ -200,7 +209,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
         if (!response) return [];
         const outcome = outcomeOf(response);
         const reply: Reply = {
-          id: nextId.current + 1, from: "assistant", asked: m.text, requestId: m.request_id, text: response.text, synthetic: true,
+          id: nextId.current + 1, from: "assistant", asked: m.text, requestId: m.request_id, text: response.text,
           ...(outcome.state === "done" ? { state: "done", response } : outcome.state === "cancelled" ? { state: "cancelled", retry: outcome.retry } : { state: "problem", problem: outcome.problem, retry: outcome.retry }),
         };
         const said: Message = { id: nextId.current, from: "visitor", text: m.text };

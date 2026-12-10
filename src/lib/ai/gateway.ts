@@ -9,9 +9,12 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { createLimiter, type Bucket } from "../rateLimit.ts";
 import { ERROR_CODES, parseResponse, RETRIES, type AssistantResponse, type ErrorCode, type ResponseError } from "./contract.ts";
+import { pagePath, parsePage } from "./pageContext.ts";
 import { readEvents } from "./sse.ts";
+import { parseOptions, parseReservation, parseSpeech, parseTranscript } from "../voice/client.ts";
+import { parseAction, parseActionError, parseAvailability } from "./actionContract.ts";
 
-export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel";
+export type Operation = "status" | "session.create" | "session.show" | "session.renew" | "session.end" | "messages.send" | "messages.show" | "messages.cancel" | "booking.availability" | "actions.prepare" | "actions.show" | "actions.confirm" | "voice.options" | "voice.reserve" | "voice.settle" | "voice.transcribe" | "voice.speak" | "context";
 
 type Deps = {
   env?: () => Record<string, string | undefined>;
@@ -24,17 +27,24 @@ type Deps = {
 const COOKIE = "__Host-cs_ai";
 const COOKIE_RULES = "HttpOnly; Secure; SameSite=Strict";
 const BODY_MAX = 16_000;
+/** one utterance as base64 WAV; only the transcription route may be this large */
+const AUDIO_MAX = 2_700_000;
 const ANSWER_MAX = 64_000;
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const TOKEN = /^[A-Za-z0-9_-]{43}$/;
 
-type Route = { method: "GET" | "POST" | "DELETE"; path: (id: string) => string; bucket: Bucket; fields?: (b: Record<string, unknown>) => boolean; timeoutMs: number };
+type Route = { method: "GET" | "POST" | "DELETE"; path: (id: string) => string; bucket: Bucket; fields?: (b: Record<string, unknown>) => boolean; timeoutMs: number; bodyMax?: number };
 
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
+const contactShape = (c: unknown) =>
+  typeof c === "object" && c !== null && !Array.isArray(c) && Object.keys(c).every((k) => ["name", "email", "phone", "message"].includes(k)) && Object.values(c).every((v) => typeof v === "string" && v.length <= 2000);
 const only = (b: Record<string, unknown>, keys: string[]) => Object.keys(b).every((k) => keys.includes(k));
 const nothing = (b: Record<string, unknown>) => only(b, []);
 
 const ROUTES: Record<Operation, Route> = {
   status: { method: "GET", path: () => "status", bucket: "ai", timeoutMs: 5_000 },
+  // suggested questions for an address: no session, no visitor words
+  context: { method: "POST", path: () => "context", bucket: "aiContext", timeoutMs: 5_000, fields: (b) => only(b, ["page"]) && !!pagePath(b.page) },
   "session.create": {
     method: "POST", path: () => "session", bucket: "aiSession", timeoutMs: 10_000,
     fields: (b) => only(b, ["notice_version", "fresh"]) && typeof b.notice_version === "string" && b.notice_version.length <= 40 && ["undefined", "boolean"].includes(typeof b.fresh),
@@ -46,12 +56,33 @@ const ROUTES: Record<Operation, Route> = {
   "messages.send": {
     method: "POST", path: () => "messages", bucket: "ai", timeoutMs: 60_000,
     fields: (b) =>
-      only(b, ["request_id", "text", "retry_of", "stream"]) && typeof b.request_id === "string" && UUID.test(b.request_id) && typeof b.stream === "boolean" &&
+      only(b, ["request_id", "text", "retry_of", "stream", "page"]) && (b.page === undefined || !!pagePath(b.page)) && typeof b.request_id === "string" && UUID.test(b.request_id) && typeof b.stream === "boolean" &&
       (b.text === undefined) !== (b.retry_of === undefined) &&
       (b.text === undefined ? typeof b.retry_of === "string" && UUID.test(b.retry_of) : typeof b.text === "string" && b.text.trim().length > 0 && [...b.text].length <= 1500),
   },
   "messages.show": { method: "GET", path: (id) => `messages/${id}`, bucket: "ai", timeoutMs: 10_000 },
   "messages.cancel": { method: "POST", path: (id) => `messages/${id}/cancel`, bucket: "ai", fields: nothing, timeoutMs: 10_000 },
+  // voice settings and seconds: no audio and no words
+  "voice.options": { method: "GET", path: () => "voice", bucket: "aiVoice", timeoutMs: 5_000 },
+  "voice.reserve": { method: "POST", path: () => "voice/reserve", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["kind"]) && (b.kind === "listen" || b.kind === "speak") },
+  "voice.settle": { method: "POST", path: () => "voice/settle", bucket: "aiVoice", timeoutMs: 8_000, fields: (b) => only(b, ["id", "seconds"]) && typeof b.id === "string" && /^[0-9A-Za-z]{26}$/.test(b.id) && Number.isInteger(b.seconds) && (b.seconds as number) >= 0 && (b.seconds as number) <= 60 },
+  // real speech: the visitor's audio goes through and is not stored; only the assistant's own reply can be read out
+  "voice.transcribe": { method: "POST", path: () => "voice/transcribe", bucket: "aiSpeech", timeoutMs: 30_000, bodyMax: AUDIO_MAX + 100, fields: (b) => only(b, ["audio"]) && typeof b.audio === "string" && b.audio.length <= AUDIO_MAX && /^[A-Za-z0-9+/]+=*$/.test(b.audio) },
+  "voice.speak": { method: "POST", path: () => "voice/speak", bucket: "aiSpeech", timeoutMs: 30_000, fields: (b) => only(b, ["request_id", "part"]) && typeof b.request_id === "string" && UUID.test(b.request_id) && Number.isInteger(b.part) && (b.part as number) >= 0 && (b.part as number) <= 5 },
+  // what the visitor confirms (an inquiry, a booking): ordinary requests, never a model call
+  "booking.availability": {
+    method: "POST", path: () => "booking/availability", bucket: "ai", timeoutMs: 15_000,
+    fields: (b) => only(b, ["timezone", "meeting_type"]) && typeof b.timezone === "string" && /^[A-Za-z_+\-/0-9]{1,40}$/.test(b.timezone) && ["undefined", "string"].includes(typeof b.meeting_type) && (b.meeting_type === undefined || /^[a-z0-9_-]{1,20}$/.test(b.meeting_type as string)),
+  },
+  "actions.prepare": {
+    method: "POST", path: () => "actions", bucket: "aiAction", timeoutMs: 15_000,
+    fields: (b) =>
+      only(b, ["action_id", "kind", "contact", "include_brief", "slot", "timezone", "meeting_type"]) && typeof b.action_id === "string" && UUID.test(b.action_id) && (b.kind === "inquiry" || b.kind === "booking") &&
+      typeof b.include_brief === "boolean" && contactShape(b.contact) &&
+      (b.kind === "booking" ? typeof b.slot === "string" && INSTANT.test(b.slot) && typeof b.timezone === "string" && /^[A-Za-z_+\-/0-9]{1,40}$/.test(b.timezone) && ["undefined", "string"].includes(typeof b.meeting_type) : b.slot === undefined && b.timezone === undefined && b.meeting_type === undefined),
+  },
+  "actions.show": { method: "GET", path: (id) => `actions/${id}`, bucket: "ai", timeoutMs: 10_000 },
+  "actions.confirm": { method: "POST", path: (id) => `actions/${id}/confirm`, bucket: "aiAction", timeoutMs: 30_000, fields: (b) => only(b, ["approval"]) && typeof b.approval === "string" && /^[0-9a-f]{64}$/.test(b.approval) },
 };
 
 const STATUS: Partial<Record<ErrorCode, number>> = { invalid_request: 422, too_large: 413, forbidden: 403, not_found: 404, session_expired: 401, rate_limited: 429, ai_disabled: 503, unavailable: 503 };
@@ -82,8 +113,8 @@ function fromOurPage(request: Request, changes: boolean): boolean {
   }
 }
 
-async function readBody(request: Request): Promise<string | null> {
-  if (Number(request.headers.get("content-length") ?? 0) > BODY_MAX) return null;
+async function readBody(request: Request, max = BODY_MAX): Promise<string | null> {
+  if (Number(request.headers.get("content-length") ?? 0) > max) return null;
   const reader = request.body?.getReader();
   if (!reader) return "";
   const parts: Uint8Array[] = [];
@@ -92,7 +123,7 @@ async function readBody(request: Request): Promise<string | null> {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.byteLength;
-    if (size > BODY_MAX) {
+    if (size > max) {
       await reader.cancel();
       return null;
     }
@@ -129,7 +160,7 @@ export function createGateway(deps: Deps = {}) {
 
     const route = ROUTES[operation];
     if (request.method !== route.method) return refuse("invalid_request", 405);
-    if (operation.startsWith("messages.") && operation !== "messages.send" && !UUID.test(id)) return refuse("not_found");
+    if ((operation === "messages.show" || operation === "messages.cancel" || operation === "actions.show" || operation === "actions.confirm") && !UUID.test(id)) return refuse("not_found");
     const changes = route.method !== "GET";
     if (!fromOurPage(request, changes)) return refuse("forbidden");
     if (route.method === "POST" && (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase() !== "application/json") return refuse("invalid_request", 415);
@@ -138,7 +169,7 @@ export function createGateway(deps: Deps = {}) {
     let body = "";
     let wantsStream = false;
     if (route.fields) {
-      const raw = await readBody(request);
+      const raw = await readBody(request, route.bodyMax);
       if (raw === null) return refuse("too_large");
       let data: unknown;
       try {
@@ -194,6 +225,14 @@ export function createGateway(deps: Deps = {}) {
     } catch {
       /* handled below */
     }
+    const isAction = operation.startsWith("actions.") || operation === "booking.availability";
+    if (!upstream.ok && isAction) {
+      // an action's refusal carries what the visitor needs next (fields, fresh times, the new preview)
+      const refused = parseActionError(data);
+      if (refused) return reply({ error: refused }, upstream.status, refused.code === "session_expired" ? clearCookie : undefined);
+      log(`${operation}: the CMS answered ${upstream.status}`);
+      return refuse("unavailable", 502);
+    }
     if (!upstream.ok) {
       const error = isRec(data) && isRec(data.error) ? data.error : null;
       if (error && (ERROR_CODES as readonly unknown[]).includes(error.code)) {
@@ -233,8 +272,39 @@ export function createGateway(deps: Deps = {}) {
         });
         return reply({ session, messages });
       }
+      case "context":
+        // anything that does not fit is simply no context
+        return reply({ context: parsePage(data.context) });
+      case "voice.options": {
+        const voice = parseOptions(data.voice);
+        return voice ? reply({ voice }) : invalid();
+      }
+      case "voice.reserve": {
+        const reservation = parseReservation(data.reservation);
+        return reservation ? reply({ reservation }) : invalid();
+      }
+      case "voice.transcribe": {
+        const transcript = parseTranscript(data.transcript);
+        return transcript ? reply({ transcript }) : invalid();
+      }
+      case "voice.speak": {
+        const speech = parseSpeech(data.speech);
+        return speech ? reply({ speech }) : invalid();
+      }
+      case "voice.settle":
+        return data.ok === true ? reply({ ok: true }) : invalid();
       case "messages.cancel":
         return reply({ ok: true }, 202);
+      case "booking.availability": {
+        const availability = parseAvailability(data.availability);
+        return availability ? reply({ availability }) : invalid();
+      }
+      case "actions.prepare":
+      case "actions.show":
+      case "actions.confirm": {
+        const action = parseAction(data.action);
+        return action ? reply({ action }) : invalid();
+      }
       default: {
         const answer = parseResponse(data);
         return answer ? reply(answer) : invalid();

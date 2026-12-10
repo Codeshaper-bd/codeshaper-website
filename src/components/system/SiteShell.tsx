@@ -4,12 +4,18 @@ import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/sections/Footer";
 import Newsletter from "@/components/sections/footer/Newsletter";
 import Reveal from "@/components/system/Reveal";
+import AnimPause from "@/components/system/AnimPause";
 import LazyHydrate from "@/components/system/LazyHydrate";
 import BookingProvider from "@/components/booking/BookingProvider";
 import { bothFounders, CALL_MINUTES } from "@/lib/founders";
 import { SITE } from "@/lib/siteSettings";
 import { contactChannels } from "@/lib/publishedContact";
 import Tracking from "@/components/analytics/Tracking";
+import dynamic from "next/dynamic";
+
+// development only: written out so a production build drops the code, not just the markup
+const AiEntry =
+  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" ? dynamic(() => import("@/components/ai-host/AiEntry")) : null;
 
 /**
  * Shared page frame — Lenis smooth scroll, Navbar, Newsletter + Footer.
@@ -21,8 +27,12 @@ import Tracking from "@/components/analytics/Tracking";
 export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     <SmoothScroll>
+      <AnimPause />
       <Navbar />
-      <main>{children}</main>
+      <main>
+        {children}
+        {AiEntry ? <AiEntry /> : null}
+      </main>
       {/* newsletter + footer are far below: hydrated on approach (LazyHydrate); the footer's gradient rises out of the newsletter */}
       <LazyHydrate>
         <Newsletter />

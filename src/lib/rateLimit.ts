@@ -19,6 +19,11 @@ export const POLICIES = {
   publish: { perVisitor: 20, overall: 20, windowMs: TEN_MINUTES },
   // the AI gateway (lib/ai/gateway): messages and reads, and the starting of sessions
   ai: { perVisitor: 120, overall: 1200, windowMs: TEN_MINUTES },
+  aiContext: { perVisitor: 120, overall: 1200, windowMs: TEN_MINUTES },
+  aiVoice: { perVisitor: 120, overall: 600, windowMs: TEN_MINUTES },
+  // paid speech: also metered in money and seconds by the CMS
+  aiSpeech: { perVisitor: 60, overall: 300, windowMs: TEN_MINUTES },
+  aiAction: { perVisitor: 20, overall: 200, windowMs: TEN_MINUTES },
   aiSession: { perVisitor: 10, overall: 200, windowMs: TEN_MINUTES },
 } satisfies Record<string, Policy>;
 

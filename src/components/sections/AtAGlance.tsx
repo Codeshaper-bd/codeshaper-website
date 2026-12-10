@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { BarChart3, Briefcase, Globe2, MapPin, Rocket, Users, type LucideIcon } from "lucide-react";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import Reveal from "@/components/system/Reveal";
 import GlassTen3D from "@/components/sections/glass/GlassTen3D";
@@ -30,17 +29,6 @@ const parse = (v: string) => {
   return m ? { n: Number(m[1]), pad: m[1].length, suffix: m[2] } : null;
 };
 
-/** A small icon per figure, picked from its label (so the CMS needs no extra field). */
-function statIcon(label: string): LucideIcon {
-  const l = label.toLowerCase();
-  if (/user|people|reach/.test(l)) return Users;
-  if (/project/.test(l)) return Briefcase;
-  if (/countr/.test(l)) return Globe2;
-  if (/location|office|hub/.test(l)) return MapPin;
-  if (/product|launch/.test(l)) return Rocket;
-  return BarChart3;
-}
-
 /** The title; its leading figure ("10+ years…") stays in the title ink (owner: no gradient). */
 function Title({ text }: { text: string }) {
   const m = /^(\d[\d,.]*\+?)(\s.*)$/.exec(text.trim());
@@ -58,6 +46,14 @@ export default function AtAGlance({ copy }: { copy?: CopyOf<"atAGlance"> }) {
   const stats = (c.stats as Stat[]).filter((s) => s.value && s.label);
   const badges = ((c.badges ?? []) as Badge[]).filter((b) => b.title);
   const ref = useRef<HTMLDListElement>(null);
+  // Each figure bounces on its own random rhythm (cycle length, height, where in the
+  // cycle it starts), so they never move one after another. Picked after mount only,
+  // so the server HTML and the first client render match.
+  const [bounce, setBounce] = useState<{ dur: number; amp: number; delay: number }[] | null>(null);
+  useEffect(() => {
+    setBounce(stats.map(() => { const dur = 3.2 + Math.random() * 3; return { dur, amp: 0.65 + Math.random() * 0.7, delay: -Math.random() * dur }; }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stats.length]);
   const slot = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(1);
 
@@ -103,7 +99,7 @@ export default function AtAGlance({ copy }: { copy?: CopyOf<"atAGlance"> }) {
             {/* the story and the recognition */}
             <Reveal className="order-2 lg:order-1">
               <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
-              <SectionTitle id="journey-heading" className="max-w-[22ch] text-balance">
+              <SectionTitle id="journey-heading" className="max-w-[22ch] text-balance text-[36px]! sm:text-[48px]!">
                 <Title text={c.title} />
               </SectionTitle>
               {c.story && <p className="mt-6 max-w-[50ch] text-pretty font-urbanist text-[16px] leading-relaxed text-content-muted sm:text-[17px]">{c.story}</p>}
@@ -122,39 +118,24 @@ export default function AtAGlance({ copy }: { copy?: CopyOf<"atAGlance"> }) {
             <div ref={slot} aria-hidden title="Drag to turn" className="order-1 aspect-[16/11] w-full select-none lg:order-2 lg:aspect-[1/1] lg:max-h-[540px]" />
           </div>
 
-          {/* the figures: one open strip (no card, border or shadow: owner request); icon, figure and label per column, soft inset dividers */}
+          {/* the figures: one open strip (no card, border, icon or divider: owner request); figure and label centred per column */}
           {stats.length > 0 && (
             <Reveal delay={120}>
               <dl
                 ref={ref}
-                className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:mt-14 lg:grid-cols-5"
+                className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:mt-14 lg:flex lg:justify-between"
               >
                 {stats.map((s, i) => {
                   const p = parse(s.value);
                   const shown = p ? `${String(Math.round(p.n * t)).padStart(p.pad, "0")}${p.suffix}` : s.value;
-                  const Icon = statIcon(s.label);
                   return (
-                    <div key={`${s.label}-${i}`} className="group relative flex flex-col px-6 py-7 lg:px-8 lg:py-9">
-                      {/* inset divider: short, fading at both ends */}
-                      {i > 0 && (
-                        <span
-                          aria-hidden
-                          className="absolute bottom-7 left-0 top-7 w-px bg-gradient-to-b from-transparent via-[#0b0f19]/[0.08] to-transparent max-lg:hidden"
-                        />
-                      )}
+                    <div key={`${s.label}-${i}`} className="flex flex-col items-center px-4 py-7 text-center lg:px-0 lg:py-9">
                       <dt className="sr-only">{s.label}</dt>
-                      {/* icon key: a small raised tile (hairline, top highlight, soft shadow); ink icon, brand on hover */}
-                      <span
-                        aria-hidden
-                        className="grid h-10 w-10 place-items-center rounded-[12px] border border-[#0b0f19]/[0.07] bg-gradient-to-b from-white to-[#f3f2fa] text-[#0b0f19] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(11,15,25,0.06),0_8px_18px_-10px_rgba(59,47,122,0.3)] transition-[transform,color,box-shadow] duration-300 ease-out group-hover:-translate-y-0.5 group-hover:text-[#4f46e5] group-hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(11,15,25,0.06),0_12px_24px_-10px_rgba(79,70,229,0.4)]"
-                      >
-                        <Icon size={17} strokeWidth={1.6} />
-                      </span>
-                      <dd className="mt-5 font-urbanist text-[34px] font-bold leading-none tracking-[-0.04em] text-content tabular-nums lg:text-[40px]">
-                        <span aria-hidden>{shown}</span>
+                      <dd className="font-urbanist text-[44px] font-bold leading-none tracking-[-0.04em] text-content tabular-nums lg:text-[60px]">
+                        <span aria-hidden className={`${bounce ? "pingpong " : ""}bg-gradient-to-br from-[#3a2fd0] from-10% via-[#7c5cf5] via-45% to-[#ff7a9c] to-95% bg-clip-text pb-1 text-transparent [-webkit-background-clip:text]`} style={bounce?.[i] ? ({ "--pp-delay": `${bounce[i].delay}s`, "--pp-dur": `${bounce[i].dur}s`, "--pp-amp": bounce[i].amp } as React.CSSProperties) : undefined}>{shown}</span>
                         <span className="sr-only">{s.value}</span>
                       </dd>
-                      <p aria-hidden className="mt-2 font-urbanist text-[13px] leading-snug text-content-muted">
+                      <p aria-hidden className="mt-3 font-urbanist text-[14px] font-bold leading-snug text-content-muted">
                         {s.label}
                       </p>
                     </div>

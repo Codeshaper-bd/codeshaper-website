@@ -84,3 +84,12 @@ test("a draft preview may show the CMS's pictures and videos; public pages may n
   }
   assert.ok(!reportOnly(preview)["script-src"].includes("https://admin.codeshaper.net"));
 });
+
+test("the report-only audit policy stays out of `next dev` unless asked for", () => {
+  assert.equal(rules({ NODE_ENV: "development" }).site["Content-Security-Policy-Report-Only"], undefined);
+  assert.equal(rules({ NODE_ENV: "development" }).preview["Content-Security-Policy-Report-Only"], undefined);
+  assert.ok(rules({ NODE_ENV: "development", CSP_REPORT: "1" }).site["Content-Security-Policy-Report-Only"]);
+  assert.ok(rules(production).preview["Content-Security-Policy-Report-Only"]);
+  // the enforced policy is unchanged in development
+  assert.ok(rules({ NODE_ENV: "development" }).site["Content-Security-Policy"]);
+});

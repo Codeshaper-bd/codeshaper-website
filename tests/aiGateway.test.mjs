@@ -96,7 +96,7 @@ test("only the expected fields, sizes and methods pass", async () => {
 
 test("the session token goes into a locked-down cookie and never into the page", async () => {
   const { gateway, sent } = setup(() => json({ session_token: TOKEN, session }, 201));
-  const r = await gateway("session.create", request("session", { body: { notice_version: "dev-2026-11-26" } }));
+  const r = await gateway("session.create", request("session", { body: { notice_version: "dev-2026-12-03" } }));
   assert.equal(r.status, 201);
   assert.deepEqual(await r.json(), { session });
   assert.equal(r.headers.get("set-cookie"), `__Host-cs_ai=${TOKEN}; Path=/; Max-Age=86400; HttpOnly; Secure; SameSite=Strict`);
@@ -213,4 +213,18 @@ test("nothing the visitor typed and no secret is ever logged", async () => {
   await gateway("messages.send", send());
   assert.equal(logs.length, 1);
   assert.doesNotMatch(logs[0], new RegExp(`${KEY}|${TOKEN}|SECRET|198\\.51`));
+});
+
+test("only the transcription route takes an upload, and speech answers must fit", async () => {
+  const audio = "A".repeat(200_000);
+  const ok = setup(() => json({ transcript: { text: "hello", extra: 1 } }));
+  const heard = await ok.gateway("voice.transcribe", request("voice/transcribe", { body: { audio }, cookie: TOKEN }));
+  assert.deepEqual(await heard.json(), { transcript: { text: "hello" } });
+  assert.equal((await ok.gateway("voice.transcribe", request("voice/transcribe", { body: { audio: "A".repeat(2_800_000) }, cookie: TOKEN }))).status, 413);
+  assert.equal((await ok.gateway("voice.speak", request("voice/speak", { body: { request_id: ID, part: 0, text: audio }, cookie: TOKEN }))).status, 413);
+  assert.equal((await ok.gateway("voice.speak", request("voice/speak", { body: { request_id: ID, part: 0, text: "say" }, cookie: TOKEN }))).status, 422);
+  assert.equal((await ok.gateway("voice.transcribe", request("voice/transcribe", { body: { audio }, cookie: TOKEN, origin: "https://elsewhere.test" }))).status, 403);
+  assert.equal(ok.sent.length, 1);
+  const bad = setup(() => json({ speech: { audio: "x", mime: "text/html" } }));
+  assert.equal((await bad.gateway("voice.speak", request("voice/speak", { body: { request_id: ID, part: 0 }, cookie: TOKEN }))).status, 502);
 });

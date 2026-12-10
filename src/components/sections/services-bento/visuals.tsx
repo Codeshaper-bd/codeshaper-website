@@ -236,7 +236,7 @@ export function DesignVisual() {
   return (
     <div className="relative grid h-full w-full place-items-center">
       <PerspectiveGrid />
-      <div className="relative w-[220px] -rotate-[7deg] rounded-[24px] border border-white/70 bg-white/90 p-2 shadow-[0_30px_60px_-24px_rgba(90,40,120,0.45)] backdrop-blur-sm">
+      <div className="relative w-[220px] -rotate-[7deg] rounded-[24px] border border-white/70 bg-white/90 p-2 shadow-[0_30px_60px_-24px_rgba(90,40,120,0.45)]">
         <div className="rounded-[18px] bg-white p-4">
           <p className={`uppercase tracking-[0.1em] ${LABEL}`}>Step 2 of 3</p>
           <p className="mt-1 text-[15px] font-semibold leading-tight text-[#272b3d]">Set up your workspace</p>

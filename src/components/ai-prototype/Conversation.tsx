@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowDown, Check, Copy, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Check, Copy, RotateCcw, Square, Volume2 } from "lucide-react";
+import type { VoiceEngine } from "./useVoiceEngine";
 import MarkSvg from "@/components/brand/MarkSvg";
 import { BRIEF_LABELS } from "@/lib/ai/contract";
-import { splitQuestion, visibleWhileStreaming } from "@/lib/ai/present";
+import { splitQuestion, visibleWhileStreaming, plainText } from "@/lib/ai/present";
 import Card, { type CardActions } from "./Cards";
 import { BODY, CHIP, GHOST, ICON, META, PRIMARY, TITLE } from "./ui";
 import { BookingCard, ContactCard } from "./ActionCards";
@@ -89,7 +90,7 @@ export function Steps({ reply, cards, actions, held }: { reply: Reply; cards: Ca
         p.type === "contact_capture" ? (
           <ContactCard key={`contact-${actions.round}`} actions={actions} brief={cards.brief} />
         ) : p.type === "booking_calendar" ? (
-          <BookingCard key={`booking-${actions.round}`} actions={actions} calendar={p} />
+          <BookingCard key={`booking-${actions.round}`} actions={actions} calendar={p} brief={cards.brief} />
         ) : null,
       )}
     </div>
@@ -143,10 +144,28 @@ function CopyButton({ text }: { text: string }) {
   );
 }
 
-type TurnProps = { reply: Reply; latest: boolean; chat: Consultation; cards: CardActions; actions: Actions; held: Holders; onSend: (text: string) => void };
+type TurnProps = { reply: Reply; latest: boolean; chat: Consultation; cards: CardActions; actions: Actions; held: Holders; onSend: (text: string) => void; voice?: VoiceEngine };
+
+/** Reads one reply aloud, or stops it. The same voice and the same limits as live voice. */
+function ReadAloud({ reply, voice }: { reply: Reply; voice: VoiceEngine }) {
+  // a paid voice can only read what the service itself answered
+  if (!voice.canRead || (voice.serverVoice && !reply.requestId)) return null;
+  const on = voice.reading === reply.id;
+  const label = on ? "Stop reading" : "Read aloud";
+  return (
+    <span className="inline-flex items-center">
+      <button type="button" data-read={on ? "playing" : "ready"} onClick={() => (on ? voice.stopReading() : voice.readAloud(reply))} aria-label={label} title={voice.spoken ? label : `${label} (silent test voice)`} className={ICON}>
+        {on ? <Square size={12} fill="currentColor" aria-hidden /> : <Volume2 size={15} aria-hidden />}
+      </button>
+      <span role="status" className="text-[12.5px] text-content-muted">
+        {on && !voice.spoken ? "Reading (silent test voice)" : voice.unread?.id === reply.id ? (voice.unread.why === "limit" ? "Voice time is used up" : "Could not be read aloud") : ""}
+      </span>
+    </span>
+  );
+}
 
 /** Only the latest reply can be tried again: an older one would be answered out of order. */
-function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps) {
+function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: TurnProps) {
   const done = reply.state === "done";
   const problem = reply.problem ? (PROBLEMS[reply.problem] ?? FALLBACK) : null;
   // a retry is offered only where it makes sense and the server has not ruled it out
@@ -154,7 +173,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
   const components = done ? cardsOf(reply) : [];
   const carries = components.length > 0 || (done && !!reply.proposals?.length);
   // with something to show, the question moves below it, where the visitor will answer it
-  const { lead, question } = carries ? splitQuestion(reply.text) : { lead: reply.state === "streaming" ? visibleWhileStreaming(reply.text) : reply.text, question: null };
+  // some models write Markdown: it is shown as plain lines, never as raw symbols
+  const text = plainText(reply.text);
+  const { lead, question } = carries ? splitQuestion(text) : { lead: reply.state === "streaming" ? visibleWhileStreaming(text) : text, question: null };
   const offered = done ? [...(reply.response?.actions ?? []), ...(reply.simulated?.actions ?? [])] : [];
   const suggestions = latest && !chat.busy ? offered.filter((a) => a.type === "suggest_reply") : [];
   // a button a card already offers is not offered twice
@@ -213,18 +234,24 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
       {done && <Steps reply={reply} cards={cards} actions={actions} held={held} />}
       {question && <p data-question className={`mt-4 font-medium ${BODY} ${styles.rise}`}>{question}</p>}
       {done && !!reply.response?.sources.length && (
-        <p className={`mt-2.5 ${META}`}>
-          From the website:{" "}
-          {reply.response.sources.map((s, i) => (
-            <span key={s.path}>
-              {i > 0 && " · "}
-              <a href={s.path} target="_blank" rel="noopener" className="font-medium text-content underline decoration-border-strong underline-offset-4 hover:decoration-content">
+        <div className="mt-3">
+          <p className="mb-1.5 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.14em] text-content-muted">From the website</p>
+          <div className="flex flex-wrap gap-1.5">
+            {reply.response.sources.map((s) => (
+              <a
+                key={s.path}
+                href={s.path}
+                target="_blank"
+                rel="noopener"
+                className={`group inline-flex items-center gap-1.5 normal-case tracking-normal ${CHIP}`}
+              >
                 {s.title}
+                <ArrowUpRight size={12} strokeWidth={2.2} aria-hidden className="shrink-0 text-content-muted transition-transform duration-150 group-hover:-translate-y-px group-hover:translate-x-px" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
-            </span>
-          ))}
-        </p>
+            ))}
+          </div>
+        </div>
       )}
       {buttons.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1.5">
@@ -238,8 +265,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
       {reply.stopping && <p className={`mt-1 ${META}`}>Stopping. A call already made may still be charged.</p>}
       {done && reply.synthetic && <p className={`mt-1 ${META}`}>Synthetic reply from the test service{reply.response?.replayed ? " (saved copy, not charged again)" : ""}.</p>}
       {done && !reply.local && (
-        <div className="mt-1">
-          <CopyButton text={reply.text} />
+        <div className="mt-1 flex flex-wrap items-center">
+          <CopyButton text={plainText(reply.text)} />
+          {voice && <ReadAloud reply={reply} voice={voice} />}
         </div>
       )}
       {suggestions.length > 0 && (
@@ -257,9 +285,9 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend }: TurnProps
   );
 }
 
-type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; children?: React.ReactNode };
+type Props = { chat: Consultation; cards: CardActions; actions: Actions; onSend: (text: string) => void; voice?: VoiceEngine; children?: React.ReactNode };
 
-export default function Conversation({ chat, cards, actions, onSend, children }: Props) {
+export default function Conversation({ chat, cards, actions, onSend, voice, children }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
   const [away, setAway] = useState(false);
@@ -304,6 +332,12 @@ export default function Conversation({ chat, cards, actions, onSend, children }:
     return () => cancelAnimationFrame(frame);
   }, [last]);
 
+  const docked = !!voice && voice.live.phase !== "off";
+  useEffect(() => {
+    const el = box.current;
+    if (el && docked) el.scrollTop = el.scrollHeight;
+  }, [docked]);
+
   const onScroll = () => {
     const el = box.current;
     if (el) setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160);
@@ -332,7 +366,7 @@ export default function Conversation({ chat, cards, actions, onSend, children }:
                 {m.from === "visitor" ? (
                   <VisitorTurn text={m.text} latest={m.id === latestVisitor} note={m.kept ? "Contact details were kept out of the AI conversation" : undefined} />
                 ) : (
-                  <Answer reply={m} latest={m.id === last?.id} chat={chat} cards={cards} actions={actions} held={held} onSend={onSend} />
+                  <Answer reply={m} latest={m.id === last?.id} chat={chat} cards={cards} actions={actions} held={held} onSend={onSend} voice={voice} />
                 )}
               </li>
             ))}
