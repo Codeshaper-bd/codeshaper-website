@@ -7,7 +7,7 @@ import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading
 import { INDUSTRIES } from "@/lib/navigation";
 import { SERVICE_GROUPS, ENGAGEMENT_MODELS, servicePath, servicesInGroup } from "@/data/services";
 import { CASE_STUDIES } from "@/lib/caseStudies";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, productHref } from "@/lib/products";
 import { BLOG_POSTS } from "@/lib/blog";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 
@@ -75,7 +75,7 @@ export default function SiteMapPage() {
               <Group title="Engagement models" href="/engagement" items={ENGAGEMENT_MODELS.map((m) => ({ label: m.label, href: m.href }))} />
               <Group title="Industries" href="/industries" items={INDUSTRIES.map((i) => ({ label: i.label, href: i.href }))} />
               <Group title="Case studies" href="/case-studies" items={CASE_STUDIES.map((c) => ({ label: c.project, href: `/case-studies/${c.slug}` }))} />
-              <Group title="Products" href="/products" items={PRODUCTS.filter((p) => p.stage !== "retired").map((p) => ({ label: p.title, href: `/products/${p.slug}` }))} />
+              <Group title="Products" href="/products" items={PRODUCTS.filter((p) => p.stage !== "retired").map((p) => ({ label: p.title, href: productHref(p) }))} />
               <Group title="Blog" href="/blog" items={posts.map((p) => ({ label: p.title, href: `/blog/${p.slug}` }))} />
             </div>
           </div>

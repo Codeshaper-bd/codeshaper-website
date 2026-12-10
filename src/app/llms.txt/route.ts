@@ -36,6 +36,7 @@ export function GET() {
     "## Company",
     "",
     line("Case studies", "/case-studies", "client projects and outcomes"),
+    line("Client reviews", "/reviews", "what clients say about us, word for word"),
     line("Blog", "/blog", "articles on AI, software and product"),
     line("About", "/company/about"),
     line("Contact", "/contact", "start a project or book a call"),

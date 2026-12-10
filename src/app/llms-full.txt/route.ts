@@ -4,6 +4,7 @@ import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data
 import { INDUSTRIES } from "@/lib/navigation";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { BLOG_POSTS } from "@/lib/blog";
+import { REAL_REVIEWS } from "@/data/reviews";
 import { LLMS_EXTRA, LLMS_FACTS, LLMS_SUMMARY, flat } from "@/lib/llms";
 
 /**
@@ -43,6 +44,12 @@ export function GET() {
       if (meta.length) push(...meta.map((m) => `- ${m}`), "");
       if (c.stats?.length) push("Results:", "", ...c.stats.map((s) => `- ${s.value} ${s.label}`), "");
     }
+  }
+
+  const reviews = REAL_REVIEWS.filter((r) => r.real);
+  if (reviews.length) {
+    push("## Client reviews", "", `URL: ${url("/reviews")}`, "");
+    push(...reviews.map((r) => `- "${flat(r.quote)}" (${[r.name, r.role, r.company, r.market].filter(Boolean).join(", ")})`), "");
   }
 
   if (BLOG_POSTS.length) {

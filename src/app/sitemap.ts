@@ -5,7 +5,7 @@ import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data
 import { BLOG_POSTS } from "@/lib/blog";
 import blog from "@/content/blog.json";
 import { AUTHORS } from "@/lib/authors";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, ownSite } from "@/lib/products";
 import { PAGES } from "@/lib/pages";
 import { mainPage } from "@/lib/mainPages";
 import { CASE_STUDIES } from "@/lib/caseStudies";
@@ -83,7 +83,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const more = [
     ...(PRODUCTS.length ? ["/products"] : []),
-    ...PRODUCTS.filter((p) => !p.seo?.noindex).map((p) => `/products/${p.slug}`),
+    ...PRODUCTS.filter((p) => !p.seo?.noindex && !ownSite(p)).map((p) => `/products/${p.slug}`),
     ...PAGES.filter((p) => !p.seo?.noindex).map((p) => p.path),
     ...blog.categories.map((c) => `/blog/category/${c.slug}`),
     ...AUTHORS.map((a) => `/blog/author/${a.slug}`),
