@@ -12,7 +12,10 @@ import {
   PMREMGenerator,
   Scene,
   SRGBColorSpace,
+  TextureLoader,
   WebGLRenderer,
+  type BufferGeometry,
+  type Texture,
 } from "three";
 import { FontLoader } from "three/examples/jsm/loaders/FontLoader.js";
 import { TextGeometry } from "three/examples/jsm/geometries/TextGeometry.js";
@@ -27,6 +30,7 @@ import digits from "./digits.typeface.json";
  *    sky, peach) for the reflections;
  *  - the section's own wash painted on a backdrop plane, with a soft pool of
  *    colour light behind the numeral for the glass to bend.
+ * The flat faces carry a photo (`image`); the bevel and sides stay glass.
  * The canvas therefore blends seamlessly with the section around it.
  *
  * Plain three.js, loaded only through dynamic import (like the hero globe).
@@ -36,7 +40,7 @@ import digits from "./digits.typeface.json";
 export type GlassTen = { dispose: () => void; ok?: boolean };
 
 type Anchor = { x: number; y: number; height: number };
-type Options = { canvas: HTMLCanvasElement; value: string; anchor: () => Anchor; reducedMotion: boolean; dragTarget?: HTMLElement | null };
+type Options = { canvas: HTMLCanvasElement; value: string; image: string; anchor: () => Anchor; reducedMotion: boolean; dragTarget?: HTMLElement | null };
 
 /** Studio light for reflections: a soft white room with pastel light panels. */
 function studio() {
@@ -93,7 +97,27 @@ function paintBackdrop(w: number, h: number, a: Anchor) {
   return tex;
 }
 
-export function createGlassTen({ canvas, value, anchor, reducedMotion, dragTarget }: Options): GlassTen {
+/**
+ * Lays one picture across the whole numeral (like CSS `background-size: cover`
+ * on text). The back face is mirrored so the picture reads correctly there too.
+ */
+function coverUVs(geo: BufferGeometry, imageAspect: number) {
+  const { min, max } = geo.boundingBox!;
+  const w = max.x - min.x;
+  const h = max.y - min.y;
+  const spanW = Math.max(w, h * imageAspect);
+  const spanH = spanW / imageAspect;
+  const pos = geo.getAttribute("position");
+  const normal = geo.getAttribute("normal");
+  const uv = geo.getAttribute("uv");
+  for (let i = 0; i < pos.count; i++) {
+    const x = normal.getZ(i) < 0 ? -pos.getX(i) : pos.getX(i);
+    uv.setXY(i, 0.5 + x / spanW, 0.5 + pos.getY(i) / spanH);
+  }
+  uv.needsUpdate = true;
+}
+
+export function createGlassTen({ canvas, value, image, anchor, reducedMotion, dragTarget }: Options): GlassTen {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -141,7 +165,12 @@ export function createGlassTen({ canvas, value, anchor, reducedMotion, dragTarge
     specularIntensity: 1,
     envMapIntensity: 1.3,
   });
-  const mesh = new Mesh(geo, glass);
+  // TextGeometry groups: 0 = the flat front and back faces, 1 = sides and bevel.
+  // The faces stay glass until the photo has loaded (and if it never does).
+  const mesh = new Mesh(geo, [glass, glass]);
+  // the photo is emitted, not lit, so its colours stay true; the clearcoat keeps the gloss
+  const face = new MeshPhysicalMaterial({ color: new Color("#000000"), emissive: new Color("#ffffff"), roughness: 0.15, clearcoat: 1, clearcoatRoughness: 0.02, specularIntensity: 0.2, envMapIntensity: 0.35, toneMapped: false });
+  let photo: Texture | null = null;
   scene.add(mesh);
 
   let viewH = 1;
@@ -265,6 +294,19 @@ export function createGlassTen({ canvas, value, anchor, reducedMotion, dragTarge
   layout();
   kick();
 
+  new TextureLoader().load(image, (tex) => {
+    if (disposed) return tex.dispose();
+    const img = tex.image as HTMLImageElement;
+    tex.colorSpace = SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    photo = tex;
+    coverUVs(geo, img.width / img.height);
+    face.emissiveMap = tex;
+    face.needsUpdate = true;
+    mesh.material = [face, glass];
+    kick();
+  });
+
   return {
     dispose() {
       disposed = true;
@@ -278,6 +320,8 @@ export function createGlassTen({ canvas, value, anchor, reducedMotion, dragTarge
       dragTarget?.removeEventListener("pointercancel", onUp);
       geo.dispose();
       glass.dispose();
+      face.dispose();
+      photo?.dispose();
       backdropMat.map?.dispose();
       backdropMat.dispose();
       backdrop.geometry.dispose();

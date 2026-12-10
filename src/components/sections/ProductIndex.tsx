@@ -1,135 +1,213 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Check, Users } from "lucide-react";
+import Reveal from "@/components/system/Reveal";
+import type { BrandEntry } from "@/lib/products";
 
 /**
- * Homepage › our products as an index (owner, 25 Nov 2026: "the footer's order, more premium, no AI feel").
- * A numbered list on the left, the product's real screen on the right; hovering or focusing a row
- * switches the screen. Editorial and quiet on purpose: hairlines, numbers and real screenshots, no
- * glows, gradients or invented figures. A product without a screenshot shows its name and address.
+ * Homepage › our products: ONE card in the case-study style (owner, 10 Dec 2026:
+ * "not separate cards; the products stay on the left, become active on scroll and
+ * their picture shows on the right"). On desktop the title and card hold still
+ * while the page scrolls and each product takes its turn; clicking a name scrolls
+ * to it. Phones and tablets show one card per product.
  */
-export type IndexItem = {
-  name: string;
-  /** the product's own site */
-  href: string;
-  /** its page on this website, when it has one in the CMS */
-  page?: string;
-  line?: string;
-  category?: string;
-  stage?: string;
-  image?: string;
-  facts?: { value: string; label: string }[];
-};
+export type ProductCardEntry = BrandEntry & { points: string[] };
 
-const STAGE_DOT: Record<string, string> = { live: "#16a34a", beta: "#0284c7", soon: "#d97706" };
-const STAGE_NAME: Record<string, string> = { live: "Live", beta: "Beta", soon: "Coming soon" };
+/** how much scrolling each product gets, as a share of the screen height */
+const STEP = 55;
+/** the block only pins where it fits whole */
+const PIN = "(min-width: 1024px) and (min-height: 740px)";
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+const CARD = "overflow-hidden rounded-[16px] border border-white/80 bg-white p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)]";
+const wash = (c: string) =>
+  `radial-gradient(90% 100% at 100% 100%, color-mix(in srgb, ${c} 78%, transparent) 0%, color-mix(in srgb, ${c} 42%, transparent) 26%, color-mix(in srgb, ${c} 14%, transparent) 52%, transparent 80%)`;
 
-export default function ProductIndex({ items }: { items: IndexItem[] }) {
+/** The product's own mark; without one, a glyph in its colour (no letter tiles). */
+function Mark({ p }: { p: BrandEntry }) {
+  return (
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[#0b0f19]/[0.08] bg-white">
+      {p.mark ? (
+        <Image src={p.mark} alt="" width={48} height={48} className="h-[22px] w-[22px] object-contain" />
+      ) : (
+        <Users size={18} strokeWidth={1.8} aria-hidden style={{ color: p.accent }} />
+      )}
+    </span>
+  );
+}
+
+/** The real screen in a browser frame on a wash of the product's colour. Several items cross-fade. */
+function Media({ items, active }: { items: ProductCardEntry[]; active: number }) {
+  const a = items[active];
+  const fade = (on: boolean) => `transition-opacity duration-700 motion-reduce:transition-none ${on ? "opacity-100" : "opacity-0"}`;
+  return (
+    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1]">
+      {items.map((p, i) => (
+        <div key={p.title} aria-hidden className={`absolute inset-0 ${fade(i === active)}`} style={{ background: wash(p.accent) }} />
+      ))}
+      <a
+        href={a.site}
+        target="_blank"
+        rel="noopener"
+        aria-label={`${a.title}: open ${host(a.site)} (new tab)`}
+        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-white/85 text-[#0b0f19] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] backdrop-blur-sm transition-colors duration-200 hover:bg-[#0b0f19] hover:text-white sm:right-5 sm:top-5"
+      >
+        <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
+      </a>
+
+      <div className="relative flex h-full flex-col px-[7%] pb-6 pt-5 sm:pt-7">
+        <p className="pr-12 font-urbanist text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">{a.title}</p>
+        <div className="mt-4 flex flex-1 items-center sm:mt-5">
+          <div className="w-full overflow-hidden rounded-[12px] border border-[#0b0f19]/[0.08] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
+            <div aria-hidden className="flex items-center gap-1.5 border-b border-[#0b0f19]/[0.06] bg-[#fafaf9] px-3 py-2">
+              {[0, 1, 2].map((d) => (
+                <span key={d} className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
+              ))}
+              <span className="mx-auto rounded-md bg-[#0b0f19]/[0.04] px-3 py-0.5 font-urbanist text-[10.5px] text-ink-dim">{host(a.site)}</span>
+            </div>
+            <div className="relative aspect-video">
+              {items.map((p, i) =>
+                p.image ? <Image key={p.title} src={p.image} alt={i === active ? `The ${p.title} website` : ""} fill sizes="(min-width: 1024px) 620px, 92vw" className={`object-cover object-top ${fade(i === active)}`} /> : null,
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Headline, highlights and the way to the product's site. */
+function Story({ p }: { p: ProductCardEntry }) {
+  return (
+    <>
+      <p className="text-balance font-urbanist text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">{p.line ?? p.title}</p>
+      {p.points.length > 0 && (
+        <ul className="mt-3 space-y-1.5">
+          {p.points.map((r) => (
+            <li key={r} className="flex items-start gap-2.5 font-urbanist text-[14px] leading-snug text-ink">
+              <Check size={15} strokeWidth={2.4} className="mt-[2px] shrink-0" style={{ color: p.accent }} aria-hidden />
+              {r}
+            </li>
+          ))}
+        </ul>
+      )}
+      <a
+        href={p.site}
+        target="_blank"
+        rel="noopener"
+        className="group/cta mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#0b0f19] py-1.5 pl-5 pr-1.5 font-urbanist text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+      >
+        Visit {p.title}
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover/cta:rotate-45">
+          <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
+        </span>
+      </a>
+    </>
+  );
+}
+
+export default function ProductIndex({ items, header }: { items: ProductCardEntry[]; header: ReactNode }) {
+  const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const a = items[active] ?? items[0];
+
+  /** where the pinned block starts and how far it travels, in page pixels */
+  const span = () => {
+    const t = track.current;
+    const s = stage.current;
+    if (!t || !s || !window.matchMedia(PIN).matches) return null;
+    const top = parseFloat(getComputedStyle(s).top) || 0;
+    return { start: t.getBoundingClientRect().top + window.scrollY - top, length: t.offsetHeight - s.offsetHeight };
+  };
+
+  useEffect(() => {
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const r = span();
+      if (!r || r.length <= 0) return;
+      const at = Math.min(1, Math.max(0, (window.scrollY - r.start) / r.length)) * items.length;
+      setActive(Math.min(items.length - 1, Math.floor(at)));
+    };
+    const onScroll = () => {
+      raf ||= requestAnimationFrame(read);
+    };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [items.length]);
+
+  /** Scroll to a product's turn; where nothing pins, just show it. */
+  const pick = (i: number) => {
+    const r = span();
+    if (!r) return setActive(i);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: r.start + (r.length * (i + 0.5)) / items.length, behavior: smooth ? "smooth" : "auto" });
+  };
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
-      {/* the index */}
-      <ol className="border-t border-[#0b0f19]/[0.08]">
-        {items.map((p, i) => {
-          const on = i === active;
-          return (
-            <li key={p.name} className="border-b border-[#0b0f19]/[0.08]">
-              <a
-                href={p.page ?? p.href}
-                {...(p.page ? {} : { target: "_blank", rel: "noopener" })}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                className="group grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-baseline gap-x-3 py-5 outline-none focus-visible:bg-white/60"
-              >
-                <span className={`font-urbanist text-[12px] font-semibold tabular-nums transition-colors ${on ? "text-ink" : "text-ink-dim"}`}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="min-w-0">
-                  <span className={`font-display block text-[22px] font-bold leading-tight tracking-[-0.025em] text-ink transition-colors sm:text-[26px] ${on ? "" : "lg:text-ink/40 lg:group-hover:text-ink"}`}>
-                    {p.name}
-                  </span>
-                  <span className={`mt-1 block font-urbanist text-[13px] text-ink-dim transition-colors lg:truncate ${on ? "" : "lg:text-ink-dim/70"}`}>
-                    {p.line ?? host(p.href)}
-                  </span>
-                </span>
-                <ArrowUpRight
-                  size={18}
-                  strokeWidth={1.7}
-                  aria-hidden
-                  className={`self-center text-ink transition-[transform,color] duration-300 ${on ? "" : "lg:-translate-x-1 lg:text-ink/25 lg:group-hover:translate-x-0 lg:group-hover:text-ink"}`}
-                />
-              </a>
-            </li>
-          );
-        })}
-      </ol>
+    /* the tall track is the scrolling room; the stage inside it (title and card) stays put */
+    <div ref={track} className="[@media(min-width:1024px)_and_(min-height:740px)]:h-[var(--track)]" style={{ "--track": `calc(640px + ${items.length * STEP}vh)` } as CSSProperties}>
+      <div ref={stage} className="[@media(min-width:1024px)_and_(min-height:740px)]:sticky [@media(min-width:1024px)_and_(min-height:740px)]:top-[max(96px,calc(50vh-320px))]">
+        {/* its own wrapper: the header comes from the server and would otherwise ask for a key */}
+        <div>{header}</div>
 
-      {/* the screen (desktop only: on phones the list alone reads better) */}
-      <div className="hidden lg:block">
-        <div className="sticky top-28">
-          <div className="overflow-hidden rounded-[24px] border border-[#0b0f19]/[0.07] bg-white">
-            <div className="flex items-center justify-between gap-4 border-b border-[#0b0f19]/[0.06] px-5 py-3.5">
-              <div className="flex min-w-0 items-center gap-2.5 font-urbanist text-[13px]">
-                <span className="font-semibold text-ink">{a.name}</span>
-                {a.category && <span className="truncate text-ink-dim">{a.category}</span>}
-                {a.stage && STAGE_NAME[a.stage] && (
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-ink-dim">
-                    <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: STAGE_DOT[a.stage] }} />
-                    {STAGE_NAME[a.stage]}
-                  </span>
-                )}
-              </div>
-              <span className="shrink-0 font-urbanist text-[12px] text-ink-dim">{host(a.href)}</span>
-            </div>
-            <div className="relative aspect-[16/10] bg-[#f6f5f3]">
-              {items.map((p, i) =>
-                p.image ? (
-                  <Image
-                    key={p.name}
-                    src={p.image}
-                    alt={`${p.name} screen`}
-                    fill
-                    sizes="(min-width: 1024px) 720px, 0px"
-                    className={`object-cover object-left-top transition-opacity duration-500 ${i === active ? "opacity-100" : "opacity-0"}`}
-                  />
-                ) : null,
-              )}
-              {!a.image && (
-                <div className="absolute inset-0 grid place-items-center">
-                  <div className="text-center">
-                    <p className="font-urbanist text-[56px] font-bold leading-none tracking-[-0.04em] text-ink">{a.name}</p>
-                    <p className="mt-3 font-urbanist text-[14px] text-ink-dim">{host(a.href)}</p>
-                  </div>
+        {/* phones and tablets: one card each */}
+        <ul className="mt-10 space-y-5 lg:hidden">
+          {items.map((p, i) => (
+            <li key={p.title}>
+              <Reveal className={CARD}>
+                <div className="h-[280px] sm:h-[420px]">
+                  <Media items={[items[i]]} active={0} />
                 </div>
-              )}
-            </div>
-            <div className="flex items-end justify-between gap-4 px-5 py-4">
-              <dl className="flex min-w-0 gap-7">
-                {(a.facts ?? []).map((f) => (
-                  <div key={f.label} className="flex flex-col-reverse">
-                    <dt className="mt-1 font-urbanist text-[11.5px] text-ink-dim">{f.label}</dt>
-                    <dd className="font-urbanist text-[19px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex shrink-0 items-center gap-2">
-                {a.page && (
-                  <Link href={a.page} className="rounded-full border border-[#0b0f19]/10 px-4 py-2 font-urbanist text-[12.5px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]">
-                    Details
-                  </Link>
-                )}
-                <a href={a.href} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full bg-[#0b0f19] px-4 py-2 font-urbanist text-[12.5px] font-semibold text-white transition-colors hover:bg-[#1f2433]">
-                  Visit site
-                  <ArrowUpRight size={13} strokeWidth={2} aria-hidden />
-                </a>
-              </div>
-            </div>
+                <div className="flex flex-col p-4 sm:p-6">
+                  <h3 className="mb-4 flex items-center gap-3">
+                    <Mark p={p} />
+                    <span className="font-urbanist text-[17px] font-semibold text-ink">{p.title}</span>
+                    <span className="ml-auto font-urbanist text-[12px] text-ink-dim">{p.stage ?? p.kind}</span>
+                  </h3>
+                  <Story p={p} />
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+
+        {/* desktop: one card, the products on the left, the active one's screen on the right */}
+        <div className={`mt-6 hidden lg:block ${CARD}`}>
+          <div className="grid h-[530px] grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3">
+            <ul className="flex flex-col justify-center px-3">
+              {items.map((p, i) => {
+                const on = i === active;
+                return (
+                  <li key={p.title} className="border-b border-[#0b0f19]/[0.07] px-2 last:border-b-0">
+                    <h3>
+                      <button type="button" aria-expanded={on} onClick={() => pick(i)} className="group flex w-full items-center gap-3 py-3 text-left">
+                        <Mark p={p} />
+                        <span className={`font-urbanist text-[17px] font-semibold transition-colors group-hover:text-ink ${on ? "text-ink" : "text-ink-dim"}`}>{p.title}</span>
+                        <span className="ml-auto font-urbanist text-[12px] text-ink-dim">{p.stage ?? p.kind}</span>
+                      </button>
+                    </h3>
+                    <div className={`grid transition-[grid-template-rows,visibility] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${on ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]"}`}>
+                      <div className="overflow-hidden">
+                        <div className="flex flex-col pb-4 pt-1">
+                          <Story p={p} />
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <Media items={items} active={active} />
           </div>
         </div>
       </div>
