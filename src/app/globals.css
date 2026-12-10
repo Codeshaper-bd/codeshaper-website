@@ -1567,8 +1567,6 @@ a.svc-card:hover .mega-icon-tile {
 @media (prefers-reduced-motion: reduce) { .la-ribbon, .la-burst { animation: none; } }
 /* own layers for the two moving backdrops, so they never repaint the card */
 .la-ribbon, .la-burst { will-change: transform; }
-/* every looping mockup in the services bento pauses while it is off screen */
-.svc-bento[data-anim="off"] *, .svc-bento[data-anim="off"] *::after { animation-play-state: paused !important; }
 
 
 
