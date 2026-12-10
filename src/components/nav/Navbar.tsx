@@ -4,6 +4,7 @@ import MarkSvg from "@/components/brand/MarkSvg";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import * as Nav from "@radix-ui/react-navigation-menu";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { HEADER_BUTTON, HEADER_ITEMS, type MenuLink } from "@/lib/navigation";
@@ -69,14 +70,18 @@ const DOCK_MIN_SCROLL = 160; // never dock while the top bar could still be on s
 const DOCK_AT = 0.35; // dock once the hero's bottom passes 35% of the viewport
 
 const triggerCls =
-  "group relative z-[1] flex select-none items-center gap-1 rounded-full px-3.5 py-[7px] font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-colors hover:text-ink focus-visible:bg-white/70 focus-visible:text-ink data-[state=open]:text-ink";
+  "group relative z-[1] flex select-none items-center gap-1 rounded-full px-3.5 py-[7px] font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-colors hover:text-ink focus-visible:bg-white/70 focus-visible:text-ink data-[state=open]:text-ink data-[current]:bg-white/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
 const dockTriggerCls =
-  "group flex select-none items-center gap-1 rounded-full px-3.5 py-2 font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-[background-color,box-shadow,color] duration-200 hover:bg-white/75 hover:text-ink hover:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] focus-visible:bg-white/75 focus-visible:text-ink data-[state=open]:bg-white/80 data-[state=open]:text-ink data-[state=open]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
+  "group flex select-none items-center gap-1 rounded-full px-3.5 py-2 font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-[background-color,box-shadow,color] duration-200 hover:bg-white/75 hover:text-ink hover:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] focus-visible:bg-white/75 focus-visible:text-ink data-[state=open]:bg-white/80 data-[state=open]:text-ink data-[state=open]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] data-[current]:bg-white/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
 
 type Mode = "top" | "dock";
 type Phase = "idle" | "entering" | "leaving";
 
+/** Is the visitor on this link's page, or one under it? */
+const within = (path: string, href: string) => href !== "/" && (path === href || path.startsWith(`${href}/`));
+
 export default function Navbar() {
+  const pathname = usePathname() ?? "/";
   const [mode, setMode] = useState<Mode>("top");
   const [phase, setPhase] = useState<Phase>("idle");
   const [openValue, setOpenValue] = useState("");
@@ -325,12 +330,12 @@ export default function Navbar() {
               <Nav.Root value={openValue} onValueChange={setOpenValue} onPointerEnter={preloadMenus} onFocus={preloadMenus}>
                 <Nav.List className={`flex items-center ${docked ? "gap-0.5" : "gap-0.5"}`}>
                   {HEADER_ITEMS.map((it, i) => {
-                    if (it.type === "group") return <DropdownItem key={i} id={it.label.toLowerCase().replace(/[^a-z0-9]+/g, "-") || `group-${i}`} label={it.label} links={it.links} docked={docked} triggerClassName={tc} order={2 + i} />;
+                    if (it.type === "group") return <DropdownItem key={i} current={it.links.some((l) => within(pathname, l.href))} id={it.label.toLowerCase().replace(/[^a-z0-9]+/g, "-") || `group-${i}`} label={it.label} links={it.links} docked={docked} triggerClassName={tc} order={2 + i} />;
                     if (it.type === "link")
                       return (
                         <Nav.Item key={i} {...item(2 + i)}>
-                          <Nav.Link asChild>
-                            <Link href={it.href} className={tc}>
+                          <Nav.Link asChild active={within(pathname, it.href)}>
+                            <Link href={it.href} className={tc} data-current={within(pathname, it.href) || undefined}>
                               {it.label}
                             </Link>
                           </Nav.Link>
@@ -338,7 +343,7 @@ export default function Navbar() {
                       );
                     return (
                       <Nav.Item key={i} value={it.type} {...item(2 + i)}>
-                        <Nav.Trigger className={tc}>
+                        <Nav.Trigger className={tc} data-current={within(pathname, `/${it.type}`) || undefined}>
                           {it.label}
                           <ChevronDown
                             size={13}
@@ -408,6 +413,7 @@ function DropdownItem({
   docked,
   triggerClassName,
   order,
+  current,
 }: {
   id: string;
   label: string;
@@ -415,6 +421,7 @@ function DropdownItem({
   docked: boolean;
   triggerClassName: string;
   order: number;
+  current: boolean;
 }) {
   return (
     <Nav.Item
@@ -422,7 +429,7 @@ function DropdownItem({
       className={`relative ${docked ? "dock-item" : ""}`}
       style={docked ? ({ "--i": order } as CSSProperties) : undefined}
     >
-      <Nav.Trigger className={triggerClassName}>
+      <Nav.Trigger className={triggerClassName} data-current={current || undefined}>
         {label}
         <ChevronDown
           size={13}

@@ -1,7 +1,7 @@
 /* How blocks look. The website uses this same file, so the editor shows the real thing. */
 .pb { --pb-ink: #1d1b33; --pb-dim: #5d5a75; --pb-violet: #615fff; --pb-line: rgb(38 32 90 / .12); --pb-soft: #f5f4fd; font-size: 1.0625rem; line-height: 1.75; color: var(--pb-ink); }
 .pb > * + *, .pb :is(.pb-section, .pb-column, .pb-card > div, .pb-step, .pb-callout, .pb-toggleBody, blockquote, td, th, li) > * + * { margin-top: 1.1em; }
-.pb :is(h2, h3, h4) { font-family: 'Urbanist Variable', Urbanist, Inter, sans-serif; font-weight: 700; line-height: 1.2; letter-spacing: -.018em; text-wrap: balance; }
+.pb :is(h2, h3, h4) { font-family: 'Urbanist Variable', Urbanist, 'DM Sans', sans-serif; font-weight: 700; line-height: 1.2; letter-spacing: -.018em; text-wrap: balance; }
 .pb h2 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.05rem); } .pb h3 { font-size: 1.32rem; } .pb h4 { font-size: 1.1rem; }
 .pb > * + h2 { margin-top: 1.9em; } .pb > * + h3 { margin-top: 1.6em; } .pb :is(h2, h3, h4) + * { margin-top: .6em !important; }
 .pb a:not(.pb-link):not(.pb-button a) { color: #4f46e5; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -42,7 +42,7 @@
 @media (max-width: 719px) { .pb :is(.pb-columns, .pb-cards) { grid-template-columns: minmax(0, 1fr) !important; } .pb .pb-image { width: 100% !important; } .pb :is(.pb-gallery, .pb-gallery-grid) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } .pb .pb-section { --p: 1.4rem; } }
 
 /* website only: the fonts this site loads */
-.pb { font-family: var(--font-inter, Inter), sans-serif; }
+.pb { font-family: var(--font-body, 'DM Sans'), sans-serif; }
 .pb :is(h2, h3, h4) { font-family: var(--font-urbanist, Urbanist), sans-serif; scroll-margin-top: 7rem; }
 .pb details.pb-toggle > summary { list-style: none; display: flex; justify-content: space-between; gap: 1rem; } .pb details.pb-toggle > summary::-webkit-details-marker { display: none; } .pb details.pb-toggle > summary::after { content: '+'; font-size: 1.3em; line-height: 1; color: var(--pb-violet); transition: transform .2s; } .pb details.pb-toggle[open] > summary::after { transform: rotate(45deg); }
 .pb .pb-section[data-width=wide] { margin-inline: max(-6rem, calc(50% - 50vw + 1rem)); } .pb .pb-section[data-width=full] { margin-inline: calc(50% - 50vw + .75rem); border-radius: 32px; }

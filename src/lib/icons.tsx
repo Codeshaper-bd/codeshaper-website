@@ -68,6 +68,13 @@ import {
   Cpu,
   HeartPulse,
   Bitcoin,
+  Fuel,
+  Sun,
+  Factory,
+  Ship,
+  HardHat,
+  Sprout,
+  Car,
   type LucideIcon,
 } from "lucide-react";
 
@@ -148,6 +155,13 @@ export const ICONS: Record<string, LucideIcon> = {
   search: Search,
   cpu: Cpu,
   "heart-pulse": HeartPulse,
+  fuel: Fuel,
+  sun: Sun,
+  factory: Factory,
+  ship: Ship,
+  "hard-hat": HardHat,
+  sprout: Sprout,
+  car: Car,
   bitcoin: Bitcoin,
 };
 

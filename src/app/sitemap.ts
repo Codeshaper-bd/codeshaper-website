@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { SERVICE_GROUPS, SERVICES, ENGAGEMENT_MODELS, servicePath } from "@/data/services";
 import { BLOG_POSTS } from "@/lib/blog";
 import blog from "@/content/blog.json";
 import { AUTHORS } from "@/lib/authors";
-import { PRODUCTS } from "@/lib/products";
+import { PRODUCTS, ownSite } from "@/lib/products";
 import { PAGES } from "@/lib/pages";
 import { mainPage } from "@/lib/mainPages";
 import { CASE_STUDIES } from "@/lib/caseStudies";
@@ -67,7 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.6,
   }));
 
-  const industryRoutes: MetadataRoute.Sitemap = INDUSTRIES.map((ind) => ({
+  const industryRoutes: MetadataRoute.Sitemap = ALL_INDUSTRIES.map((ind) => ({
     url: `${SITE_URL}${ind.href}`,
     lastModified: now,
     changeFrequency: "monthly",
@@ -83,7 +83,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const more = [
     ...(PRODUCTS.length ? ["/products"] : []),
-    ...PRODUCTS.filter((p) => !p.seo?.noindex).map((p) => `/products/${p.slug}`),
+    ...PRODUCTS.filter((p) => !p.seo?.noindex && !ownSite(p)).map((p) => `/products/${p.slug}`),
     ...PAGES.filter((p) => !p.seo?.noindex).map((p) => p.path),
     ...blog.categories.map((c) => `/blog/category/${c.slug}`),
     ...AUTHORS.map((a) => `/blog/author/${a.slug}`),

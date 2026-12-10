@@ -13,7 +13,7 @@ export type Badge = { title: string; text?: string; href?: string };
 
 /** Which recognised badge this is, from its words (so the CMS needs no extra field). */
 type Kind = "clutch" | "openai" | "google" | "envato" | "upwork" | "other";
-const kindOf = (b: Badge): Kind => {
+export const kindOf = (b: Badge): Kind => {
   const t = `${b.title} ${b.text ?? ""}`.toLowerCase();
   if (t.includes("clutch")) return "clutch";
   if (t.includes("openai")) return "openai";
@@ -25,7 +25,7 @@ const kindOf = (b: Badge): Kind => {
 /** Review platforms get the five stars the owner's badges show. */
 const STARRED: Kind[] = ["google", "envato"];
 
-function BadgeVisual({ kind }: { kind: Kind }) {
+export function BadgeVisual({ kind }: { kind: Kind }) {
   if (kind === "clutch")
     // the official Clutch award artwork supplied by the owner
     return <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={60} height={64} style={{ width: 30, height: 32 }} className="shrink-0 object-contain" />;

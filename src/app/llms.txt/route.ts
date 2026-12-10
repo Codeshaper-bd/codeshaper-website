@@ -1,6 +1,6 @@
 import { SITE_URL, SITE_NAME } from "@/lib/site";
 import { SERVICE_GROUPS, ENGAGEMENT_MODELS, groupDescriptor, servicePath } from "@/data/services";
-import { INDUSTRIES } from "@/lib/navigation";
+import { ALL_INDUSTRIES } from "@/lib/navigation";
 import { LLMS_EXTRA, LLMS_FACTS, LLMS_SUMMARY } from "@/lib/llms";
 
 /**
@@ -27,7 +27,7 @@ export function GET() {
     "",
     "## Industries",
     "",
-    ...INDUSTRIES.map((i) => line(i.label, i.href, i.desc)),
+    ...ALL_INDUSTRIES.map((i) => line(i.label, i.href, i.desc)),
     "",
     "## How we engage",
     "",
@@ -36,6 +36,7 @@ export function GET() {
     "## Company",
     "",
     line("Case studies", "/case-studies", "client projects and outcomes"),
+    line("Client reviews", "/reviews", "what clients say about us, word for word"),
     line("Blog", "/blog", "articles on AI, software and product"),
     line("About", "/company/about"),
     line("Contact", "/contact", "start a project or book a call"),

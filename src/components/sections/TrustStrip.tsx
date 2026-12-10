@@ -29,51 +29,50 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  * the name alone. Never an invented mark. `wordmark`: the logo already
  * spells the name, so the name is not repeated.
  */
-type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; nw?: number; h?: number; wordmark?: boolean; textmark?: string };
+type Client = { name: string; industry: string; icon?: IconType | (() => React.ReactElement); color?: string; size?: number; nudge?: number; img?: string; w?: number; nw?: number; wordmark?: boolean; textmark?: string };
 
 /**
  * The clients with the logos the owner supplied (26 Nov 2026), each a full
- * wordmark: `nw` is the file's natural width (every file is 128px tall) and
- * `h` the height it shows at, tuned so the marks weigh the same side by side.
+ * wordmark: `nw` is the file's natural width (every file is 128px tall).
  * They stay the fallback for the CMS list (matched by name).
  */
-const logo = (name: string, industry: string, file: string, nw: number, h = 28): Client => ({ name, industry, img: `/media/clients/logo-${file}.png`, nw, h, wordmark: true });
+const logo = (name: string, industry: string, file: string, nw: number): Client => ({ name, industry, img: `/media/clients/logo-${file}.png`, nw, wordmark: true });
 
-/** Shrinks every supplied logo together (owner asked for them a little smaller, 26 Nov 2026). */
-const LOGO_SCALE = 0.8;
+/** Every logo shows at this height (owner, 10 Dec 2026). */
+const LOGO_HEIGHT = 18;
 
 const ROWS: Client[][] = [
   [
-    logo("Desh Group", "Conglomerate", "desh-group", 584, 30),
+    logo("Desh Group", "Conglomerate", "desh-group", 584),
     logo("Microsoft", "Technology", "microsoft", 604),
-    logo("Quality Feeds Limited", "Agro & food", "quality-feeds", 756, 30),
-    logo("Q Hotel Dhaka", "Hospitality", "q-hotel-dhaka", 724, 28),
-    logo("Elite Capital Group", "FinTech", "elite-capital", 536, 34),
-    logo("Essentialist", "Travel", "essentialist", 1080, 20),
-    logo("Webflow", "SaaS", "webflow", 764, 26),
-    logo("Lexa Shield", "Security", "lexa-shield", 712, 30),
+    logo("Quality Feeds Limited", "Agro & food", "quality-feeds", 756),
+    logo("Q Hotel Dhaka", "Hospitality", "q-hotel-dhaka", 724),
+    logo("Elite Capital Group", "FinTech", "elite-capital", 536),
+    logo("Essentialist", "Travel", "essentialist", 1080),
+    logo("Webflow", "SaaS", "webflow", 764),
+    logo("Lexa Shield", "Security", "lexa-shield", 712),
   ],
   [
-    logo("Shinest Group", "Apparel", "shinest", 728, 28),
-    logo("Fiverr", "Marketplace", "fiverr", 428, 26),
-    logo("Quinta dos Vales", "Hospitality", "quinta-dos-vales", 1004, 24),
-    logo("Envato", "Marketplace", "envato", 560, 28),
-    logo("DTech Corporation", "Technology", "dtech", 340, 40),
-    logo("MYTH LIFESTYLE", "Fashion", "myth", 280, 38),
-    logo("Upwork", "Marketplace", "upwork", 412, 30),
+    logo("Shinest Group", "Apparel", "shinest", 728),
+    logo("Fiverr", "Marketplace", "fiverr", 428),
+    logo("Quinta dos Vales", "Hospitality", "quinta-dos-vales", 1004),
+    logo("Envato", "Marketplace", "envato", 560),
+    logo("DTech Corporation", "Technology", "dtech", 340),
+    logo("MYTH LIFESTYLE", "Fashion", "myth", 280),
+    logo("Upwork", "Marketplace", "upwork", 412),
   ],
   [
-    logo("Framer", "Design tools", "framer", 476, 26),
-    logo("Fennec", "eCommerce", "fennec", 776, 26),
-    logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212, 26),
-    logo("Astrica Trading", "Trading", "astrica", 668, 34),
-    logo("Regray Stone", "Real estate", "regray-stone", 1000, 22),
-    logo("Banizo", "SaaS", "banizo", 532, 30),
+    logo("Framer", "Design tools", "framer", 476),
+    logo("Fennec", "eCommerce", "fennec", 776),
+    logo("Super Oil Refinery", "Energy", "super-oil-refinery", 1212),
+    logo("Astrica Trading", "Trading", "astrica", 668),
+    logo("Regray Stone", "Real estate", "regray-stone", 1000),
+    logo("Banizo", "SaaS", "banizo", 532),
   ],
 ];
 
 /**
- * The strip: CMS › Settings › Clients and figures › Clients, in that order (owner, 25 Nov 2026).
+ * The strip: CMS › Settings › Clients and figures › Clients, shown alphabetically by name (owner, 10 Dec 2026).
  * A client without its own logo keeps the built-in mark of the same name, else shows the name.
  */
 const BUILT = new Map(ROWS.flat().map((c) => [c.name.toLowerCase(), c]));
@@ -84,6 +83,15 @@ const CLIENTS: Client[] = SITE.proof?.clients?.length
       return b ? { ...b, name: c.name, industry: c.industry ?? b.industry } : { name: c.name, industry: c.industry ?? "" };
     })
   : ROWS.flat();
+
+const SORTED_CLIENTS = [...CLIENTS].sort((a, b) => a.name.localeCompare(b.name, "en", { sensitivity: "base" }));
+
+/** Desktop rows, as in the owner's reference: 5 / 6 / 6 / 4. Clients added later go in further rows of 6. */
+const ROW_SIZES = [5, 6, 6, 4];
+const CLIENT_ROWS: Client[][] = [];
+for (let start = 0; start < SORTED_CLIENTS.length; start += CLIENT_ROWS[CLIENT_ROWS.length - 1].length) {
+  CLIENT_ROWS.push(SORTED_CLIENTS.slice(start, start + (ROW_SIZES[CLIENT_ROWS.length] ?? 6)));
+}
 
 const TINTS = {
   violet: "bg-[#f1eeff] text-[#4b3fb8] border-[#5b4fd6]/15", // technology, SaaS, design
@@ -112,15 +120,15 @@ const INDUSTRY_TINT: Record<string, keyof typeof TINTS> = {
   "Real estate": "amber",
 };
 
-function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, h, wordmark, textmark }: Client) {
+function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, wordmark, textmark }: Client) {
   const hasLogo = Boolean(Icon || img);
   return (
-    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:gap-3 sm:py-2.5 sm:pl-3 sm:pr-3.5 transition-transform duration-300 hover:-translate-y-0.5">
+    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:h-[50px] sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100">
       {img ? (
-        nw && h ? (
-        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((h * LOGO_SCALE * nw) / 128), height: Math.round(h * LOGO_SCALE) }} className="shrink-0 object-contain" />
+        nw ? (
+        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((LOGO_HEIGHT * nw) / 128), height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       ) : (
-        <Image src={img} alt="" width={(w ?? 32) * 2} height={wordmark ? 64 : 56} style={{ width: w, height: wordmark ? 32 : 28 }} className="shrink-0 object-contain" />
+        <Image src={img} alt="" width={(w ?? 32) * 2} height={LOGO_HEIGHT * 2} style={{ width: w, height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       )
       ) : Icon ? (
         <span className="grid h-7 shrink-0 place-items-center" style={{ color, minWidth: 28, transform: nudge ? `translateY(${nudge}px)` : undefined }}>
@@ -128,7 +136,7 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
         </span>
       ) : null}
       {textmark && (
-        <span className="text-[15px] font-extrabold uppercase tracking-[0.02em]" style={{ color: textmark, fontFamily: "var(--font-hero), sans-serif" }}>
+        <span className="text-[15px] font-extrabold uppercase tracking-[0.02em]" style={{ color: textmark, fontFamily: "var(--font-body), sans-serif" }}>
           {name}
         </span>
       )}
@@ -139,34 +147,40 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
   );
 }
 
-export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
+/** `compact`: tighter spacing (industry pages). `bare`: the logos only (industries list). */
+export default function TrustStrip({ copy, compact, bare }: { copy?: CopyOf<"trustStrip">; compact?: boolean; bare?: boolean }) {
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
-      aria-labelledby="clients-heading"
-      className="theme-light relative overflow-clip bg-gradient-to-b from-white to-light-surface py-16 font-urbanist lg:py-24"
+      aria-labelledby={bare ? undefined : "clients-heading"}
+      aria-label={bare ? "Clients" : undefined}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-white to-light-surface py-16 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
-        <Reveal>
+        {!bare && <Reveal>
           <h2
             id="clients-heading"
-            className="mx-auto max-w-[34ch] text-balance text-center text-[48px] font-semibold leading-snug tracking-[-0.01em] text-ink"
+            className="mx-auto max-w-none text-balance text-center text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink"
           >
-            {c.title} <span className="text-ink-dim">{c.titleDim}</span>
+            {c.title} <span className="block text-ink-dim">{c.titleDim}</span>
           </h2>
-        </Reveal>
+        </Reveal>}
 
         <Reveal delay={100}>
-          {/* every client at once, static (owner: no moving carousel); rows wrap and stay centred */}
-          <ul aria-label="Clients" className="mx-auto mt-8 flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-16 sm:gap-y-8 lg:mt-12">
-            {CLIENTS.map((c) => (
-              <Wordmark key={c.name} {...c} />
+          {/* every client at once, static (owner: no moving carousel); set rows on wide screens, free wrapping below */}
+          <div className={`mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 xl:flex-col ${bare ? "" : "mt-8 lg:mt-12"}`}>
+            {CLIENT_ROWS.map((row, i) => (
+              <ul key={row[0].name} aria-label={`Clients, row ${i + 1}`} className="contents xl:flex xl:items-center xl:justify-center xl:gap-x-11">
+                {row.map((c) => (
+                  <Wordmark key={c.name} {...c} />
+                ))}
+              </ul>
             ))}
-          </ul>
+          </div>
         </Reveal>
 
-        <Reveal delay={160}>
+        {!bare && <Reveal delay={160}>
           <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-2 rounded-full border border-[#0b0f19]/[0.07] bg-white/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10">
             <Globe2 size={14} aria-hidden className="shrink-0 text-[#5b4fd6]" />
             <span>
@@ -174,7 +188,7 @@ export default function TrustStrip({ copy }: { copy?: CopyOf<"trustStrip"> }) {
               <span className="hidden sm:inline"> across the Americas, Europe, the Middle East, Africa and Asia-Pacific</span>
             </span>
           </p>
-        </Reveal>
+        </Reveal>}
       </div>
     </section>
   );

@@ -9,7 +9,7 @@ Act as a Senior Product Designer, Visual Design Expert, Art Director, Design Sys
 
 ## The design system you must respect
 - **Feel:** clean white, minimal, premium, factual. Never template-like, never "AI-generated" (no glow blobs, gradient letter tiles, decorative glassmorphism, generic AI art).
-- **Type:** Urbanist for headings/UI, Inter for hero and reading text. Section title 30–36px bold; eyebrow 11px uppercase, 0.28em tracking; body 14.5–15px, line length ≤ 60ch.
+- **Type:** Urbanist for headings/UI, DM Sans for hero and reading text. Section title 30–36px bold; eyebrow 11px uppercase, 0.28em tracking; body 14.5–15px, line length ≤ 60ch.
 - **Colour:** use semantic tokens (`page`, `surface`, `content`, `content-muted`, `border`, `brand`) from chapter 11. The light values are ink `#0b0f19`, secondary `#626873`, page `#f5f4f2`, cards white and indigo brand accent `#615fff` used sparingly. Legacy `aurora-*` utilities are not necessarily brand colours.
 - **Layout:** container 1280px with 16/24/40px gutters; sections 64px/96px vertical padding; homepage sections alternate default page background ↔ white floating card according to `ai/context/decisions.md`; no dark sections; section header = eyebrow + title (+ optional outline button), **no sub-heading**.
 - **Components:** black pill primary button with a rotating arrow chip; outline pill for "see all"; underlined text link for secondary; outline chips with status dots; browser frames for product screens; 4:5 portraits.

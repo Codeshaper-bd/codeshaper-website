@@ -1,7 +1,7 @@
 "use client";
 
 import { REAL_REVIEWS, isShort, youtubeId, type Review } from "@/data/reviews";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from "lucide-react";
@@ -20,69 +20,91 @@ import { homeCopy, type CopyOf } from "@/lib/homeCopy";
  *    click opens the full review in a player (native <dialog>; Esc or a
  *    click outside closes it; focus returns to the card).
  *  · Quote card: for a review without a photo yet (initials, soft wash).
- *  · Swipe / trackpad scroll; arrow buttons page the row and disable at
- *    the ends. Same white rounded panel as Industries.
+ *  · The row is full screen width with fixed-size cards, so a wider screen
+ *    shows more of them. No lift or shadow on hover.
+ *  · A slow, endless marquee (the row is rendered twice to loop), which can
+ *    also be swiped, dragged with the mouse or paged with the arrows. It
+ *    holds still while hovered, focused, touched, off screen or playing a
+ *    video, and never moves by itself under reduced motion.
+ *  · Hover: a circle follows the mouse, reading "Play" on a video and
+ *    "Drag" on the others. No dark overlay.
+ *  · Same white rounded panel as Industries.
  *
  * HONESTY: only reviews marked `real` render in production. Placeholders
- * (Unsplash portraits, invented names, existing site clips) exist only so
- * the layout can be judged in development and carry a "Placeholder" tag.
- * Replace them with real clients' photos/videos and permitted quotes.
+ * ("Example Review" by "John Doe") exist only so the layout can be judged
+ * in development and carry a "Placeholder" tag. Replace them in the CMS
+ * with each client's own permitted quote.
  */
 // the Review type and the real reviews live in data/reviews.ts (shared)
 
+/**
+ * Four soft backgrounds, taken in turn along the row: peach, lavender, mint,
+ * sky. `strong` and `soft` are the wash's two colours, `mark` the quote mark.
+ */
+const TONES = [
+  { strong: "255,162,108", soft: "255,201,112", mark: "#f08a3e" },
+  { strong: "167,139,250", soft: "196,181,253", mark: "#7c5cf0" },
+  { strong: "94,214,170", soft: "167,235,200", mark: "#1f9d6f" },
+  { strong: "110,180,250", soft: "165,214,255", mark: "#2f7fd6" },
+];
+type Tone = (typeof TONES)[number];
+
+/** The wash behind a text card, from its bottom-right corner. */
+const textWash = (t: Tone) => `radial-gradient(90% 70% at 100% 100%, rgba(${t.strong},0.45) 0%, rgba(${t.soft},0.2) 40%, rgba(255,255,255,0) 75%)`;
+/** The same colours, raised and wider: behind a portrait the corner is covered by the person and the scrim. */
+const cutoutWash = (t: Tone) => `radial-gradient(130% 85% at 100% 55%, rgba(${t.strong},0.75) 0%, rgba(${t.soft},0.45) 45%, rgba(255,255,255,0) 85%)`;
+const CUTOUTS = "/media/reviews/cutouts/";
+
+/** PLACEHOLDERS (development only): owner-supplied cut-out portraits with made-up details. */
+const DUMMY: Review[] = (
+  [
+    ["alcir-santos-neto", "Alex Sample", "Founder", "Example Co", "They turned a rough idea into a product we were proud to ship."],
+    ["asive-chowdhury", "Sam Sample", "CEO", "Sample Labs", "They spotted problems in our process before we even asked."],
+    ["blake-rice", "Jordan Sample", "Product Lead", "Demo Studio", "They understood what we needed and kept things simple."],
+    ["brandon-rogers", "Taylor Sample", "COO", "Acme Inc", "We would happily work with this team again."],
+    ["daan-debie-venis", "Casey Sample", "Head of Operations", "Placeholder Ltd", "Fast, thoughtful and easy to work with from kickoff to launch."],
+    ["dante-alvarez", "Morgan Sample", "Marketing Manager", "Example Co", "The work was delivered on time and the quality was excellent."],
+    ["dr-saiful-khandaker", "Riley Sample", "Founder", "Sample Labs", "The new site is quicker, cleaner and much easier to update."],
+    ["godwin-temisa", "Jamie Sample", "CEO", "Demo Studio", "Clear communication every week and no surprises at handover."],
+    ["harpreet-singh", "Avery Sample", "Product Lead", "Acme Inc", "Our whole team finally uses one tool, and they actually like it."],
+    ["jason-carayanniotis", "Quinn Sample", "COO", "Placeholder Ltd", "A reliable partner who treats our product like their own."],
+    ["jasraz-khan", "Alex Example", "Head of Operations", "Example Co", "They turned a rough idea into a product we were proud to ship."],
+    ["jesper-ekmann", "Sam Example", "Marketing Manager", "Sample Labs", "They spotted problems in our process before we even asked."],
+    ["joan-roca", "Jordan Example", "Founder", "Demo Studio", "They understood what we needed and kept things simple."],
+    ["john-einarson", "Taylor Example", "CEO", "Acme Inc", "We would happily work with this team again."],
+    ["laurent-minguez", "Casey Example", "Product Lead", "Placeholder Ltd", "Fast, thoughtful and easy to work with from kickoff to launch."],
+    ["lavi-hendin", "Morgan Example", "COO", "Example Co", "The work was delivered on time and the quality was excellent."],
+    ["ludovic-pierrat", "Riley Example", "Head of Operations", "Sample Labs", "The new site is quicker, cleaner and much easier to update."],
+    ["md-shohidul-islam-robin", "Jamie Example", "Marketing Manager", "Demo Studio", "Clear communication every week and no surprises at handover."],
+    ["nishant-manocha", "Avery Example", "Founder", "Acme Inc", "Our whole team finally uses one tool, and they actually like it."],
+    ["noella-carvalho", "Quinn Example", "CEO", "Placeholder Ltd", "A reliable partner who treats our product like their own."],
+    ["orgito-baraj", "Alex Placeholder", "Product Lead", "Example Co", "They turned a rough idea into a product we were proud to ship."],
+    ["roderick-frizzelle", "Sam Placeholder", "COO", "Sample Labs", "They spotted problems in our process before we even asked."],
+    ["remi-corson", "Jordan Placeholder", "Head of Operations", "Demo Studio", "They understood what we needed and kept things simple."],
+    ["saleh-shahen", "Taylor Placeholder", "Marketing Manager", "Acme Inc", "We would happily work with this team again."],
+    ["sefat-chowdhury", "Casey Placeholder", "Founder", "Placeholder Ltd", "Fast, thoughtful and easy to work with from kickoff to launch."],
+    ["stijn-heida", "Morgan Placeholder", "CEO", "Example Co", "The work was delivered on time and the quality was excellent."],
+    ["sydney-liu", "Riley Placeholder", "Product Lead", "Sample Labs", "The new site is quicker, cleaner and much easier to update."],
+    ["vishal-desh", "Jamie Placeholder", "COO", "Demo Studio", "Clear communication every week and no surprises at handover."],
+    ["yvonne-kuchta", "Avery Placeholder", "Head of Operations", "Acme Inc", "Our whole team finally uses one tool, and they actually like it."],
+    ["zunayed-evan", "Quinn Placeholder", "Marketing Manager", "Placeholder Ltd", "A reliable partner who treats our product like their own."],
+  ] as const
+).map(([file, name, role, company, quote]) => ({ real: false, name, role, company, quote, photo: `${CUTOUTS}${file}.png` }));
+
+/** Real reviews (data/reviews.ts), shown as text cards. */
+const REAL: Review[] = REAL_REVIEWS.map((r) => ({ ...r, photo: undefined }));
+
+/** Three portraits, then a real review. */
 const ALL: Review[] = [
-  // REAL (quoted word for word): data/reviews.ts
-  ...REAL_REVIEWS,
-  // PLACEHOLDERS (development only)
-  {
-    real: false,
-    quote: "They turned a vague brief into a product we were genuinely proud to ship.",
-    name: "Mia Chen",
-    role: "Product Lead",
-    company: "Northbridge",
-    market: "Canada",
-    photo: "/media/reviews/placeholder-1.jpg",
-    video: { src: "/media/about-team.mp4", duration: "2:14" },
-  },
-  {
-    real: false,
-    quote: "Clear communication every single week. No surprises at handover.",
-    name: "Daniel Novak",
-    role: "CEO",
-    company: "Halcyon",
-    photo: "/media/reviews/placeholder-4.jpg",
-    video: { src: "/media/case-fintech.mp4", duration: "1:32" },
-  },
-  {
-    real: false,
-    quote: "Fast, thoughtful and easy to work with from kickoff to launch.",
-    name: "Sara Haddad",
-    role: "Founder",
-    company: "Driftwood",
-    photo: "/media/reviews/placeholder-3.jpg",
-  },
-  {
-    real: false,
-    quote: "They caught issues in our process we hadn't even thought to ask about.",
-    name: "Leo Marin",
-    role: "COO",
-    company: "Fieldstone",
-    market: "Spain",
-    photo: "/media/reviews/placeholder-5.jpg",
-    video: { src: "/media/case-commerce.mp4", duration: "1:05" },
-  },
-  {
-    real: false,
-    quote: "Our team finally has one product everyone actually uses.",
-    name: "Rafiq Ahmed",
-    role: "Head of Operations",
-    company: "Brightline",
-    photo: "/media/reviews/placeholder-2.jpg",
-  },
+  ...DUMMY.flatMap((d, i) => (i % 3 === 2 && REAL[(i - 2) / 3] ? [d, REAL[(i - 2) / 3]] : [d])),
+  ...REAL.slice(Math.floor(DUMMY.length / 3)),
 ];
 
 const REVIEWS = process.env.NODE_ENV === "production" ? ALL.filter((r) => r.real) : ALL;
 const GAP = 16;
+const SPEED = 30; // marquee, px per second
+const GLIDE_MS = 900;
+const easeInOut = (p: number) => (1 - Math.cos(Math.PI * p)) / 2; // sine: no sharp middle
 const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
 
 function Tag({ r }: { r: Review }) {
@@ -94,7 +116,7 @@ function Company({ r, dark }: { r: Review; dark?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-urbanist text-[11.5px] font-semibold backdrop-blur-md ${
-        dark ? "border-white/25 bg-black/20 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
+        dark ? "border-white/25 bg-black/45 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
       }`}
     >
       {r.company}
@@ -108,17 +130,42 @@ function Company({ r, dark }: { r: Review; dark?: boolean }) {
   );
 }
 
-function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay: (r: Review, from: HTMLElement) => void }) {
+/** Keeps the drag circle under the mouse (CSS variables, no re-render). */
+function followMouse(e: ReactPointerEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--x", `${e.clientX - box.left}px`);
+  e.currentTarget.style.setProperty("--y", `${e.clientY - box.top}px`);
+}
+
+/** A labelled circle that follows the mouse. */
+function CursorHover({ label }: { label: "Play" | "Drag" }) {
+  return (
+    <>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-[var(--x,50%)] top-[var(--y,50%)] z-20 grid h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 scale-50 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink opacity-0 transition-[opacity,scale] duration-300 group-hover/c:scale-100 group-hover/c:opacity-100 group-focus-visible/c:scale-100 group-focus-visible/c:opacity-100"
+      >
+        {label}
+      </span>
+    </>
+  );
+}
+
+function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: string }; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
+  const cutout = r.photo.startsWith(CUTOUTS); // transparent: needs a backdrop
   const inner = (
     <>
+      {cutout && <span aria-hidden className="absolute inset-0 bg-[#f7f5f2]" style={{ backgroundImage: cutoutWash(tone) }} />}
       <Image
         src={r.photo}
         alt={[r.name, r.role, r.company].filter(Boolean).join(", ")}
         fill
-        sizes="320px"
+        sizes="340px"
         className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/c:scale-[1.05]"
       />
-      <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.9)_0%,rgba(11,15,25,0.55)_32%,rgba(11,15,25,0)_60%)]" />
+      <span aria-hidden className={`absolute inset-0 ${cutout ? "bg-[linear-gradient(to_top,rgba(11,15,25,0.9)_0%,rgba(11,15,25,0.55)_20%,rgba(11,15,25,0)_40%)]" : "bg-[linear-gradient(to_top,rgba(11,15,25,0.9)_0%,rgba(11,15,25,0.55)_32%,rgba(11,15,25,0)_60%)]"}`} />
+      {/* a soft blur behind the words, fading in so it has no edge */}
+      <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] backdrop-blur-md [mask-image:linear-gradient(to_top,black_50%,transparent)]" />
       <span className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
         {r.company && <Company r={r} dark />}
         <Tag r={r} />
@@ -134,10 +181,19 @@ function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay: (r: R
               {[r.role, r.company].filter(Boolean).join(", ")}
             </span>
           </span>
+          {!r.video && r.caseSlug && (
+            <Link
+              href={`/case-studies/${r.caseSlug}`}
+              aria-label={`Read the ${r.company} case study`}
+              className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink transition-transform duration-300 hover:rotate-45"
+            >
+              <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
+            </Link>
+          )}
           {r.video && (
-            <span aria-hidden className="flex shrink-0 items-center gap-2">
+            <span aria-hidden className="flex shrink-0 items-center gap-2 transition-opacity duration-300 group-hover/c:opacity-0">
               <span className="font-urbanist text-[11.5px] font-semibold tabular-nums text-white/80">{r.video.duration}</span>
-              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-[transform,background-color,color] duration-300 group-hover/c:scale-110 group-hover/c:bg-white group-hover/c:text-ink">
+              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl">
                 <span className="absolute inset-0 rounded-full bg-white/25 motion-safe:animate-ping [animation-duration:2.6s]" />
                 <Play size={16} className="relative translate-x-[1.5px] fill-current" />
               </span>
@@ -145,37 +201,39 @@ function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay: (r: R
           )}
         </span>
       </span>
+
+      {(r.video || drag) && <CursorHover label={r.video ? "Play" : "Drag"} />}
     </>
   );
 
   const cls =
-    "group/c relative block h-full w-full overflow-hidden rounded-[24px] bg-[#0b0f19] text-left shadow-[0_1px_2px_rgba(11,15,25,0.06)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_50px_-28px_rgba(11,15,25,0.55)]";
+    "group/c relative block h-full w-full isolate overflow-hidden rounded-[16px] text-left";
   return r.video ? (
-    <button type="button" onClick={(e) => onPlay(r, e.currentTarget)} aria-label={`Play video review from ${r.name} (${r.video.duration})`} className={cls}>
+    <button type="button" onPointerMove={followMouse} onClick={(e) => onPlay(r, e.currentTarget)} aria-label={`Play video review from ${r.name} (${r.video.duration})`} className={`${cls} cursor-none`}>
       {inner}
     </button>
   ) : (
-    <figure className={cls}>{inner}</figure>
+    <figure onPointerMove={followMouse} className={`${cls} ${drag ? "cursor-none" : ""}`}>{inner}</figure>
   );
 }
 
-function QuoteCard({ r }: { r: Review }) {
+function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
   return (
-    <figure className="group/c relative flex h-full flex-col overflow-hidden rounded-[24px] border border-[#0b0f19]/[0.06] bg-[#f7f5f2] p-6 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_50px_-30px_rgba(11,15,25,0.4)]">
+    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] p-6`}>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0"
-        style={{ background: "radial-gradient(90% 70% at 100% 100%, rgba(255,162,108,0.45) 0%, rgba(255,201,112,0.2) 40%, rgba(255,255,255,0) 75%)" }}
+        style={{ background: textWash(tone) }}
       />
       <span className="relative flex items-start justify-between gap-2">
-        <Company r={r} />
+        {r.company && <Company r={r} />}
         <Tag r={r} />
       </span>
-      <svg viewBox="0 0 32 24" className="relative mt-8 h-6 w-8 text-[#f08a3e]" aria-hidden>
+      <svg viewBox="0 0 32 24" className="relative mt-8 h-6 w-8" style={{ color: tone.mark }} aria-hidden>
         <path fill="currentColor" d="M0 24V14.4C0 6.6 4.1 1.8 12.3 0l1.5 3.2C9.6 4.6 7.6 7.2 7.3 11H13v13H0zm18.6 0V14.4C18.6 6.6 22.7 1.8 30.9 0l1.1 3.2c-4.2 1.4-6.2 4-6.5 7.8h5.9v13H18.6z" />
       </svg>
-      <blockquote className="relative mt-4 flex-1 font-urbanist text-[19px] font-medium leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
-      <figcaption className="relative mt-6 flex items-center justify-between gap-3 border-t border-[#0b0f19]/[0.08] pt-4">
+      <blockquote className="relative mt-4 flex-1 font-urbanist text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
+      <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-[#0b0f19]/[0.08] pt-4">
         <span className="flex items-center gap-3">
           <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
             {initials(r.name)}
@@ -187,46 +245,35 @@ function QuoteCard({ r }: { r: Review }) {
             </span>
           </span>
         </span>
+        {r.video && (
+          <button
+            type="button"
+            onClick={(e) => onPlay(r, e.currentTarget)}
+            aria-label={`Play video review from ${r.name} (${r.video.duration})`}
+            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:scale-110"
+          >
+            <Play size={14} className="translate-x-[1px] fill-current" aria-hidden />
+          </button>
+        )}
         {r.caseSlug && (
           <Link
             href={`/case-studies/${r.caseSlug}`}
             aria-label={`Read the ${r.company} case study`}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:rotate-45"
+            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:rotate-45"
           >
             <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
           </Link>
         )}
       </figcaption>
+      {drag && <CursorHover label="Drag" />}
     </figure>
   );
 }
 
-export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }) {
-  const c = homeCopy("testimonials", copy);
-  const railRef = useRef<HTMLUListElement>(null);
+/** The full video review, in a pop-up. */
+function VideoDialog({ open, onClosed }: { open: Review | null; onClosed: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const playerRef = useRef<HTMLVideoElement>(null);
-  const returnTo = useRef<HTMLElement | null>(null);
-  const [edge, setEdge] = useState({ start: true, end: true });
-  const [open, setOpen] = useState<Review | null>(null);
-
-  const syncEdges = () => {
-    const el = railRef.current;
-    if (el) setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 });
-  };
-  useEffect(() => {
-    syncEdges();
-    const el = railRef.current;
-    if (!el) return;
-    const ro = new ResizeObserver(syncEdges);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
-  const page = (dir: 1 | -1) => {
-    const el = railRef.current;
-    const card = el?.querySelector<HTMLElement>("li");
-    if (el && card) el.scrollBy({ left: dir * (card.offsetWidth + GAP), behavior: "smooth" });
-  };
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -241,7 +288,254 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
     dialogRef.current?.close();
   };
 
-  const scrolls = !(edge.start && edge.end);
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={() => {
+        document.body.style.overflow = "";
+        onClosed();
+      }}
+      aria-label={open ? `Video review from ${open.name}` : "Video review"}
+      className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0"
+    >
+      {open?.video && (
+        <div className="flex h-full items-center justify-center p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
+          <div className="svc-dialog-panel w-full max-w-5xl overflow-hidden rounded-[24px] bg-[#0b0f19] shadow-[0_40px_100px_-30px_rgba(11,15,25,0.6)]">
+            {youtubeId(open.video.src) ? (
+              // a YouTube review plays in its privacy-friendly player; Shorts stay upright
+              <div className={isShort(open.video.src) ? "mx-auto aspect-[9/16] max-h-[72dvh] bg-black" : "aspect-video w-full bg-black"}>
+                <iframe
+                  src={`https://www.youtube-nocookie.com/embed/${youtubeId(open.video.src)}?autoplay=1&rel=0&modestbranding=1`}
+                  title={`Video review from ${open.name}`}
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            ) : (
+              <video ref={playerRef} src={open.video.src} poster={open.photo} controls playsInline className="aspect-video w-full bg-black" />
+            )}
+            <div className="flex items-center justify-between gap-4 p-5">
+              <span className="flex items-center gap-3">
+                {open.photo && (
+                  <span className="relative h-10 w-10 overflow-hidden rounded-full">
+                    <Image src={open.photo} alt="" fill sizes="40px" className="object-cover" />
+                  </span>
+                )}
+                <span className="leading-tight">
+                  <span className="flex items-center gap-2 font-urbanist text-[14px] font-semibold text-white">
+                    {open.name}
+                    <Tag r={open} />
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-1.5 font-urbanist text-[12.5px] text-white/70">
+                    {[open.role, open.company].filter(Boolean).join(", ")}
+                    {open.market && (
+                      <>
+                        <Flag market={open.market} />
+                        {open.market}
+                      </>
+                    )}
+                  </span>
+                </span>
+              </span>
+              <button
+                type="button"
+                data-autofocus
+                onClick={close}
+                aria-label="Close video"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
+              >
+                <X size={18} aria-hidden />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </dialog>
+  );
+}
+
+/** Every testimonial at once, with the homepage cards: the /reviews page. */
+export function TestimonialsGrid() {
+  const returnTo = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState<Review | null>(null);
+  const play = (r: Review, from: HTMLElement) => {
+    returnTo.current = from;
+    setOpen(r);
+  };
+  return (
+    <>
+      <ul aria-label="Client reviews" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {REVIEWS.map((r, i) => {
+          // shifted by one each row of four, so a column is not all one colour
+          const tone = TONES[(i + Math.floor(i / TONES.length)) % TONES.length];
+          return (
+            <li key={`${r.photo ?? r.name}-${i}`} className="relative h-[480px]">
+              {r.photo ? (
+                <PhotoCard r={r as Review & { photo: string }} tone={tone} onPlay={play} drag={false} />
+              ) : (
+                <QuoteCard r={r} tone={tone} onPlay={play} drag={false} />
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <VideoDialog
+        open={open}
+        onClosed={() => {
+          setOpen(null);
+          returnTo.current?.focus();
+        }}
+      />
+    </>
+  );
+}
+
+export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }) {
+  const c = homeCopy("testimonials", copy);
+  const railRef = useRef<HTMLUListElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+  const [open, setOpen] = useState<Review | null>(null);
+
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [inView, setInView] = useState(false);
+  const frame = useRef(0);
+  const heading = useRef<number | null>(null); // where the current glide ends
+  const dragged = useRef(false);
+  const endDrag = useRef<(() => void) | null>(null);
+
+  /** Width of one full set of cards: scrolling by it looks identical. */
+  const loopWidth = () => {
+    const cards = railRef.current?.children;
+    const first = cards?.[0] as HTMLElement | undefined;
+    const copy = cards?.[REVIEWS.length] as HTMLElement | undefined;
+    return first && copy ? copy.offsetLeft - first.offsetLeft : 0;
+  };
+  /** Past the first set, jump back by one set (invisible). */
+  const wrap = () => {
+    const el = railRef.current;
+    const loop = loopWidth();
+    if (el && loop && heading.current === null && el.scrollLeft >= loop) el.scrollLeft -= loop;
+  };
+  /** Stops a glide where it is, handing the row back to the visitor. */
+  const stop = () => {
+    cancelAnimationFrame(frame.current);
+    heading.current = null;
+  };
+  /** Our own eased scroll: the native "smooth" one is short and differs by browser. */
+  const glide = (to: number, ms = GLIDE_MS) => {
+    const el = railRef.current;
+    if (!el) return;
+    stop();
+    const from = el.scrollLeft;
+    const target = Math.max(0, Math.min(to, el.scrollWidth - el.clientWidth));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.scrollLeft = target;
+      return;
+    }
+    heading.current = target;
+    let began: number | undefined;
+    const step = (now: number) => {
+      began ??= now;
+      const p = Math.min(1, (now - began) / ms);
+      el.scrollLeft = from + (target - from) * easeInOut(p);
+      if (p < 1) frame.current = requestAnimationFrame(step);
+      else stop();
+    };
+    frame.current = requestAnimationFrame(step);
+  };
+  const cardStep = () => (railRef.current?.querySelector<HTMLElement>("li")?.offsetWidth ?? 0) + GAP;
+  const page = (dir: 1 | -1) => {
+    const el = railRef.current;
+    if (!el) return;
+    stop();
+    const w = cardStep();
+    // step into the other copy first, so there is always room to move
+    if (dir < 0 && el.scrollLeft < w) el.scrollLeft += loopWidth();
+    if (dir > 0 && el.scrollLeft >= loopWidth()) el.scrollLeft -= loopWidth();
+    const at = el.scrollLeft / w;
+    glide((dir > 0 ? Math.floor(at + 0.05) + 1 : Math.ceil(at - 0.05) - 1) * w);
+  };
+
+  // drag with the mouse (touch and trackpads already scroll natively)
+  const startDrag = (e: ReactPointerEvent<HTMLUListElement>) => {
+    const el = railRef.current;
+    dragged.current = false;
+    if (!el || e.pointerType !== "mouse" || e.button !== 0) return;
+    stop();
+    const x = e.clientX;
+    const left = el.scrollLeft;
+    let moved = 0;
+    const move = (ev: PointerEvent) => {
+      moved = ev.clientX - x;
+      if (!dragged.current && Math.abs(moved) < 6) return;
+      if (!dragged.current) {
+        dragged.current = true;
+        setDragging(true);
+      }
+      const loop = loopWidth();
+      el.scrollLeft = loop ? (((left - moved) % loop) + loop) % loop : left - moved;
+    };
+    const up = () => {
+      endDrag.current?.();
+      if (dragged.current) setDragging(false);
+    };
+    endDrag.current = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  };
+  useEffect(
+    () => () => {
+      cancelAnimationFrame(frame.current);
+      endDrag.current?.();
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // the marquee: a slow, steady scroll
+  const paused = hovered || focused || dragging || !inView || open !== null;
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    let before: number | undefined;
+    let x = el.scrollLeft; // kept here: the browser rounds scrollLeft
+    const loop = loopWidth(); // measured once, not on every frame
+    const tick = (now: number) => {
+      const dt = Math.min(now - (before ?? now), 50) / 1000;
+      before = now;
+      if (heading.current !== null) {
+        x = heading.current; // an arrow glide is running
+      } else {
+        if (Math.abs(el.scrollLeft - x) > 2) x = el.scrollLeft; // moved by the visitor
+        x += SPEED * dt;
+        if (loop && x >= loop) x -= loop;
+        el.scrollLeft = Math.floor(x);
+        // scrolling moves in whole pixels, which stutters at this speed:
+        // the transform carries the fraction in between
+        el.style.transform = `translate3d(${el.scrollLeft - x}px,0,0)`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [paused]);
+
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
@@ -255,40 +549,76 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                   {c.title}
                 </SectionTitle>
               </div>
-              {scrolls && (
-                <div className="flex items-center gap-2">
-                  {[
-                    { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft, off: edge.start },
-                    { d: 1 as const, label: "Next reviews", Icon: ArrowRight, off: edge.end },
-                  ].map(({ d, label, Icon, off }) => (
-                    <button
-                      key={label}
-                      type="button"
-                      aria-label={label}
-                      disabled={off}
-                      onClick={() => page(d)}
-                      className="group grid h-11 w-11 place-items-center rounded-full border border-[#0b0f19]/10 bg-white text-ink transition-[background-color,color,opacity,transform] duration-200 hover:bg-[#0b0f19] hover:text-white active:scale-95 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-white disabled:hover:text-ink"
-                    >
-                      <Icon size={16} strokeWidth={1.9} aria-hidden className={`transition-transform duration-200 ${d < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`} />
-                    </button>
-                  ))}
-                </div>
-              )}
+              <div className="flex items-center gap-2">
+                {/* same pill as "All case studies" */}
+                <Link
+                  href="/reviews"
+                  className="mr-2 inline-flex h-11 items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                >
+                  All reviews
+                  <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
+                </Link>
+                {[
+                  { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft },
+                  { d: 1 as const, label: "Next reviews", Icon: ArrowRight },
+                ].map(({ d, label, Icon }) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-label={label}
+                    onClick={() => page(d)}
+                    className="group grid h-11 w-11 place-items-center rounded-full border border-[#0b0f19]/10 bg-white text-ink transition-[background-color,color,transform] duration-200 hover:bg-[#0b0f19] hover:text-white active:scale-95"
+                  >
+                    <Icon size={16} strokeWidth={1.9} aria-hidden className={`transition-transform duration-200 ${d < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`} />
+                  </button>
+                ))}
+              </div>
             </div>
           </Reveal>
+        </div>
 
-          <Reveal delay={80}>
-            <ul
-              ref={railRef}
-              onScroll={syncEdges}
-              aria-label="Client reviews"
-              className="-mx-4 mt-10 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-10 lg:mt-14 lg:scroll-px-10 lg:px-10 [&::-webkit-scrollbar]:hidden"
-              style={{ gap: GAP }}
-            >
-              {REVIEWS.map((r) => (
-                <li key={r.name} className="relative h-[460px] w-[280px] shrink-0 snap-start sm:w-[300px] lg:h-[480px] lg:w-[300px]">
+        {/* outside the container: the row runs the full width of the screen */}
+        <Reveal delay={80}>
+          <ul
+            ref={railRef}
+            onScroll={wrap}
+            onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+            onPointerLeave={() => setHovered(false)}
+            onPointerDown={startDrag}
+            onClickCapture={(e) => {
+              // letting go after a drag must not open a video or a link
+              if (!dragged.current) return;
+              dragged.current = false;
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDragStart={(e) => e.preventDefault()}
+            onWheel={stop}
+            onTouchStart={() => {
+              stop();
+              setHovered(true);
+            }}
+            onTouchEnd={() => setHovered(false)}
+            onTouchCancel={() => setHovered(false)}
+            onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
+            onBlur={() => setFocused(false)}
+            aria-label="Client reviews"
+            className="mt-10 flex select-none will-change-transform [--fade:40px] [mask-image:linear-gradient(to_right,rgb(0_0_0/0.35),rgb(0_0_0/0.68)_calc(var(--fade)*0.3),rgb(0_0_0/0.9)_calc(var(--fade)*0.6),black_var(--fade),black_calc(100%_-_var(--fade)),rgb(0_0_0/0.9)_calc(100%_-_var(--fade)*0.6),rgb(0_0_0/0.68)_calc(100%_-_var(--fade)*0.3),rgb(0_0_0/0.35))] sm:[--fade:130px] overflow-x-auto pb-4 pt-1 [scrollbar-width:none] lg:mt-14 [&::-webkit-scrollbar]:hidden"
+            style={{ gap: GAP }}
+          >
+            {[...REVIEWS, ...REVIEWS].map((r, i) => {
+              const copy = i >= REVIEWS.length; // the second set only makes the loop seamless
+              const tone = TONES[(i % REVIEWS.length) % TONES.length]; // both sets match
+              return (
+                <li
+                  key={`${r.photo ?? r.name}-${i}`}
+                  aria-hidden={copy || undefined}
+                  ref={copy ? (li) => li?.querySelectorAll<HTMLElement>("a, button").forEach((x) => (x.tabIndex = -1)) : undefined}
+                  className="relative h-[480px] w-[290px] shrink-0 lg:h-[540px] lg:w-[340px]"
+                >
                   {r.photo ? (
                     <PhotoCard
+                      tone={tone}
                       r={r as Review & { photo: string }}
                       onPlay={(v, from) => {
                         returnTo.current = from;
@@ -296,80 +626,29 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                       }}
                     />
                   ) : (
-                    <QuoteCard r={r} />
+                    <QuoteCard
+                      r={r}
+                      tone={tone}
+                      onPlay={(v, from) => {
+                        returnTo.current = from;
+                        setOpen(v);
+                      }}
+                    />
                   )}
                 </li>
-              ))}
-            </ul>
-          </Reveal>
-        </div>
+              );
+            })}
+          </ul>
+        </Reveal>
       </section>
 
-      {/* full video player */}
-      <dialog
-        ref={dialogRef}
-        onClose={() => {
-          document.body.style.overflow = "";
+      <VideoDialog
+        open={open}
+        onClosed={() => {
           setOpen(null);
           returnTo.current?.focus();
         }}
-        aria-label={open ? `Video review from ${open.name}` : "Video review"}
-        className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0"
-      >
-        {open?.video && (
-          <div className="flex h-full items-center justify-center p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
-            <div className="svc-dialog-panel w-full max-w-5xl overflow-hidden rounded-[24px] bg-[#0b0f19] shadow-[0_40px_100px_-30px_rgba(11,15,25,0.6)]">
-              {youtubeId(open.video.src) ? (
-                // a YouTube review plays in its privacy-friendly player; Shorts stay upright
-                <div className={isShort(open.video.src) ? "mx-auto aspect-[9/16] max-h-[72dvh] bg-black" : "aspect-video w-full bg-black"}>
-                  <iframe
-                    src={`https://www.youtube-nocookie.com/embed/${youtubeId(open.video.src)}?autoplay=1&rel=0&modestbranding=1`}
-                    title={`Video review from ${open.name}`}
-                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                    allowFullScreen
-                    className="h-full w-full"
-                  />
-                </div>
-              ) : (
-                <video ref={playerRef} src={open.video.src} poster={open.photo} controls playsInline className="aspect-video w-full bg-black" />
-              )}
-              <div className="flex items-center justify-between gap-4 p-5">
-                <span className="flex items-center gap-3">
-                  {open.photo && (
-                    <span className="relative h-10 w-10 overflow-hidden rounded-full">
-                      <Image src={open.photo} alt="" fill sizes="40px" className="object-cover" />
-                    </span>
-                  )}
-                  <span className="leading-tight">
-                    <span className="flex items-center gap-2 font-urbanist text-[14px] font-semibold text-white">
-                      {open.name}
-                      <Tag r={open} />
-                    </span>
-                    <span className="mt-0.5 flex items-center gap-1.5 font-urbanist text-[12.5px] text-white/70">
-                      {[open.role, open.company].filter(Boolean).join(", ")}
-                      {open.market && (
-                        <>
-                          <Flag market={open.market} />
-                          {open.market}
-                        </>
-                      )}
-                    </span>
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  data-autofocus
-                  onClick={close}
-                  aria-label="Close video"
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
-                >
-                  <X size={18} aria-hidden />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
+      />
     </div>
   );
 }

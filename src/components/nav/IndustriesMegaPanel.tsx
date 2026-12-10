@@ -4,6 +4,7 @@ import Link from "next/link";
 import * as Nav from "@radix-ui/react-navigation-menu";
 import { INDUSTRIES, INDUSTRIES_POPULAR, INDUSTRIES_FEATURED } from "@/lib/navigation";
 import { Icon } from "@/lib/icons";
+import { AI_NAMING, menuLine, menuName } from "@/lib/aiNaming";
 import EngageCard from "./EngageCard";
 
 /**
@@ -14,7 +15,8 @@ import EngageCard from "./EngageCard";
 export default function IndustriesMegaPanel() {
   return (
     <div className="mx-auto max-w-7xl p-5">
-      <div className="grid grid-cols-[0.95fr_1.08fr_270px] gap-4">
+      {/* the longer "AI for …" names need a wider middle column */}
+      <div className={`grid gap-4 ${AI_NAMING ? "grid-cols-[0.62fr_1.5fr_240px]" : "grid-cols-[0.95fr_1.08fr_270px]"}`}>
         <EngageCard />
 
         {/* Center — Industries We Serve */}
@@ -29,8 +31,8 @@ export default function IndustriesMegaPanel() {
                       <Icon name={ind.icon} size={16} />
                     </span>
                     <span className="min-w-0 flex-1 pt-0.5">
-                      <span className="mega-row-name block font-urbanist text-[15.5px] font-semibold leading-snug text-ink">{ind.label}</span>
-                      <span className="mt-0.5 block font-urbanist text-[12.5px] leading-snug text-ink-dim">{ind.desc}</span>
+                      <span className="mega-row-name block font-urbanist text-[15.5px] font-semibold leading-snug text-ink">{menuName(ind)}</span>
+                      <span className="mt-0.5 block font-urbanist text-[12.5px] leading-snug text-ink-dim">{menuLine(ind)}</span>
                     </span>
                   </Link>
                 </Nav.Link>

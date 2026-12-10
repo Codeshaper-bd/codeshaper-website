@@ -28,15 +28,20 @@ export const FEATURED_INDUSTRIES: FeaturedIndustry[] = industries;
 
 export type UseCase = { icon: string; title: string; description: string };
 
-export const USE_CASES: UseCase[] = [
-  { icon: "layout-dashboard", title: "Customer & admin dashboards", description: "Role-aware views that surface the right data to the right user, not a wall of tables." },
-  { icon: "credit-card", title: "Billing & subscriptions", description: "Plans, metering, upgrades/downgrades, and invoicing that hold up as pricing evolves." },
-  { icon: "plug", title: "Third-party integrations", description: "CRM, payments, ERP, and analytics wired together so data stops living in five places." },
-  { icon: "users", title: "Onboarding & activation flows", description: "Guided first-run experiences built to get a new user to their first real result fast." },
-  { icon: "bar-chart-2", title: "Reporting & analytics", description: "Operational and business dashboards built on data people actually trust." },
-  { icon: "workflow", title: "Approval & workflow automation", description: "Multi-step review and approval chains that replace email threads and spreadsheets." },
-  { icon: "shield", title: "Access control & permissions", description: "Roles, teams, and tenancy boundaries that hold up as an org's structure grows." },
-  { icon: "refresh-cw", title: "Legacy modernization", description: "Incremental migration off aging platforms, with production data intact throughout." },
+/**
+ * The hub's "what we build" grid, told as the visitor's problem first (owner,
+ * 10 Dec 2026). Each problem comes from the industries' own `challenge` lines;
+ * `seenIn` lists the industry slugs whose line it is.
+ */
+export type Bottleneck = { icon: string; problem: string; build: string; seenIn: string[] };
+
+export const BOTTLENECKS: Bottleneck[] = [
+  { icon: "users", problem: "People drop off before they finish", build: "Onboarding, booking and checkout flows rebuilt around the step where users give up.", seenIn: ["saas", "travel", "ecommerce"] },
+  { icon: "plug", problem: "Your systems don't talk to each other", build: "CRM, payments, ordering and ERP wired together, so data stops living in five places.", seenIn: ["restaurant-food", "real-estate", "enterprise"] },
+  { icon: "layout-dashboard", problem: "Operations still run on spreadsheets", build: "Live dashboards for dispatch, production and stock that your team actually opens.", seenIn: ["logistics", "rmg"] },
+  { icon: "shield", problem: "Compliance slows every release", build: "Roles, approval steps and audit trails designed in from the first sprint.", seenIn: ["healthcare", "fintech"] },
+  { icon: "bar-chart-2", problem: "Nobody quite trusts the numbers", build: "Reporting and AI answers people can check back to the source.", seenIn: ["fintech", "ai", "edtech"] },
+  { icon: "refresh-cw", problem: "Your old platform holds you back", build: "Step-by-step migration to something your team isn't afraid to change, with live data intact.", seenIn: ["ecommerce", "enterprise"] },
 ];
 
 export type VerticalExpertiseCard = { n: string; title: string; description: string; accent: string };
@@ -120,8 +125,20 @@ export type Faq = { q: string; a: string };
 
 export const HUB_FAQS: Faq[] = [
   {
+    q: "What can AI actually do in my industry?",
+    a: "Mostly the repeated work: reading documents, answering common questions, sorting requests and warning you about problems early. Each industry page lists four places to use it and which one to start with.",
+  },
+  {
+    q: "Where should we start with AI?",
+    a: "With one task your team repeats every day. We build for that, run it beside your current way of working, and add more only once it has proved itself.",
+  },
+  {
+    q: "Is our data safe if we use AI?",
+    a: "Before anything is built we agree what data the system may see, where it is stored and which outside AI service, if any, receives it.",
+  },
+  {
     q: "Do you only work with the industries listed here?",
-    a: "These are where we have the deepest repeat experience, but we regularly take on adjacent verticals — tell us what you're building and we'll give you an honest fit check.",
+    a: "No. If yours is missing, tell us what your company does and we'll give you an honest fit check.",
   },
   {
     q: "Can you share a case study from my exact industry?",

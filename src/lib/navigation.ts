@@ -1,5 +1,6 @@
 import industries from "@/content/industries.json";
 import header from "@/content/header.json";
+import { MORE_INDUSTRIES } from "@/lib/moreIndustries";
 
 /**
  * Finds the item whose href's last path segment exactly matches `slug`.
@@ -40,6 +41,9 @@ export type IndustryLink = {
 
 // edited in the CMS (Industries)
 export const INDUSTRIES: IndustryLink[] = industries.map(({ label, href, icon, desc, summary, outcome, systems }) => ({ label, href, icon, desc, summary, outcome, systems }));
+
+/** The menu's industries plus the ones with their own page only: for routes, the sitemap and the full lists. */
+export const ALL_INDUSTRIES: IndustryLink[] = [...INDUSTRIES, ...MORE_INDUSTRIES.filter((m) => !INDUSTRIES.some((i) => i.href === m.href))];
 
 /** Industries mega menu — right column "Popular verticals" chips. */
 export const INDUSTRIES_POPULAR: { label: string; href: string }[] = [

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import IndustryAI from "@/components/industries/IndustryAI";
+import { aiTitle } from "@/lib/aiNaming";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, X } from "lucide-react";
@@ -28,16 +30,19 @@ import {
 } from "@/lib/industriesContent";
 import { findBySlug, INDUSTRIES } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
-import HeroBackdrop from "@/components/system/HeroBackdrop";
+import IndustryHero from "@/components/industries/IndustryHero";
 import JsonLd from "@/components/system/JsonLd";
 
 // the SaaS industry's SEO tab in the CMS on top (title, description, share image)
+const SEO = industryDetail("saas").seo;
+const AI_TITLE = aiTitle(findBySlug(INDUSTRIES, "saas")!);
+
 export const metadata: Metadata = withSeo({
   title: "SaaS Development Services",
   description:
     "Multi-tenant architecture, billing, onboarding, and analytics for SaaS teams — from first MVP through your next growth stage.",
   alternates: { canonical: "/industries/saas" },
-}, industryDetail("saas").seo);
+}, AI_TITLE ? { ...SEO, title: AI_TITLE } : SEO);
 
 const IND = findBySlug(INDUSTRIES, "saas")!;
 const PROOF = getCaseStudyBySlug("acculance") ?? CASE_STUDIES[0];
@@ -65,45 +70,16 @@ export default function SaasIndustryPage() {
 
       <div className="theme-light">
         {/* 1. Hero */}
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-          <Reveal distance={0}>
-            <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-10 lg:pb-20 lg:pt-36" aria-labelledby="saas-hero-heading">
-              <HeroBackdrop />
-              <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">
-                <div className="flex">
-                  <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Industries", href: "/industries" }, { label: "SaaS" }]} />
-                </div>
-                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-hairline-light text-ink-dim">
-                  <Icon name={IND.icon} size={20} />
-                </span>
-                <SectionEyebrow className="w-fit">Industries · SaaS</SectionEyebrow>
-                <SectionTitle as="h1" size="lg" id="saas-hero-heading">
-                  SaaS products built to survive their own growth.
-                </SectionTitle>
-                <SectionDescription className="mt-5 max-w-2xl">
-                  Multi-tenant architecture, billing that flexes with your pricing, and onboarding built around the moment a
-                  trial user decides to stay. For teams validating a first version and teams scaling past their first
-                  hundred customers.
-                </SectionDescription>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
-                  >
-                    Talk about your SaaS product
-                    <ArrowRight size={15} strokeWidth={1.75} />
-                  </Link>
-                  <Link
-                    href="/case-studies/acculance"
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
-                  >
-                    See a SaaS build
-                  </Link>
-                </div>
-              </div>
-            </section>
-          </Reveal>
-        </div>
+        <IndustryHero
+          slug="saas"
+          name="SaaS"
+          eyebrow="Industries · SaaS"
+          title="SaaS products built to survive their own growth."
+          intro="Multi-tenant architecture, billing that flexes with your pricing, and onboarding built around the moment a trial user decides to stay. For teams validating a first version and teams scaling past their first hundred customers."
+          cover={industryDetail("saas").image}
+          ctaLabel="Talk about your SaaS product"
+          secondary={{ label: "See a SaaS build", href: "/case-studies/acculance" }}
+        />
 
         {/* 2. SaaS snapshot — enlarged, per-card accent, plus the tags moved out of the hero */}
         <section className="bg-light-surface py-16 lg:py-24" aria-labelledby="snapshot-heading">
@@ -187,6 +163,8 @@ export default function SaasIndustryPage() {
             </div>
           </section>
         </div>
+
+        <IndustryAI slug="saas" name="SaaS" />
 
         {/* 5. Solutions mapped to service pillars — distinct per-pillar icon + accent */}
         <section className="bg-light-surface py-14 lg:py-20" aria-labelledby="solutions-heading">
