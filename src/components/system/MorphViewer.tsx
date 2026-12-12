@@ -532,7 +532,7 @@ const MorphViewer = forwardRef<MorphViewerHandle, Props>(function MorphViewer({ 
           />
         )}
         <div
-          className={`pointer-events-none absolute inset-x-[6vw] bottom-[3vh] z-[302] flex items-end justify-between gap-6 text-[#0c0c10] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
+          className={`pointer-events-none absolute inset-x-[6vw] bottom-[3vh] z-[302] flex items-end justify-between gap-6 text-[#0c0c10] dark:text-fg transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.19,1,0.22,1)] ${
             settled || !hasGl ? "translate-y-0 opacity-100" : "translate-y-2 opacity-0"
           }`}
         >

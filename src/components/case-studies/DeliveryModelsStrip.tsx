@@ -35,7 +35,7 @@ export default function DeliveryModelsStrip() {
               </div>
               <Link
                 href="/engagement"
-                className="inline-flex w-fit items-center gap-2 rounded-full bg-aurora-violet px-6 py-3 font-urbanist text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                className="inline-flex w-fit items-center gap-2 rounded-full bg-aurora-violet px-6 py-3 font-urbanist text-sm font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
               >
                 Explore How We Work
                 <ArrowRight size={15} strokeWidth={1.75} />

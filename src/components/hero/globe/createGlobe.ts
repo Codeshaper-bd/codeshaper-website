@@ -174,7 +174,7 @@ export function createGlobe(o: Options): GlobeHandle {
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
   const canvas = renderer.domElement;
-  canvas.className = "absolute inset-0 h-full w-full opacity-0 transition-opacity duration-500";
+  canvas.className = "hero-globe-sphere absolute inset-0 h-full w-full opacity-0 transition-opacity duration-500";
   canvas.setAttribute("aria-hidden", "true");
   canvas.style.touchAction = "pan-y"; // never block vertical page scrolling
   canvas.style.pointerEvents = "auto"; // the slot around it is click-through

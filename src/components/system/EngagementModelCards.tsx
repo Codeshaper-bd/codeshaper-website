@@ -63,7 +63,7 @@ export function ModelCard({ model, index }: { model: ModelCardData; index: numbe
   return (
     <article
       ref={cardRef}
-      className="group relative flex h-[320px] flex-col justify-between overflow-hidden rounded-[28px] border border-hairline-strong bg-[#fafafa] p-7 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-aurora-violet/30 hover:shadow-[0_28px_60px_var(--card-glow)] sm:p-8"
+      className="group relative flex h-[320px] flex-col justify-between overflow-hidden rounded-[28px] border border-hairline-strong bg-[#fafafa] dark:bg-surface-soft p-7 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-aurora-violet/30 hover:shadow-[0_28px_60px_var(--card-glow)] sm:p-8"
       style={{ "--card-glow": `${model.accent}26`, willChange: "transform" } as CSSProperties}
     >
       <div

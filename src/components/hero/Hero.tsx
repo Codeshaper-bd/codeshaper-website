@@ -52,7 +52,7 @@ const PROOF_MARKS: HeroMark[] = HERO_CLIENTS.length
 function ProofText({ text }: { text: string }) {
   return (
     <>
-      {text.split(/(\d[\d,.]*\+?)/).map((part, i) => (i % 2 ? <span key={i} className="font-semibold text-[#0b0f19]">{part}</span> : part))}
+      {text.split(/(\d[\d,.]*\+?)/).map((part, i) => (i % 2 ? <span key={i} className="font-semibold text-fg">{part}</span> : part))}
     </>
   );
 }
@@ -162,7 +162,7 @@ const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 function RatingWrap({ href, children }: { href?: string; children: React.ReactNode }) {
   const cls = "inline-flex items-center gap-1.5";
   return (href ?? "").startsWith("https://") ? (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={`${cls} transition-colors duration-200 hover:text-[#0b0f19]`}>
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`${cls} transition-colors duration-200 hover:text-fg`}>
       {children}
     </a>
   ) : (
@@ -173,22 +173,23 @@ function RatingWrap({ href, children }: { href?: string; children: React.ReactNo
 export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
   const c = homeCopy("hero", copy);
   return (
-    <div className="bg-white px-3 pb-3 sm:px-4 sm:pb-4" data-hero suppressHydrationWarning>
+    <div className="bg-card px-3 pb-3 sm:px-4 sm:pb-4" data-hero suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: INTRO_SCRIPT }} />
       <section
         aria-labelledby="hero-heading"
-        className={`theme-light relative isolate flex flex-col overflow-hidden rounded-b-[28px] bg-[#ffffff] sm:rounded-b-[32px] lg:min-h-[calc(100svh-16px)] intro:h-[calc(100svh-16px)] ${bodyFont.className}`}
+        className={`theme-light relative isolate flex flex-col overflow-hidden rounded-b-[28px] bg-[#ffffff] dark:bg-card sm:rounded-b-[32px] lg:min-h-[calc(100svh-16px)] intro:h-[calc(100svh-16px)] ${bodyFont.className}`}
       >
         {/* Background (decorative; never intercepts pointer events), the same
             for the intro and the hero (owner request): a pale lavender mist,
             the hero's flowing colour light as a faint tint inside it,
             drifting fog clouds and code glyphs on top, then film grain. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="absolute inset-0" style={{ background: MIST }} />
+          {/* night: globals.css .hero-mist */}
+          <div className="hero-mist absolute inset-0" style={{ background: MIST }} />
           {/* flowing light: the five palettes, still changing colour; multiply-blended,
               so their white tops leave the mist untouched and only the colour shows */}
           <div className="absolute inset-0" data-hero-light>
-          <div className="hg-flow absolute -inset-x-[8%] -bottom-[4%] top-0 opacity-[0.72] mix-blend-multiply">
+          <div className="hg-flow hero-flow absolute -inset-x-[8%] -bottom-[4%] top-0 opacity-[0.72] mix-blend-multiply">
             <div className="absolute inset-0">
               {PALETTES.map((p, i) => (
                 <div
@@ -200,7 +201,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             </div>
             {/* a soft highlight wave travelling across the light */}
             <div
-              className="hg-sheen absolute inset-x-0 bottom-0 h-[60%]"
+              className="hg-sheen absolute inset-x-0 bottom-0 h-[60%] dark:hidden"
               style={{
                 background:
                   "radial-gradient(ellipse 34% 70% at 50% 100%, rgba(255,255,255,0.42), rgba(255,255,255,0) 70%)",
@@ -214,14 +215,14 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             {FOG_BLOBS.map((b, i) => (
               <div
                 key={i}
-                className="fog-blob absolute rounded-full blur-[70px] motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
+                className="fog-blob absolute rounded-full blur-[70px] dark:opacity-25 motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
                 style={b as React.CSSProperties}
               />
             ))}
             {/* the top melts into the page: white at the very top, fading into
                 the mist, so the card meets the white page edges without a seam
                 (glyphs stay above it) */}
-            <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-white via-white/80 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-card via-card/80 to-transparent" />
             {/* the glyphs fill the card during the intro; on the finished hero
                 they step back to the edges, so the copy and the prompt
                 sit on a calm surface */}
@@ -246,7 +247,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             <span
               key={text}
               aria-hidden
-              className={`pointer-events-none absolute top-[calc(50%+min(12.5cqw,21.4cqh))] z-10 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6170] opacity-0 ${
+              className={`pointer-events-none absolute top-[calc(50%+min(12.5cqw,21.4cqh))] z-10 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.16em] text-[#5b6170] dark:text-content-muted opacity-0 ${
                 left ? "left-[calc(50%-min(25cqw,42.8cqh))]" : "right-[calc(50%-min(25cqw,42.8cqh))] flex-row-reverse"
               }`}
               data-hand-label
@@ -260,14 +261,14 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
 
         {/* intro footer: figures counting up, the scroll cue, "Skip intro" */}
         <div
-          className="absolute inset-x-[4%] bottom-6 z-[3] hidden grid-cols-[1fr_auto_1fr] items-center gap-6 border-t border-[#0b0f19]/[0.08] pt-4 intro:grid"
+          className="absolute inset-x-[4%] bottom-6 z-[3] hidden grid-cols-[1fr_auto_1fr] items-center gap-6 border-t border-fg/[0.08] pt-4 intro:grid"
           data-hero-intro
         >
-          <ul aria-hidden className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#5b6170]">
+          <ul aria-hidden className="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[11px] uppercase tracking-[0.08em] text-[#5b6170] dark:text-content-muted">
             {INTRO_STATS.map((s) => (
               <li key={s.label} className="flex items-baseline gap-1.5" data-intro-chip>
                 <span
-                  className="text-[13px] font-semibold tabular-nums tracking-normal text-[#0b0f19]"
+                  className="text-[13px] font-semibold tabular-nums tracking-normal text-fg"
                   data-intro-count={s.value.replace(/\D/g, "")}
                   data-intro-suffix={s.value.replace(/^\d+/, "")}
                 >
@@ -277,12 +278,12 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
               </li>
             ))}
           </ul>
-          <span aria-hidden className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5b6170]">
+          <span aria-hidden className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#5b6170] dark:text-content-muted">
             Scroll to shape it
           </span>
           <a
             href="#hero-heading"
-            className="justify-self-end font-mono text-[11px] uppercase tracking-[0.14em] text-[#383f50] underline-offset-4 hover:text-[#0b0f19] hover:underline"
+            className="justify-self-end font-mono text-[11px] uppercase tracking-[0.14em] text-[#383f50] dark:text-fg-2 underline-offset-4 hover:text-fg hover:underline"
             data-hero-skip
           >
             Skip intro
@@ -299,7 +300,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             <Link
               href={ANNOUNCEMENT.href}
               data-reveal
-              className="group inline-flex max-w-full items-center gap-2 rounded-full border border-[#0b0f19]/[0.08] bg-white/70 py-1 pl-1 pr-3 text-[12px] font-medium leading-none text-[#3f4657] shadow-[0_1px_2px_rgba(11,15,25,0.04)] backdrop-blur-sm transition-[border-color,background-color,box-shadow] duration-300 hover:border-[#615fff]/30 hover:bg-white hover:shadow-[0_4px_14px_-6px_rgba(97,95,255,0.35)]"
+              className="group inline-flex max-w-full items-center gap-2 rounded-full border border-fg/[0.08] bg-card/70 py-1 pl-1 pr-3 text-[12px] font-medium leading-none text-[#3f4657] dark:text-content-muted shadow-[0_1px_2px_rgba(11,15,25,0.04)] backdrop-blur-sm transition-[border-color,background-color,box-shadow] duration-300 hover:border-[#615fff]/30 hover:bg-card hover:shadow-[0_4px_14px_-6px_rgba(97,95,255,0.35)]"
             >
               <span
                 className="shrink-0 rounded-full px-2 py-[5px] text-[10px] font-bold uppercase leading-none tracking-[0.1em] text-white"
@@ -308,14 +309,14 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
                 {KIND_STYLE[ANNOUNCEMENT.kind].label}
               </span>
               <span className="min-w-0 truncate">{ANNOUNCEMENT.text}</span>
-              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-[#4f46e5] transition-transform duration-300 ease-out group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-brand-text transition-transform duration-300 ease-out group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 8h10M9 4l4 4-4 4" />
               </svg>
             </Link>
           ) : (
             <p
               data-reveal
-              className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#0b0f19]/[0.08] bg-white/70 px-3 py-1.5 text-[10.5px] font-bold uppercase leading-none tracking-[0.12em] text-[#3f4657] backdrop-blur-sm sm:text-[11px]"
+              className="inline-flex max-w-full items-center gap-2 rounded-full border border-fg/[0.08] bg-card/70 px-3 py-1.5 text-[10.5px] font-bold uppercase leading-none tracking-[0.12em] text-[#3f4657] dark:text-content-muted backdrop-blur-sm sm:text-[11px]"
             >
               <span aria-hidden className="h-[5px] w-[5px] shrink-0 rounded-full bg-[#7c5cff]/80" />
               <span className="hero-shimmer">{c.eyebrow}</span>
@@ -325,18 +326,18 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
           {/* two lines from lg (explicit breaks); natural wrapping below */}
           <h1
             id="hero-heading"
-            className="font-display mt-6 text-balance text-[clamp(28px,7.6vw,34px)] font-[580] leading-[1.1] tracking-[-0.032em] text-[#0b0f19] sm:text-[40px] lg:text-[44px] xl:text-[48px]"
+            className="font-display mt-6 text-balance text-[clamp(28px,7.6vw,34px)] font-[580] leading-[1.1] tracking-[-0.032em] text-fg sm:text-[40px] lg:text-[44px] xl:text-[48px]"
           >
             <span className="inline-block lg:block lg:whitespace-nowrap" data-reveal>
               {c.line1}
             </span>{" "}
             <span className="inline-block lg:block lg:whitespace-nowrap" data-reveal>
-              <span className="text-[#757b8c]">{c.line2}</span>
+              <span className="text-[#757b8c] dark:text-content-muted">{c.line2}</span>
             </span>
           </h1>
 
           {c.sub && (
-            <p className="mt-5 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-[#4b5263] sm:text-[18px]" data-reveal>
+            <p className="mt-5 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-[#4b5263] dark:text-content-muted sm:text-[18px]" data-reveal>
               {c.sub}
             </p>
           )}
@@ -349,11 +350,11 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
           {/* proof at the point of decision, and a quiet way out for people
               who would rather talk than type. The rating shows only once real
               figures are entered in the CMS (Pages › Home › Hero). */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[13px] leading-none text-[#4b5263] sm:text-[13.5px]" data-reveal>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[13px] leading-none text-[#4b5263] dark:text-content-muted sm:text-[13.5px]" data-reveal>
             <span className="flex w-full flex-col items-center gap-2.5 sm:inline-flex sm:w-auto sm:flex-row">
               <span aria-hidden className="flex -space-x-1.5">
                 {PROOF_MARKS.map(({ name, mark, logo }) => (
-                  <span key={name} title={name} className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-white shadow-[0_1px_3px_rgba(11,15,25,0.14)] ring-2 ring-white" style={mark ? { backgroundColor: mark.bg, color: mark.fg || undefined } : undefined}>
+                  <span key={name} title={name} className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-card shadow-[0_1px_3px_rgba(11,15,25,0.14)] ring-2 ring-card" style={mark ? { backgroundColor: mark.bg, color: mark.fg || undefined } : undefined}>
                     {mark ? (
                       <mark.icon size={12} />
                     ) : (
@@ -370,18 +371,18 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             {c.ratingScore && (
               <RatingWrap href={c.ratingHref}>
                 <span aria-hidden className="tracking-[0.04em] text-[#f5a524]">★★★★★</span>
-                <span className="font-semibold text-[#0b0f19]">{c.ratingScore}</span>
+                <span className="font-semibold text-fg">{c.ratingScore}</span>
                 {c.ratingText && <span>{c.ratingText}</span>}
               </RatingWrap>
             )}
-            <span aria-hidden className="hidden h-4 w-px bg-[#0b0f19]/12 sm:block" />
+            <span aria-hidden className="hidden h-4 w-px bg-fg/12 sm:block" />
             {ContactLink ? (
               <ContactLink />
             ) : (
-              <Link href="/contact" className="group inline-flex items-center gap-1.5 text-[#4b5263] transition-colors duration-200 hover:text-[#0b0f19]">
+              <Link href="/contact" className="group inline-flex items-center gap-1.5 text-[#4b5263] dark:text-content-muted transition-colors duration-200 hover:text-fg">
                 {c.callText}
-                <span className="font-semibold text-[#0b0f19] underline decoration-[#0b0f19]/25 underline-offset-[5px] transition-[text-decoration-color] duration-200 group-hover:decoration-[#0b0f19]">{c.callLink}</span>
-                <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#0b0f19] transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <span className="font-semibold text-fg underline decoration-[#0b0f19]/25 underline-offset-[5px] transition-[text-decoration-color] duration-200 group-hover:decoration-[#0b0f19]">{c.callLink}</span>
+                <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 text-fg transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 8h10M9 4l4 4-4 4" />
                 </svg>
               </Link>

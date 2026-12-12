@@ -42,7 +42,7 @@ function Heading({ id, label, title }: { id: string; label: string; title: strin
 function White({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="px-3 sm:px-4">
-      <div className="rounded-[28px] bg-white py-14 sm:rounded-[32px] lg:py-20">
+      <div className="rounded-[28px] bg-card py-14 sm:rounded-[32px] lg:py-20">
         <div className={WRAP}>{children}</div>
       </div>
     </section>
@@ -80,12 +80,12 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
 
         <White id="problems-heading">
           <Heading id="problems-heading" label="The problems" title="What goes wrong, and what we do about it." />
-          <div className="mt-10 overflow-hidden rounded-xl border border-[#0b0f19]/10">
-            <div aria-hidden className="hidden grid-cols-[0.8fr_1.2fr] gap-8 border-b border-[#0b0f19]/10 bg-light-surface px-7 py-3 font-urbanist text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim md:grid">
+          <div className="mt-10 overflow-hidden rounded-xl border border-fg/10">
+            <div aria-hidden className="hidden grid-cols-[0.8fr_1.2fr] gap-8 border-b border-fg/10 bg-light-surface px-7 py-3 font-urbanist text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim md:grid">
               <span>The problem</span>
               <span>What we do</span>
             </div>
-            <dl className="divide-y divide-[#0b0f19]/10">
+            <dl className="divide-y divide-fg/10">
               {detail.problemSolutions!.map((p) => (
                 <div key={p.problem} className="grid gap-2 px-5 py-5 md:grid-cols-[0.8fr_1.2fr] md:gap-8 md:px-7">
                   <dt className="font-urbanist text-[16px] font-bold leading-snug text-ink">{p.problem}</dt>
@@ -108,7 +108,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
                   const review = reviews.find((r) => r.caseSlug === s.slug);
                   return (
                     <Reveal key={s.slug}>
-                      <article className={`grid overflow-hidden rounded-xl border border-[#0b0f19]/10 bg-white ${img ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
+                      <article className={`grid overflow-hidden rounded-xl border border-fg/10 bg-card ${img ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
                         {img && (
                           <div className="relative min-h-[240px] bg-light-surface">
                             <Image src={img} alt={s.imageAlt ?? `${s.project} screen`} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover object-top" />
@@ -119,7 +119,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
                           <h3 className="mt-3 font-urbanist text-[24px] font-bold leading-tight tracking-[-0.02em] text-ink">{s.project}</h3>
                           <p className="mt-3 max-w-xl font-urbanist text-[15px] leading-relaxed text-ink-dim">{s.headline}</p>
                           {review && (
-                            <figure className="mt-6 border-l-2 border-[#0b0f19]/15 pl-4">
+                            <figure className="mt-6 border-l-2 border-fg/15 pl-4">
                               <blockquote className="font-urbanist text-[15px] font-medium leading-relaxed text-ink">&ldquo;{review.quote}&rdquo;</blockquote>
                               <figcaption className="mt-2 font-urbanist text-[13px] text-ink-dim">{[review.name, review.role].filter(Boolean).join(", ")}</figcaption>
                             </figure>
@@ -144,7 +144,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
             <Heading id="build-heading" label="What we build" title={`What we build for ${name.toLowerCase()}.`} />
             <ul className="mt-10 grid gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
               {detail.useCases.map((c) => (
-                <li key={c.title} className="border-t border-[#0b0f19]/10 pt-6">
+                <li key={c.title} className="border-t border-fg/10 pt-6">
                   <span aria-hidden className="text-ink">
                     <Icon name={c.icon} size={22} />
                   </span>
@@ -154,10 +154,10 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
               ))}
             </ul>
             {related.length > 0 && (
-              <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-[#0b0f19]/10 pt-8">
+              <div className="mt-12 flex flex-wrap items-center gap-3 border-t border-fg/10 pt-8">
                 <p className="mr-2 font-urbanist text-[14px] font-semibold text-ink">Services we use here</p>
                 {related.map((g) => (
-                  <Link key={g.slug} href={`/services/${g.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-[#0b0f19]/12 px-4 py-2 font-urbanist text-[13.5px] text-ink transition-colors hover:bg-light-surface">
+                  <Link key={g.slug} href={`/services/${g.slug}`} className="inline-flex items-center gap-1.5 rounded-full border border-fg/12 px-4 py-2 font-urbanist text-[13.5px] text-ink transition-colors hover:bg-light-surface">
                     {g.name}
                     <ArrowUpRight size={13} aria-hidden className="text-ink-dim" />
                   </Link>
@@ -173,7 +173,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
               <Heading id="process-heading" label="How it works" title="From first call to live, in four steps." />
               <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {detail.process.map((s) => (
-                  <li key={s.title} className="rounded-xl border border-[#0b0f19]/10 bg-white p-6">
+                  <li key={s.title} className="rounded-xl border border-fg/10 bg-card p-6">
                     <span className="font-urbanist text-[13px] font-bold tabular-nums text-ink-dim">{s.n.padStart(2, "0")}</span>
                     <h3 className="mt-3 font-urbanist text-[17px] font-bold text-ink">{s.title}</h3>
                     <p className="mt-2 font-urbanist text-[14px] leading-relaxed text-ink-dim">{s.description}</p>
@@ -202,7 +202,7 @@ export default function IndustryShowcase({ industry: ind, detail }: { industry: 
           <ul className="mt-4 flex flex-wrap gap-2.5">
             {ALL_INDUSTRIES.filter((i) => i.href !== ind.href).map((i) => (
               <li key={i.href}>
-                <Link href={i.href} className="inline-flex rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2 font-urbanist text-[13.5px] text-ink transition-colors hover:border-[#0b0f19]/25">
+                <Link href={i.href} className="inline-flex rounded-full border border-fg/10 bg-card px-4 py-2 font-urbanist text-[13.5px] text-ink transition-colors hover:border-fg/25">
                   {i.label}
                 </Link>
               </li>

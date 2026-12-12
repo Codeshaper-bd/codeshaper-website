@@ -32,14 +32,14 @@ const AIS: { key: string; label: string; href: string; icon: IconType; color?: s
 ];
 
 const ICON_BTN =
-  "group/tip relative grid h-10 w-10 place-items-center rounded-full border border-white/70 bg-white/60 text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)] backdrop-blur-md transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-white focus-visible:-translate-y-0.5 focus-visible:bg-white night:border-white/10 night:bg-white/5 night:shadow-none night:hover:text-[#0b0f19] night:focus-visible:text-[#0b0f19]";
+  "group/tip relative grid h-10 w-10 place-items-center rounded-full border border-card/70 bg-card/60 text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)] backdrop-blur-md transition-[transform,background-color] duration-300 hover:-translate-y-0.5 hover:bg-card focus-visible:-translate-y-0.5 focus-visible:bg-card night:border-white/10 night:bg-white/5 night:shadow-none night:hover:text-[#0b0f19] night:focus-visible:text-[#0b0f19]";
 
 /** A small dark label above an icon, on hover and on keyboard focus. */
 export function Tip({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-[8px] bg-[#0b0f19] px-2.5 py-1.5 font-urbanist text-[11.5px] font-medium text-white opacity-0 shadow-[0_8px_20px_-8px_rgba(11,15,25,0.5)] transition-[opacity,transform] duration-200 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-visible/tip:translate-y-0 group-focus-visible/tip:opacity-100"
+      className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-[8px] bg-fg px-2.5 py-1.5 font-urbanist text-[11.5px] font-medium text-on-fg opacity-0 shadow-[0_8px_20px_-8px_rgba(11,15,25,0.5)] transition-[opacity,transform] duration-200 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-visible/tip:translate-y-0 group-focus-visible/tip:opacity-100"
     >
       {children}
     </span>
@@ -59,7 +59,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 
 export default function FooterActions({ social, profile }: { social: SocialLink[]; profile?: ReactNode }) {
   return (
-    <div className="mt-12 flex flex-col gap-8 border-t border-[#0b0f19]/[0.08] pt-8 night:border-white/10 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+    <div className="mt-12 flex flex-col gap-8 border-t border-fg/[0.08] pt-8 night:border-white/10 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
       <>
         {social.length > 0 && (
           <Group label="Follow us">

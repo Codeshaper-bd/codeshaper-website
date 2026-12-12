@@ -25,7 +25,7 @@ export default function DropdownLinks({ links }: { links: MenuLink[] }) {
               {l.label}
             </Link>
           </Nav.Link>
-          {i === 0 && links.length > 1 && <div className="mx-2 my-1 h-px bg-[#0b0f19]/[0.07] shadow-[0_1px_0_rgba(255,255,255,0.8)]" aria-hidden />}
+          {i === 0 && links.length > 1 && <div className="mx-2 my-1 h-px bg-fg/[0.07] shadow-[0_1px_0_rgba(255,255,255,0.8)]" aria-hidden />}
         </li>
       ))}
     </ul>

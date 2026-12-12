@@ -71,7 +71,7 @@ export default function IndustryDirectory({ industries }: { industries: Industry
 
   return (
     <div className="mt-10 grid gap-5 lg:mt-12 lg:grid-cols-[300px_1fr] lg:items-start">
-      <div role="tablist" aria-label="Sectors" aria-orientation="vertical" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:rounded-2xl lg:border lg:border-[#0b0f19]/10 lg:bg-white lg:p-2">
+      <div role="tablist" aria-label="Sectors" aria-orientation="vertical" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:sticky lg:top-24 lg:flex-col lg:rounded-2xl lg:border lg:border-fg/10 lg:bg-card lg:p-2">
         {sectors.map((s, i) => {
           const on = i === active;
           return (
@@ -83,9 +83,9 @@ export default function IndustryDirectory({ industries }: { industries: Industry
               aria-selected={on}
               aria-controls={`sector-${i}`}
               onClick={() => setActive(i)}
-              className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-3 text-left font-urbanist transition-colors lg:border-transparent ${on ? "border-[#0b0f19] bg-[#0b0f19] text-white" : "border-[#0b0f19]/10 bg-white text-ink hover:bg-light-surface"}`}
+              className={`flex shrink-0 items-center gap-3 rounded-xl border px-3 py-3 text-left font-urbanist transition-colors lg:border-transparent ${on ? "border-fg bg-fg text-on-fg" : "border-fg/10 bg-card text-ink hover:bg-light-surface"}`}
             >
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${on ? "bg-white/15" : "bg-[#f2f1fb]"}`}>
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${on ? "bg-card/15" : "bg-[#f2f1fb] dark:bg-surface-soft"}`}>
                 <Icon name={s.icon} size={18} />
               </span>
               <span className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ export default function IndustryDirectory({ industries }: { industries: Industry
                 <Image src={x.photo} alt="" fill sizes="(min-width: 1280px) 290px, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]" />
                 <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#080b14]/80 via-[#080b14]/20 to-transparent" />
                 <span className="absolute inset-x-2.5 bottom-2.5 flex items-center gap-2.5 rounded-2xl border border-white/20 bg-white/10 p-2.5 text-white backdrop-blur-xl">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white text-ink">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-card text-ink">
                     <Icon name={x.icon} size={16} />
                   </span>
                   <span className="min-w-0 flex-1 font-urbanist leading-tight">
@@ -124,7 +124,7 @@ export default function IndustryDirectory({ industries }: { industries: Industry
               <span className="font-urbanist text-[19px] font-bold leading-tight tracking-tight text-ink">Don&apos;t see your industry?</span>
               <span>
                 <span className="block max-w-sm font-urbanist text-[13px] leading-snug text-ink-dim">Tell us what your company does and we&apos;ll tell you what we would build.</span>
-                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-4 py-2 font-urbanist text-[13px] font-semibold text-white">
+                <span className="mt-3 inline-flex items-center gap-2 rounded-full bg-fg px-4 py-2 font-urbanist text-[13px] font-semibold text-on-fg">
                   Talk to us
                   <ArrowRight size={15} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
                 </span>

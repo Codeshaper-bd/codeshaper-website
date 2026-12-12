@@ -16,7 +16,7 @@ import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 export type ListOption = { value: string; label: string; icon?: LucideIcon; hint?: string };
 
 const field =
-  "w-full rounded-control border border-[#0b0f19]/[0.12] bg-white px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-[#0b0f19]/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
+  "w-full rounded-control border border-fg/[0.12] bg-card px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 hover:border-fg/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
 
 export default function ListSelect({
   name,
@@ -125,11 +125,11 @@ export default function ListSelect({
         onKeyDown={onKey}
         className={`${field} flex items-center gap-2.5 text-left ${open ? "border-[#615fff] shadow-[0_0_0_3px_rgba(97,95,255,0.2)]" : ""}`}
       >
-        {chosen?.icon && <chosen.icon size={16} aria-hidden className="shrink-0 text-[#4f46e5]" />}
+        {chosen?.icon && <chosen.icon size={16} aria-hidden className="shrink-0 text-brand-text" />}
         <span id={id + "-value"} className={`flex-1 truncate ${chosen ? "text-ink" : "text-[#8a8fa0]"}`}>
           {chosen ? chosen.label : placeholder}
         </span>
-        <ChevronDown size={16} strokeWidth={2} aria-hidden className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-[#4f46e5]" : "text-ink-faint"}`} />
+        <ChevronDown size={16} strokeWidth={2} aria-hidden className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180 text-brand-text" : "text-ink-faint"}`} />
       </button>
 
       <ul
@@ -137,7 +137,7 @@ export default function ListSelect({
         id={id + "-list"}
         role="listbox"
         aria-labelledby={id + "-label"}
-        className={`no-scrollbar absolute left-0 top-[calc(100%+6px)] w-max min-w-full max-w-[min(360px,calc(100vw-2rem))] z-30 max-h-72 origin-top overflow-y-auto overscroll-contain rounded-[16px] border border-[#0b0f19]/[0.08] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-150 ${
+        className={`no-scrollbar absolute left-0 top-[calc(100%+6px)] w-max min-w-full max-w-[min(360px,calc(100vw-2rem))] z-30 max-h-72 origin-top overflow-y-auto overscroll-contain rounded-[16px] border border-fg/[0.08] bg-card p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-150 ${
           open ? "visible scale-100 opacity-100" : "pointer-events-none invisible scale-[0.98] opacity-0"
         }`}
       >
@@ -153,10 +153,10 @@ export default function ListSelect({
               aria-selected={selected}
               onPointerMove={() => i !== active && setActive(i)}
               onClick={() => pick(i)}
-              className={`flex cursor-pointer items-center gap-3 rounded-[11px] px-2.5 py-2 font-urbanist text-[14px] text-ink transition-colors ${i === active ? "bg-[#f4f3ff]" : ""} ${selected ? "font-semibold" : ""}`}
+              className={`flex cursor-pointer items-center gap-3 rounded-[11px] px-2.5 py-2 font-urbanist text-[14px] text-ink transition-colors ${i === active ? "bg-[#f4f3ff] dark:bg-surface-soft" : ""} ${selected ? "font-semibold" : ""}`}
             >
               {o.icon && (
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-colors ${lit ? "bg-[#615fff]/[0.12] text-[#4f46e5]" : "bg-[#0b0f19]/[0.04] text-ink-dim"}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] transition-colors ${lit ? "bg-[#615fff]/[0.12] text-brand-text" : "bg-fg/[0.04] text-ink-dim"}`}>
                   <o.icon size={15} aria-hidden />
                 </span>
               )}
@@ -164,7 +164,7 @@ export default function ListSelect({
                 <span className="block whitespace-nowrap">{o.label}</span>
                 {o.hint && <span className="block truncate text-[12px] font-normal text-ink-dim">{o.hint}</span>}
               </span>
-              {selected && <Check size={15} strokeWidth={2.4} aria-hidden className="shrink-0 text-[#4f46e5]" />}
+              {selected && <Check size={15} strokeWidth={2.4} aria-hidden className="shrink-0 text-brand-text" />}
             </li>
           );
         })}

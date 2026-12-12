@@ -62,7 +62,7 @@ export default function IndustryHero({
   const photo = photoFor(slug, cover);
   return (
     <>
-    <div className="theme-light bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="theme-light bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <section
         aria-labelledby="industry-hero-heading"
         className={`page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas pt-28 sm:rounded-b-[32px] lg:flex lg:min-h-[540px] lg:flex-col lg:justify-center lg:pb-14 lg:pt-32 ${photo ? "pb-72" : "pb-14"}`}
@@ -79,7 +79,7 @@ export default function IndustryHero({
               <HeroBackdrop />
             </div>
             {/* keeps the menu readable over the photo */}
-            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-white via-white/75 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-card via-card/75 to-transparent" />
           </div>
         ) : (
           <HeroBackdrop />
@@ -96,12 +96,12 @@ export default function IndustryHero({
             <SectionDescription className="mt-5 !text-ink">{intro}</SectionDescription>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {/* without JavaScript it still goes to the contact page */}
-              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]">
+              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 font-urbanist text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover">
                 {ctaLabel}
                 <ArrowRight size={15} strokeWidth={1.75} aria-hidden />
               </Link>
               {secondary && (
-                <a href={secondary.href} className="inline-flex items-center rounded-full border border-[#0b0f19]/15 bg-white/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-white">
+                <a href={secondary.href} className="inline-flex items-center rounded-full border border-fg/15 bg-card/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-card">
                   {secondary.label}
                 </a>
               )}

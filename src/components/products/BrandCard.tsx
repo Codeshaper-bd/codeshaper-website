@@ -16,12 +16,12 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
       target="_blank"
       rel="noopener"
       aria-label={`${b.title}: visit ${host} (opens in a new tab)`}
-      className={`group flex h-full flex-col overflow-hidden rounded-xl border border-[#0b0f19]/[0.09] bg-white transition-[border-color,box-shadow] duration-300 hover:border-[#0b0f19]/25 hover:shadow-[0_24px_48px_-32px_rgba(11,15,25,0.35)] ${wide ? "lg:grid lg:grid-cols-[5fr_7fr]" : ""}`}
+      className={`group flex h-full flex-col overflow-hidden rounded-xl border border-fg/[0.09] bg-card transition-[border-color,box-shadow] duration-300 hover:border-fg/25 hover:shadow-[0_24px_48px_-32px_rgba(11,15,25,0.35)] ${wide ? "lg:grid lg:grid-cols-[5fr_7fr]" : ""}`}
     >
       <div className="flex flex-1 flex-col p-6 sm:p-8">
         <div className="flex items-center justify-between gap-4">
           <p className="font-urbanist text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-dim">{b.kind}</p>
-          {b.stage && <span className="rounded border border-[#8a5a0b]/25 bg-[#fdf6e6] px-2 py-0.5 font-urbanist text-[11px] font-semibold text-[#8a5a0b]">{b.stage}</span>}
+          {b.stage && <span className="rounded border border-[#8a5a0b]/25 bg-[#fdf6e6] dark:bg-[#fdf6e6]/12 px-2 py-0.5 font-urbanist text-[11px] font-semibold text-[#8a5a0b] dark:text-[#a78348]">{b.stage}</span>}
         </div>
 
         <h2 className={`mt-6 flex items-center gap-3 font-urbanist font-bold tracking-[-0.025em] text-ink ${wide ? "text-[32px]" : "text-[24px]"}`}>
@@ -35,7 +35,7 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
           {/* proof where there is a real figure, otherwise what it is made of */}
           <div className="flex min-h-[52px] items-end">
             {b.stats.length > 0 ? (
-              <dl className="flex divide-x divide-[#0b0f19]/10">
+              <dl className="flex divide-x divide-fg/10">
                 {b.stats.map((s) => (
                   <div key={s.label} className="flex flex-col-reverse px-5 first:pl-0">
                     <dt className="mt-1 font-urbanist text-[12.5px] leading-snug text-ink-dim">{s.label}</dt>
@@ -48,9 +48,9 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
             )}
           </div>
 
-          <div className="mt-5 flex items-center justify-between gap-4 border-t border-[#0b0f19]/[0.09] pt-4">
+          <div className="mt-5 flex items-center justify-between gap-4 border-t border-fg/[0.09] pt-4">
             <span className="truncate font-urbanist text-[13.5px] font-semibold text-ink">{host}</span>
-            <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-[#0b0f19]/10 text-ink transition-colors duration-300 group-hover:border-[#0b0f19] group-hover:bg-[#0b0f19] group-hover:text-white">
+            <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-md border border-fg/10 text-ink transition-colors duration-300 group-hover:border-fg group-hover:bg-fg group-hover:text-on-fg">
               <ArrowUpRight size={15} />
             </span>
           </div>
@@ -59,12 +59,12 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
 
       {b.image && (
         <div
-          className={`relative border-[#0b0f19]/[0.07] pl-6 pt-6 sm:pl-8 sm:pt-8 ${wide ? "h-[260px] border-t sm:h-[340px] lg:h-auto lg:min-h-[440px] lg:border-l lg:border-t-0 lg:pl-12 lg:pt-12" : "h-[260px] border-t pr-6 sm:h-[300px] sm:pr-8"}`}
+          className={`relative border-fg/[0.07] pl-6 pt-6 sm:pl-8 sm:pt-8 ${wide ? "h-[260px] border-t sm:h-[340px] lg:h-auto lg:min-h-[440px] lg:border-l lg:border-t-0 lg:pl-12 lg:pt-12" : "h-[260px] border-t pr-6 sm:h-[300px] sm:pr-8"}`}
           style={{ background: `color-mix(in srgb, ${b.accent} 7%, #f7f7f5)` }}
         >
-          <div className={`flex h-full flex-col overflow-hidden rounded-t-lg border border-b-0 border-[#0b0f19]/10 bg-white shadow-[0_18px_40px_-22px_rgba(11,15,25,0.3)] ${wide ? "rounded-tr-none border-r-0" : ""}`}>
-            <div aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 border-b border-[#0b0f19]/[0.08] px-3">
-              {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />)}
+          <div className={`flex h-full flex-col overflow-hidden rounded-t-lg border border-b-0 border-fg/10 bg-card shadow-[0_18px_40px_-22px_rgba(11,15,25,0.3)] ${wide ? "rounded-tr-none border-r-0" : ""}`}>
+            <div aria-hidden className="flex h-7 shrink-0 items-center gap-1.5 border-b border-fg/[0.08] px-3">
+              {[0, 1, 2].map((i) => <span key={i} className="h-1.5 w-1.5 rounded-full bg-fg/15" />)}
               <span className="ml-3 truncate font-urbanist text-[11px] font-medium text-ink-dim">{host}</span>
             </div>
             <div className="relative min-h-0 flex-1 overflow-hidden">

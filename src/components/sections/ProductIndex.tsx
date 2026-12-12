@@ -20,14 +20,14 @@ const STEP = 55;
 /** the block only pins where it fits whole */
 const PIN = "(min-width: 1024px) and (min-height: 740px)";
 const host = (u: string) => u.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
-const CARD = "overflow-hidden rounded-[16px] border border-white/80 bg-white p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)]";
+const CARD = "overflow-hidden rounded-[16px] border border-card/80 bg-card p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]";
 const wash = (c: string) =>
   `radial-gradient(90% 100% at 100% 100%, color-mix(in srgb, ${c} 78%, transparent) 0%, color-mix(in srgb, ${c} 42%, transparent) 26%, color-mix(in srgb, ${c} 14%, transparent) 52%, transparent 80%)`;
 
 /** The product's own mark; without one, a glyph in its colour (no letter tiles). */
 function Mark({ p }: { p: BrandEntry }) {
   return (
-    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-[#0b0f19]/[0.08] bg-white">
+    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-fg/[0.08] bg-card">
       {p.mark ? (
         <Image src={p.mark} alt="" width={48} height={48} className="h-[22px] w-[22px] object-contain" />
       ) : (
@@ -42,7 +42,7 @@ function Media({ items, active }: { items: ProductCardEntry[]; active: number })
   const a = items[active];
   const fade = (on: boolean) => `transition-opacity duration-700 motion-reduce:transition-none ${on ? "opacity-100" : "opacity-0"}`;
   return (
-    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1]">
+    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1] dark:bg-surface-soft">
       {items.map((p, i) => (
         <div key={p.title} aria-hidden className={`absolute inset-0 ${fade(i === active)}`} style={{ background: wash(p.accent) }} />
       ))}
@@ -51,7 +51,7 @@ function Media({ items, active }: { items: ProductCardEntry[]; active: number })
         target="_blank"
         rel="noopener"
         aria-label={`${a.title}: open ${host(a.site)} (new tab)`}
-        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-white/85 text-[#0b0f19] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] backdrop-blur-sm transition-colors duration-200 hover:bg-[#0b0f19] hover:text-white sm:right-5 sm:top-5"
+        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-card/85 text-fg shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-sm transition-colors duration-200 hover:bg-fg hover:text-on-fg sm:right-5 sm:top-5"
       >
         <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
       </a>
@@ -59,12 +59,12 @@ function Media({ items, active }: { items: ProductCardEntry[]; active: number })
       <div className="relative flex h-full flex-col px-[7%] pb-6 pt-5 sm:pt-7">
         <p className="pr-12 font-urbanist text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">{a.title}</p>
         <div className="mt-4 flex flex-1 items-center sm:mt-5">
-          <div className="w-full overflow-hidden rounded-[12px] border border-[#0b0f19]/[0.08] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
-            <div aria-hidden className="flex items-center gap-1.5 border-b border-[#0b0f19]/[0.06] bg-[#fafaf9] px-3 py-2">
+          <div className="w-full overflow-hidden rounded-[12px] border border-fg/[0.08] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
+            <div aria-hidden className="flex items-center gap-1.5 border-b border-fg/[0.06] bg-[#fafaf9] dark:bg-surface-soft px-3 py-2">
               {[0, 1, 2].map((d) => (
-                <span key={d} className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
+                <span key={d} className="h-2 w-2 rounded-full bg-fg/15" />
               ))}
-              <span className="mx-auto rounded-md bg-[#0b0f19]/[0.04] px-3 py-0.5 font-urbanist text-[10.5px] text-ink-dim">{host(a.site)}</span>
+              <span className="mx-auto rounded-md bg-fg/[0.04] px-3 py-0.5 font-urbanist text-[10.5px] text-ink-dim">{host(a.site)}</span>
             </div>
             <div className="relative aspect-video">
               {items.map((p, i) =>
@@ -97,10 +97,10 @@ function Story({ p }: { p: ProductCardEntry }) {
         href={p.site}
         target="_blank"
         rel="noopener"
-        className="group/cta mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-[#0b0f19] py-1.5 pl-5 pr-1.5 font-urbanist text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+        className="group/cta mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-fg py-1.5 pl-5 pr-1.5 font-urbanist text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
       >
         Visit {p.title}
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover/cta:rotate-45">
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45">
           <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
         </span>
       </a>
@@ -187,7 +187,7 @@ export default function ProductIndex({ items, header }: { items: ProductCardEntr
               {items.map((p, i) => {
                 const on = i === active;
                 return (
-                  <li key={p.title} className="border-b border-[#0b0f19]/[0.07] px-2 last:border-b-0">
+                  <li key={p.title} className="border-b border-fg/[0.07] px-2 last:border-b-0">
                     <h3>
                       <button type="button" aria-expanded={on} onClick={() => pick(i)} className="group flex w-full items-center gap-3 py-3 text-left">
                         <Mark p={p} />

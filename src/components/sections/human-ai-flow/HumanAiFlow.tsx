@@ -96,14 +96,14 @@ const HUB = { x: 240, y: 184, size: 72 };
 
 /* Frosted glass surface: lightweight backdrop-blur-md + crisp specular edge */
 const GLASS =
-  "border border-white/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(11,15,25,0.05),0_14px_30px_-16px_rgba(11,15,25,0.26)]";
+  "border border-card/75 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.3),0_1px_2px_rgba(11,15,25,0.05),0_14px_30px_-16px_rgba(11,15,25,0.26)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]";
 
 /** diagonal specular highlight across a glass surface */
 function Sheen() {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute inset-0 rounded-[inherit]"
+      className="pointer-events-none absolute inset-0 rounded-[inherit] dark:opacity-[0.08]"
       style={{ background: "linear-gradient(140deg, rgba(255,255,255,0.72) 0%, rgba(255,255,255,0.10) 38%, rgba(255,255,255,0) 60%)" }}
     />
   );
@@ -162,7 +162,7 @@ function SourceNode({ x, label, sub, Icon, c }: { x: number; label: string; sub:
   return (
     <div
       aria-hidden
-      className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-[14px] bg-white/65 py-2 pl-2 pr-3.5 ${GLASS}`}
+      className={`absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2.5 rounded-[14px] bg-card/65 py-2 pl-2 pr-3.5 ${GLASS}`}
       style={{ left: x, top: SRC_Y }}
     >
       <Sheen />
@@ -171,7 +171,7 @@ function SourceNode({ x, label, sub, Icon, c }: { x: number; label: string; sub:
       </span>
       <span className="relative leading-tight">
         <span className="block font-urbanist text-[13.5px] font-semibold text-ink">{label}</span>
-        <span className="block whitespace-nowrap font-urbanist text-[11px] text-[#6b7180]">{sub}</span>
+        <span className="block whitespace-nowrap font-urbanist text-[11px] text-[#6b7180] dark:text-content-muted">{sub}</span>
       </span>
     </div>
   );
@@ -255,7 +255,7 @@ const Diagram = memo(function Diagram({
             className={`absolute -inset-[60%] ${animate ? "hai-spin" : ""}`}
             style={{ background: HUB_GRADIENT, willChange: animate ? "transform" : undefined }}
           />
-          <span className={`relative grid h-full w-full place-items-center rounded-[20px] bg-white/70 ${GLASS} border-white/50`}>
+          <span className={`relative grid h-full w-full place-items-center rounded-[20px] bg-card/70 ${GLASS} border-card/50`}>
             <Sheen />
             <Image src="/brand/favicon.png" alt="" width={32} height={32} className="relative h-8 w-8 rounded-[8px] drop-shadow-[0_4px_8px_rgba(75,63,184,0.35)]" />
           </span>
@@ -295,8 +295,9 @@ const Diagram = memo(function Diagram({
                 {
                   left: PX[i],
                   top: PHASE_Y,
-                  color: on ? p.color.text : "var(--color-ink-dim)",
-                  backgroundColor: on ? `${p.color.solid}1f` : "rgba(255,255,255,0.62)",
+                  // dark theme: the phase colour mixed toward the page ink, so it stays readable on dark
+                  color: on ? `color-mix(in srgb, ${p.color.text} var(--hai-mix, 100%), var(--color-fg))` : "var(--color-ink-dim)",
+                  backgroundColor: on ? `${p.color.solid}1f` : "color-mix(in srgb, var(--color-card) 62%, transparent)",
                   borderColor: on ? `${p.color.solid}55` : undefined,
                 } as CSSProperties
               }
@@ -305,8 +306,8 @@ const Diagram = memo(function Diagram({
               <span
                 className="relative grid h-6 w-6 place-items-center rounded-[7px] transition-colors duration-300"
                 style={{
-                  background: on ? `linear-gradient(160deg, ${p.color.solid}cc, ${p.color.solid})` : p.color.tint,
-                  color: on ? "#fff" : p.color.text,
+                  background: on ? `linear-gradient(160deg, ${p.color.solid}cc, ${p.color.solid})` : `color-mix(in srgb, ${p.color.tint} var(--hai-tint, 100%), ${p.color.solid})`,
+                  color: on ? "#fff" : `color-mix(in srgb, ${p.color.text} var(--hai-mix, 100%), var(--color-fg))`,
                   boxShadow: on ? `inset 0 1px 0 rgba(255,255,255,0.45), 0 4px 10px -3px ${p.color.solid}` : undefined,
                 }}
               >
@@ -448,7 +449,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
               <div>
                 {/* phase switcher for narrow screens (the diagram's buttons are too small there) */}
                 {compact && (
-                  <div className="mb-6 grid grid-cols-4 gap-1 rounded-[14px] border border-[#0b0f19]/[0.07] bg-white/85 p-1">
+                  <div className="mb-6 grid grid-cols-4 gap-1 rounded-[14px] border border-fg/[0.07] bg-card/85 p-1">
                     {phases.map((p, i) => {
                       const on = i === active;
                       return (
@@ -481,7 +482,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
                       <phase.icon size={12} strokeWidth={2.2} aria-hidden />
                       {phase.name}
                     </p>
-                    <span className="font-urbanist text-[12px] font-semibold tabular-nums tracking-[0.08em] text-[#6b7180]" aria-hidden>
+                    <span className="font-urbanist text-[12px] font-semibold tabular-nums tracking-[0.08em] text-[#6b7180] dark:text-content-muted" aria-hidden>
                       0{active + 1} / 0{phases.length}
                     </span>
                   </div>
@@ -497,7 +498,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
                     ].map(({ label, Icon, items, c }) => (
                       <div
                         key={label}
-                        className="rounded-[18px] border border-[#0b0f19]/[0.06] bg-white/90 p-4 shadow-[0_1px_2px_rgba(11,15,25,0.03),0_16px_32px_-24px_rgba(11,15,25,0.25)] backdrop-blur-[2px] sm:p-5"
+                        className="rounded-[18px] border border-fg/[0.06] bg-card/90 p-4 shadow-[0_1px_2px_rgba(11,15,25,0.03),0_16px_32px_-24px_rgba(11,15,25,0.25)] backdrop-blur-[2px] sm:p-5"
                       >
                         <p className="flex items-center gap-2.5 font-urbanist text-[14px] font-semibold text-ink">
                           <span className="grid h-7 w-7 place-items-center rounded-[8px]" style={{ background: c.tint, color: c.text }}>
@@ -525,7 +526,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
                 type="button"
                 onClick={() => setStopped((s) => !s)}
                 aria-label={stopped ? "Play phase animation" : "Pause phase animation"}
-                className="absolute -top-11 right-0 z-10 grid h-8 w-8 place-items-center rounded-full border border-[#0b0f19]/10 bg-white/90 text-ink transition-colors hover:bg-white lg:top-0"
+                className="absolute -top-11 right-0 z-10 grid h-8 w-8 place-items-center rounded-full border border-fg/10 bg-card/90 text-ink transition-colors hover:bg-card lg:top-0"
               >
                 {stopped ? <Play size={13} /> : <Pause size={13} />}
               </button>

@@ -39,7 +39,7 @@ function Ticks({ items, accent, cols }: { items: string[]; accent: string; cols?
   return (
     <ul className={cols ? "grid gap-x-8 gap-y-3 sm:grid-cols-2" : "space-y-3"}>
       {items.map((t) => (
-        <li key={t} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-[#272b3d]">
+        <li key={t} className="flex items-start gap-2.5 text-[15px] leading-relaxed text-fg-2">
           <Check size={16} strokeWidth={2.4} className="mt-[4px] shrink-0" style={{ color: accent }} aria-hidden />
           {t}
         </li>
@@ -75,7 +75,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
         onClick={onClose}
         data-autofocus
         aria-label="Close"
-        className="svc-glass-btn pointer-events-auto absolute -top-1 right-0 z-10 grid h-10 w-10 place-items-center rounded-full text-[#272b3d]"
+        className="svc-glass-btn pointer-events-auto absolute -top-1 right-0 z-10 grid h-10 w-10 place-items-center rounded-full text-fg-2"
       >
         <X size={17} strokeWidth={2} aria-hidden />
       </button>
@@ -88,15 +88,15 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
         <p className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-ink-dim">
           <span className="h-1.5 w-1.5 rounded-full" style={{ background: accent }} />
           {cs.project}
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#272b3d] ring-1 ring-[#1e1950]/[0.08]">{cs.industry}</span>
+          <span className="rounded-full bg-card px-2.5 py-0.5 text-[12px] font-medium text-fg-2 ring-1 ring-[#1e1950]/[0.08]">{cs.industry}</span>
           {cs.market && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white py-0.5 pl-2 pr-2.5 text-[12px] font-medium text-[#272b3d] ring-1 ring-[#1e1950]/[0.08]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-card py-0.5 pl-2 pr-2.5 text-[12px] font-medium text-fg-2 ring-1 ring-[#1e1950]/[0.08]">
               <Flag market={cs.market} />
               {cs.market}
             </span>
           )}
         </p>
-        <h2 id="case-dialog-title" className="mt-3 text-[28px] font-semibold leading-[1.12] tracking-[-0.015em] text-[#272b3d] sm:text-[34px] lg:text-[28px] xl:text-[34px]">
+        <h2 id="case-dialog-title" className="mt-3 text-[28px] font-semibold leading-[1.12] tracking-[-0.015em] text-fg-2 sm:text-[34px] lg:text-[28px] xl:text-[34px]">
           {cs.headline}
         </h2>
         <p className="mt-4 max-w-[62ch] text-[15.5px] leading-relaxed text-ink-dim">{cs.summary}</p>
@@ -110,7 +110,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
               href={cs.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="svc-glass-btn inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-[#272b3d]"
+              className="svc-glass-btn inline-flex h-11 items-center gap-1.5 rounded-full px-5 text-[14px] font-semibold text-fg-2"
             >
               Visit {host}
               <ExternalLink size={14} strokeWidth={2} aria-hidden />
@@ -120,7 +120,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
       </div>
 
       {/* film or screen */}
-      <div className="mt-8 overflow-hidden rounded-[18px] lg:max-w-[min(100%,calc((100dvh-520px)*1.78))] border border-white/80 bg-white shadow-[0_30px_70px_-40px_rgba(40,30,110,0.45)]">
+      <div className="mt-8 overflow-hidden rounded-[18px] lg:max-w-[min(100%,calc((100dvh-520px)*1.78))] border border-card/80 bg-card shadow-[0_30px_70px_-40px_rgba(40,30,110,0.45)]">
         <div className="relative aspect-video">
           {cs.video ? (
             <CaseStudyVideo src={cs.video} poster={cs.poster ?? cs.image} project={cs.project} />
@@ -138,7 +138,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
         <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
           {cs.stats.map((s) => (
             <div key={s.label} className="svc-card rounded-[16px] p-4">
-              <dd className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-[#272b3d]">{s.value}</dd>
+              <dd className="text-[20px] font-bold leading-tight tracking-[-0.02em] text-fg-2">{s.value}</dd>
               <dt className="mt-1 text-[12.5px] leading-snug text-ink-dim">{s.label}</dt>
             </div>
           ))}
@@ -151,7 +151,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
             {snapshot.map((s) => (
               <div key={s.label} className="border-b border-[#1e1950]/[0.06] p-5 last:border-b-0 sm:[&:nth-last-child(-n+2)]:border-b-0 2xl:[&:nth-last-child(-n+3)]:border-b-0">
                 <dt className="text-[12.5px] font-medium text-ink-dim">{s.label}</dt>
-                <dd className="mt-1 text-[15px] font-semibold leading-snug text-[#272b3d]">{s.value}</dd>
+                <dd className="mt-1 text-[15px] font-semibold leading-snug text-fg-2">{s.value}</dd>
               </div>
             ))}
           </dl>
@@ -162,7 +162,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
         <Block id="case-dialog-challenge" title="The challenge">
           <Ticks items={cs.challenge} accent={accent} cols />
           {cs.risk && (
-            <p className="mt-5 rounded-[14px] bg-[#fff6ef] px-5 py-4 text-[14.5px] leading-relaxed text-[#5a3a22] ring-1 ring-[#f08a3e]/20">
+            <p className="mt-5 rounded-[14px] bg-[#fff6ef] dark:bg-surface-soft px-5 py-4 text-[14.5px] leading-relaxed text-[#5a3a22] dark:text-[#988475] ring-1 ring-[#f08a3e]/20">
               <span className="font-semibold">What was at risk: </span>
               {cs.risk}
             </p>
@@ -175,7 +175,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
           <div className="grid gap-3 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
             {GOALS.filter((g) => cs.goals![g.key]?.length).map(({ key, title, Icon }) => (
               <div key={key} className="svc-card rounded-[18px] p-5">
-                <p className="flex items-center gap-2 text-[15px] font-semibold text-[#272b3d]">
+                <p className="flex items-center gap-2 text-[15px] font-semibold text-fg-2">
                   <span className="mega-icon-tile grid h-8 w-8 place-items-center rounded-[10px]">
                     <Icon size={15} aria-hidden />
                   </span>
@@ -202,7 +202,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
                 <span className="text-[13px] font-bold tabular-nums" style={{ color: accent }}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <span className="text-[14.5px] leading-relaxed text-[#272b3d]">{step}</span>
+                <span className="text-[14.5px] leading-relaxed text-fg-2">{step}</span>
               </li>
             ))}
           </ol>
@@ -215,13 +215,13 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {cs.solutions.map((s) => (
               <div key={s.problem} className="svc-card rounded-[18px] p-5 sm:p-6">
-                <p className="text-[15px] font-semibold leading-snug text-[#272b3d]">{s.problem}</p>
+                <p className="text-[15px] font-semibold leading-snug text-fg-2">{s.problem}</p>
                 <p className="mt-3 text-[14px] leading-relaxed text-ink-dim">
-                  <span className="font-semibold text-[#272b3d]">What we did: </span>
+                  <span className="font-semibold text-fg-2">What we did: </span>
                   {s.decision}
                 </p>
                 <p className="mt-2 text-[14px] leading-relaxed text-ink-dim">
-                  <span className="font-semibold text-[#272b3d]">Why it worked: </span>
+                  <span className="font-semibold text-fg-2">Why it worked: </span>
                   {s.whyItWorked}
                 </p>
               </div>
@@ -253,7 +253,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
           <ul className="grid gap-3 sm:grid-cols-2">
             {gallery.map((g) => (
               <li key={g.src} className="svc-card overflow-hidden rounded-[18px]">
-                <div className="relative aspect-[16/10] bg-[#f6f4f1]">
+                <div className="relative aspect-[16/10] bg-[#f6f4f1] dark:bg-surface-soft">
                   <Image src={g.src} alt={g.caption} fill sizes="(min-width: 1120px) 520px, 94vw" className="object-cover object-top" />
                 </div>
                 <p className="px-5 py-4 text-[13.5px] leading-snug text-ink-dim">{g.caption}</p>
@@ -265,11 +265,11 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
 
       {cs.testimonial && (
         <figure className="svc-card mt-12 rounded-[20px] px-6 py-9 text-center sm:px-12">
-          <blockquote className="mx-auto max-w-[52ch] text-[19px] font-medium leading-snug tracking-[-0.01em] text-[#272b3d] sm:text-[22px]">
+          <blockquote className="mx-auto max-w-[52ch] text-[19px] font-medium leading-snug tracking-[-0.01em] text-fg-2 sm:text-[22px]">
             “{cs.testimonial.quote}”
           </blockquote>
           <figcaption className="mt-5 text-[14px] text-ink-dim">
-            <span className="font-semibold text-[#272b3d]">{cs.testimonial.name}</span>, {cs.testimonial.role}
+            <span className="font-semibold text-fg-2">{cs.testimonial.name}</span>, {cs.testimonial.role}
           </figcaption>
         </figure>
       )}
@@ -282,7 +282,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
 
       {/* closing band */}
       <div className="svc-cta mt-12 flex flex-col items-center gap-5 rounded-[20px] px-6 py-10 text-center">
-        <h3 className="text-[24px] font-semibold tracking-[-0.015em] text-[#272b3d] sm:text-[28px]">Have a project like {cs.project}?</h3>
+        <h3 className="text-[24px] font-semibold tracking-[-0.015em] text-fg-2 sm:text-[28px]">Have a project like {cs.project}?</h3>
         <p className="-mt-2 max-w-[46ch] text-[15px] text-ink-dim">Tell us what you want to build, and we will plan the first steps with you.</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/contact" onClick={startProject} className="cta-glossy inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[14px] font-semibold text-white">
@@ -292,7 +292,7 @@ export default function CaseStudyDialogBody({ cs, accent, onClose }: Props) {
           <Link
             href={`/case-studies/${cs.slug}`}
             onClick={onClose}
-            className="svc-glass-btn inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[14px] font-semibold text-[#272b3d]"
+            className="svc-glass-btn inline-flex h-11 items-center gap-1.5 rounded-full px-6 text-[14px] font-semibold text-fg-2"
           >
             Open as a page
             <ArrowUpRight size={15} strokeWidth={2} aria-hidden />

@@ -102,7 +102,7 @@ export default function FAQ({ copy }: { copy?: CopyOf<"faq"> }) {
           </div>
 
           <Reveal delay={80}>
-            <div className="overflow-hidden rounded-[28px] border border-hairline bg-[#fafafa] shadow-[0_20px_50px_rgba(9,9,11,0.06)]">
+            <div className="overflow-hidden rounded-[28px] border border-hairline bg-[#fafafa] dark:bg-surface dark:shadow-none shadow-[0_20px_50px_rgba(9,9,11,0.06)]">
               {faqs.map((item, i) => {
                 const isOpen = open.has(i);
                 return (

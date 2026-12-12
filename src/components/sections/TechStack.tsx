@@ -205,7 +205,7 @@ const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 
 function Chip({ t }: { t: Tech }) {
   const Icon = t.icon;
   return (
-    <span className="inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-[#0b0f19]/[0.08] bg-white px-2.5 font-urbanist text-[12.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
+    <span className="inline-flex h-[30px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[9px] border border-fg/[0.08] bg-card px-2.5 font-urbanist text-[12.5px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
       {Icon ? <Icon size={14} color={t.color} /> : <span className="text-[10px] font-bold" style={{ color: t.color === "#ffffff" ? "#0b0f19" : `color-mix(in srgb, ${t.color} 62%, #000)` }}>{t.badge}</span>}
       {t.name}
     </span>
@@ -497,7 +497,7 @@ export default function TechStack({ copy }: { copy?: CopyOf<"techStack"> }) {
             ref={(el) => {
               cardRefs.current[k] = el;
             }}
-            className="grid gap-3 border-t border-[#0b0f19]/[0.08] py-2.5 last:border-b sm:grid-cols-[170px_minmax(0,1fr)] sm:items-center sm:gap-6"
+            className="grid gap-3 border-t border-fg/[0.08] py-2.5 last:border-b sm:grid-cols-[170px_minmax(0,1fr)] sm:items-center sm:gap-6"
             style={animated ? { opacity: 0 } : undefined}
           >
             <div className="flex items-baseline gap-2.5">

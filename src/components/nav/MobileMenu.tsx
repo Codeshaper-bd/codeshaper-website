@@ -14,6 +14,7 @@ import {
   servicePath,
 } from "@/data/services";
 import { Icon } from "@/lib/icons";
+import ThemeToggle from "@/components/nav/ThemeToggle";
 import { menuName } from "@/lib/aiNaming";
 
 /**
@@ -131,7 +132,7 @@ export default function MobileMenu({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90dvh] max-w-[640px] flex-col rounded-t-[28px] bg-[#f6f7f9] shadow-[0_-16px_48px_rgba(10,12,18,0.18)] outline-none"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[90dvh] max-w-[640px] flex-col rounded-t-[28px] bg-[#f6f7f9] dark:bg-surface-soft shadow-[0_-16px_48px_rgba(10,12,18,0.18)] outline-none"
         // inline: the global unlayered :focus-visible rule would otherwise
         // outline the sheet itself when it receives focus on open
         style={{
@@ -175,7 +176,7 @@ export default function MobileMenu({
             collapsible
             value={item}
             onValueChange={setItem}
-            className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-white"
+            className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-card"
           >
             {HEADER_ITEMS.map((it, i) => {
               if (it.type === "services")
@@ -207,7 +208,7 @@ export default function MobileMenu({
                         <Accordion.Item key={group.slug} value={group.slug}>
                           <Accordion.Header>
                             <Accordion.Trigger className="group flex min-h-[48px] w-full items-center gap-3 text-left text-[15px] text-ink">
-                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f1f2f5] text-aurora-indigo">
+                              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f1f2f5] dark:bg-surface-soft text-aurora-indigo">
                                 <Icon name={group.icon} size={15} />
                               </span>
                               <span className="flex-1">
@@ -257,7 +258,7 @@ export default function MobileMenu({
                     </Accordion.Root>
 
                     <p className="menu-section-label mb-2">Featured</p>
-                    <Link href={SERVICES_FEATURED.href} onClick={close} className="mb-4 block rounded-xl bg-[#f4f5f8] p-4">
+                    <Link href={SERVICES_FEATURED.href} onClick={close} className="mb-4 block rounded-xl bg-[#f4f5f8] dark:bg-surface-soft p-4">
                       <p className="text-[15px] font-semibold text-ink">{SERVICES_FEATURED.title}</p>
                       <p className="mt-1 text-[13px] leading-relaxed text-ink-dim">{SERVICES_FEATURED.desc}</p>
                     </Link>
@@ -321,11 +322,11 @@ export default function MobileMenu({
             HEADER_ITEMS.map((m, i) => m.type === "group" && (
             <div key={i} className="mt-6">
               <p className="menu-section-label mb-2 px-4">{m.label}</p>
-              <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-white">
+              <ul className="divide-y divide-black/[0.06] overflow-hidden rounded-2xl bg-card">
                 {m.links.map((l) => (
                   <li key={l.href}>
                     <Link href={l.href} onClick={close} className="flex min-h-[52px] items-center gap-3 px-4 text-[16px] font-medium text-ink">
-                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f1f2f5] text-aurora-indigo">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[9px] bg-[#f1f2f5] dark:bg-surface-soft text-aurora-indigo">
                         <Icon name={l.icon} size={15} />
                       </span>
                       <span className="flex-1">{l.label}</span>
@@ -338,15 +339,19 @@ export default function MobileMenu({
           ))}
         </nav>
 
-        <div className="shrink-0 border-t border-black/[0.06] bg-[#f6f7f9] px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+        <div className="shrink-0 border-t border-black/[0.06] bg-[#f6f7f9] dark:bg-surface-soft px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3">
+          {/* phones: the theme switch lives here (the top bar has no room beside Book a Call) */}
+          <div className="flex items-center gap-3">
+          <ThemeToggle className="h-[52px]! w-[52px]! rounded-[14px]!" />
           <Link
             href={HEADER_BUTTON.href}
             onClick={close}
-            className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-aurora-violet text-[16px] font-semibold text-white transition-transform active:scale-[0.98]"
+            className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-aurora-violet text-[16px] font-semibold text-white dark:text-on-fg transition-transform active:scale-[0.98]"
           >
             {HEADER_BUTTON.label}
             <ArrowRight size={17} strokeWidth={2} aria-hidden />
           </Link>
+          </div>
         </div>
       </div>
     </div>

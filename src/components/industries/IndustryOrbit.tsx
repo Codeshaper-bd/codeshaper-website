@@ -20,7 +20,7 @@ const RY = 150;
 const W = 486;
 const H = 352;
 
-const GLASS = "border border-white/80 bg-gradient-to-br from-white/75 to-white/25 text-[#1b2030] shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(58,48,140,0.45)] backdrop-blur-md";
+const GLASS = "border border-card/80 bg-gradient-to-br from-card/75 to-card/25 text-[#1b2030] dark:text-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_10px_24px_-12px_rgba(58,48,140,0.45)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-md";
 const GLASS_ON = "-translate-y-1.5 scale-110 border border-white/60 bg-gradient-to-br from-[#7d70f5]/95 to-[#5546d6]/90 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_16px_28px_-10px_rgba(85,70,214,0.75)] backdrop-blur-md";
 
 /** An isometric slab centred on (0,0): half-width w, thickness h. */
@@ -87,7 +87,7 @@ export default function IndustryOrbit({ industries }: { industries: IndustryLink
         ))}
       </div>
       <p className="mt-6 flex justify-center">
-        <Link href={current.href} className="inline-flex items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2 font-urbanist text-[13px] text-ink-dim shadow-[0_10px_24px_-16px_rgba(11,15,25,0.4)]">
+        <Link href={current.href} className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2 font-urbanist text-[13px] text-ink-dim shadow-[0_10px_24px_-16px_rgba(11,15,25,0.4)]">
           CodeShaper <span aria-hidden>×</span> <span className="font-semibold text-ink">{current.label}</span>
         </Link>
       </p>

@@ -63,14 +63,14 @@ export default function CaseStudiesFaq() {
               </Reveal>
 
               <Reveal delay={160}>
-                <div className="mt-8 overflow-hidden rounded-[24px] bg-ink p-6 text-white">
+                <div className="mt-8 overflow-hidden rounded-[24px] bg-ink p-6 text-white dark:text-on-fg">
                   <p className="font-urbanist text-base font-bold leading-snug">Still have questions?</p>
                   <p className="mt-1.5 font-urbanist text-[13px] leading-relaxed text-white/55">
                     Tell us about your project and we&apos;ll point you to the right fit.
                   </p>
                   <Link
                     href="/contact"
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-transform duration-300 hover:scale-[1.03]"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-card px-5 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-transform duration-300 hover:scale-[1.03]"
                   >
                     Book a Call
                     <ArrowRight size={14} strokeWidth={1.75} />

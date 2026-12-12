@@ -54,7 +54,7 @@ function Neighbour({ post, dir }: { post: BlogPost; dir: "prev" | "next" }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className={`group flex h-full flex-col gap-2 rounded-[20px] border border-hairline-light bg-white p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#0b0f19]/[0.12] hover:shadow-[0_18px_40px_-28px_rgba(11,15,25,0.35)] ${next ? "sm:items-end sm:text-right" : ""}`}
+      className={`group flex h-full flex-col gap-2 rounded-[20px] border border-hairline-light bg-card p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-fg/[0.12] hover:shadow-[0_18px_40px_-28px_rgba(11,15,25,0.35)] ${next ? "sm:items-end sm:text-right" : ""}`}
     >
       <span className="inline-flex items-center gap-1.5 font-urbanist text-[12px] font-semibold uppercase tracking-[0.12em] text-ink-faint">
         {!next && <ArrowLeft size={13} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover:-translate-x-0.5" />}
@@ -155,7 +155,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
         {ITEM_LIST_JSON_LD && <JsonLd data={ITEM_LIST_JSON_LD} />}
 
         {/* hero: the shared page hero */}
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] bg-canvas px-6 pb-14 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-16 lg:pt-36">
             <HeroBackdrop />
             <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-4xl">
@@ -177,7 +177,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
                 <div className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-urbanist text-[13.5px] text-ink-dim">
                   {/* the author: opens their page with all their articles */}
                   <Link href={authorHref(post)} rel="author" className="group/author flex items-center gap-2.5">
-                    <Image src={detail.author?.photo || "/brand/favicon.png"} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-full bg-white object-cover ring-2 ring-white transition-transform duration-300 group-hover/author:scale-105" />
+                    <Image src={detail.author?.photo || "/brand/favicon.png"} alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-full bg-card object-cover ring-2 ring-card transition-transform duration-300 group-hover/author:scale-105" />
                     <span className="font-semibold text-ink underline decoration-transparent underline-offset-4 transition-colors duration-200 group-hover/author:decoration-[#0b0f19]/40">
                       {detail.author?.name ?? post.author}
                     </span>
@@ -209,7 +209,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
           <div className="mx-auto grid max-w-7xl gap-10 px-6 pb-12 pt-8 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-14 lg:px-10 lg:pb-16 lg:pt-10 xl:gap-20">
             <div className="min-w-0 lg:col-start-2 lg:row-start-1">
             {/* cover, in a white frame */}
-            <div className="rounded-[28px] border border-hairline-light bg-white p-2">
+            <div className="rounded-[28px] border border-hairline-light bg-card p-2">
               <div className="aspect-[16/9] overflow-hidden rounded-[22px] bg-light-surface">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={post.image} alt={post.imageAlt ?? ""} fetchPriority="high" decoding="async" className="h-full w-full object-cover" />
@@ -258,7 +258,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
                     <Link
                       key={s}
                       href={`/blog/tag/${s}`}
-                      className="rounded-full border border-hairline-light bg-white px-3.5 py-1.5 font-urbanist text-[13px] font-medium text-ink-dim transition-colors hover:border-[#0b0f19]/[0.2] hover:text-ink"
+                      className="rounded-full border border-hairline-light bg-card px-3.5 py-1.5 font-urbanist text-[13px] font-medium text-ink-dim transition-colors hover:border-fg/[0.2] hover:text-ink"
                     >
                       {TAG_TITLE.get(s)}
                     </Link>
@@ -267,11 +267,11 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
               )}
 
               {/* what the reader does at the end: react, share */}
-              <div className="mt-10 flex flex-col gap-6 rounded-[24px] border border-hairline-light bg-white p-6 sm:flex-row sm:items-end sm:justify-between sm:p-7">
+              <div className="mt-10 flex flex-col gap-6 rounded-[24px] border border-hairline-light bg-card p-6 sm:flex-row sm:items-end sm:justify-between sm:p-7">
                 <ViewsReactions slug={post.slug} />
                 <ShareButtons url={postUrl} title={post.title} />
               </div>
-              <div className="mt-4 rounded-[24px] border border-hairline-light bg-white p-6 lg:hidden">
+              <div className="mt-4 rounded-[24px] border border-hairline-light bg-card p-6 lg:hidden">
                 <ArticleAskAI url={postUrl} title={post.title} />
               </div>
 
@@ -290,12 +290,12 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
               )}
 
               {detail.sources && detail.sources.length > 0 && (
-                <div className="mt-12 border-t border-[#0b0f19]/[0.08] pt-6">
+                <div className="mt-12 border-t border-fg/[0.08] pt-6">
                   <p className="mb-3 font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">Sources</p>
                   <ul className="space-y-2 font-urbanist text-[14px]">
                     {detail.sources.map((x) => (
                       <li key={x.url}>
-                        <a href={x.url} rel="noopener" className="text-[#4f46e5] hover:underline">
+                        <a href={x.url} rel="noopener" className="text-brand-text hover:underline">
                           {x.title}
                         </a>
                       </li>
@@ -305,7 +305,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
               )}
 
               {detail.author?.bio && (
-                <div className="mt-12 flex gap-5 rounded-[24px] border border-hairline-light bg-white p-6">
+                <div className="mt-12 flex gap-5 rounded-[24px] border border-hairline-light bg-card p-6">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {detail.author.photo && <img src={detail.author.photo} alt="" loading="lazy" decoding="async" className="h-16 w-16 shrink-0 rounded-full object-cover" />}
                   <div>
@@ -318,7 +318,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
                       All articles by {detail.author.name.split(" ")[0]} →
                     </Link>
                     {detail.author.linkedin && (
-                      <a href={detail.author.linkedin} rel="noopener" className="mt-2 inline-block font-urbanist text-[13.5px] font-semibold text-[#4f46e5] hover:underline">
+                      <a href={detail.author.linkedin} rel="noopener" className="mt-2 inline-block font-urbanist text-[13.5px] font-semibold text-brand-text hover:underline">
                         LinkedIn
                       </a>
                     )}
@@ -343,7 +343,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
               <div className="sticky top-24 -mx-12 flex max-h-[calc(100svh-7rem)] flex-col gap-6 px-12 pb-6">
                 <ReadCount slug={post.slug} min={1} withDot={false} className="block shrink-0 font-urbanist text-[13px] font-medium text-ink-dim" />
                 <TableOfContents headings={headings} articleId={ARTICLE_ID} readingMinutes={post.readingTime} />
-                <div className="shrink-0 space-y-5 border-t border-[#0b0f19]/[0.08] pt-6">
+                <div className="shrink-0 space-y-5 border-t border-fg/[0.08] pt-6">
                   <ShareButtons url={postUrl} title={post.title} />
                   <ArticleAskAI url={postUrl} title={post.title} />
                 </div>
@@ -358,7 +358,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
         {related.length > 0 && (
           <section aria-labelledby="similar-posts-heading" className="theme-light relative overflow-clip bg-light-surface pb-16 pt-4 lg:pb-24">
             <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_20%,black_80%,transparent)]" />
-            <div className="relative mx-auto max-w-7xl border-t border-[#0b0f19]/[0.08] px-6 pt-14 lg:px-10 lg:pt-20">
+            <div className="relative mx-auto max-w-7xl border-t border-fg/[0.08] px-6 pt-14 lg:px-10 lg:pt-20">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                   <SectionEyebrow>Keep reading</SectionEyebrow>
@@ -366,7 +366,7 @@ export default function BlogArticle({ post, detail = postDetail(post.slug) }: { 
                 </div>
                 <Link
                   href="/blog"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-white px-5 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-[#0b0f19]/[0.2]"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-card px-5 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-fg/[0.2]"
                 >
                   All articles
                   <ArrowUpRight size={14} strokeWidth={1.9} aria-hidden />

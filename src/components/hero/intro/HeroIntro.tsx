@@ -469,7 +469,7 @@ export default function HeroIntro() {
             canvas is costly, so it stays small) */}
         <span
           data-cue-pill
-          className="absolute left-[18px] top-[22px] flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-white/80 bg-white/60 py-[7px] pl-[7px] pr-3.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#0b0f19] opacity-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(97,95,255,0.08),0_10px_30px_-10px_rgba(60,50,140,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] backdrop-blur-[6px] transition-[opacity,translate] duration-300 ease-out"
+          className="absolute left-[18px] top-[22px] flex items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full border border-card/80 bg-card/60 py-[7px] pl-[7px] pr-3.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-fg opacity-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(97,95,255,0.08),0_10px_30px_-10px_rgba(60,50,140,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-[6px] transition-[opacity,translate] duration-300 ease-out"
           style={{ translate: "-6px 0" }}
         >
           <span
@@ -494,7 +494,7 @@ export default function HeroIntro() {
       <span
         ref={tipRef}
         aria-hidden
-        className="pointer-events-none absolute left-0 top-0 z-20 whitespace-nowrap rounded-full bg-[#0b0f19] px-2.5 py-1 text-[12px] font-semibold text-white opacity-0 shadow-lg transition-opacity duration-150"
+        className="pointer-events-none absolute left-0 top-0 z-20 whitespace-nowrap rounded-full bg-fg px-2.5 py-1 text-[12px] font-semibold text-on-fg opacity-0 shadow-lg transition-opacity duration-150"
       />
     </div>
   );

@@ -74,19 +74,19 @@ export default function Tracking() {
         <div
           role="dialog"
           aria-label="Cookies"
-          className="theme-light fixed inset-x-3 bottom-[88px] z-[70] rounded-2xl bg-white/95 p-4 font-urbanist shadow-[0_18px_40px_-18px_rgba(11,15,25,0.35)] ring-1 ring-[#0b0f19]/[0.06] backdrop-blur-md sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[360px]"
+          className="theme-light fixed inset-x-3 bottom-[88px] z-[70] rounded-2xl bg-card/95 p-4 font-urbanist shadow-[0_18px_40px_-18px_rgba(11,15,25,0.35)] ring-1 ring-fg/[0.06] backdrop-blur-md sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[360px]"
         >
-          <p className="text-[13px] leading-relaxed text-[#374151]">
+          <p className="text-[13px] leading-relaxed text-[#374151] dark:text-fg-2">
             We use cookies to see how the site is used and to measure our ads. Nothing loads until you say yes.{" "}
-            <Link href="/legal/privacy" className="font-semibold text-[#0b0f19] underline underline-offset-2">
+            <Link href="/legal/privacy" className="font-semibold text-fg underline underline-offset-2">
               Privacy policy
             </Link>
           </p>
           <div className="mt-3 flex gap-2">
-            <button type="button" onClick={() => decide("granted")} className="rounded-full bg-[#0b0f19] px-4 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-[#1f2433]">
+            <button type="button" onClick={() => decide("granted")} className="rounded-full bg-fg px-4 py-2 text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover">
               Accept
             </button>
-            <button type="button" onClick={() => decide("denied")} className="rounded-full px-4 py-2 text-[13px] font-semibold text-[#0b0f19] ring-1 ring-[#0b0f19]/15 transition-colors hover:bg-[#0b0f19]/[0.04]">
+            <button type="button" onClick={() => decide("denied")} className="rounded-full px-4 py-2 text-[13px] font-semibold text-fg ring-1 ring-fg/15 transition-colors hover:bg-fg/[0.04]">
               Decline
             </button>
           </div>

@@ -38,11 +38,11 @@ export default function StoryBuild({ section, industry, card = false }: { sectio
         </SectionTitle>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-          <ol className="min-w-0 border-t border-[#0b0f19]/12 font-urbanist">
+          <ol className="min-w-0 border-t border-fg/12 font-urbanist">
             {modules.map((m, i) => {
               const on = i === at;
               return (
-                <li key={m.title} id={`build-${i + 1}`} className="scroll-mt-28 border-b border-[#0b0f19]/12">
+                <li key={m.title} id={`build-${i + 1}`} className="scroll-mt-28 border-b border-fg/12">
                   <button type="button" aria-expanded={on} onClick={() => setAt(i)} className="group flex w-full items-baseline gap-5 py-6 text-left">
                     <span className={`text-[13px] font-bold tabular-nums transition-colors ${on ? "text-ink" : "text-ink-dim"}`}>{String(i + 1).padStart(2, "0")}</span>
                     <span className="min-w-0 flex-1">

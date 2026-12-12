@@ -38,6 +38,27 @@ Every new section and white-card frame must carry `theme-light` when using the n
 - White-card section: `theme-light` on the outer frame `div` (the inner `section` inherits it).
 - `theme-light` is applied per section, not globally: `html`, `body` and `SiteShell` do not carry it (owner decision, 2026-11-23).
 
+### Dark theme (owner decision, 2026-12-12)
+
+The whole site has a dark theme: `data-theme="dark"` on `<html>`, set before first paint by `THEME_SCRIPT` (`src/lib/themeScript.ts`) from the visitor's pick (`cs-theme` in localStorage) or, without one, their OS. Toggles: `components/nav/ThemeToggle.tsx` (navbar; on phones inside the Menu sheet) and the footer's Day / Night / Snowfall (Night = dark; Snowfall stays footer-only). Read it in React with `useTheme()` (`src/lib/theme.ts`); style it with the `dark:` variant. The footer's older `night:` variant also fires in the dark theme.
+
+Palette "Indigo night" (never pure black, never zinc; all text pairs checked ≥4.5:1):
+
+| Role | Light | Dark |
+|---|---:|---:|
+| Page (`page`, `light-surface`) | `#f5f4f2` | `#100f1a` |
+| Card (`surface`, `card`, `light-raised`) | `#ffffff` | `#171624` |
+| Raised / soft (`surface-soft`, `panel`) | `#f6f4f1` | `#1f1d30` |
+| Text (`content`, `ink`, `fg`) | `#0b0f19` | `#ecebf5` (16.1:1) |
+| Muted (`content-muted`, `ink-dim`) | `#626873` | `#aeacc6` (8.6:1) |
+| Subtle (`content-subtle`, `ink-faint`) | `#626873` | `#8f8dab` (5.9:1) |
+| Brand as text (`brand-text`) | `#4f46e5` | `#a8a5ff` (8.6:1) |
+| Brand fill (`brand`) | `#615fff` | `#615fff` (white text 4.6:1) |
+
+Theme-aware stand-ins for colours that used to be raw hex (light value = the old hex, so light is unchanged): `fg` (`#0b0f19`: text, `fg/[0.08]` hairlines, black buttons), `fg-hover`, `fg-2` (`#272b3d`), `on-fg` (text on an `fg` fill; flips to dark), `card` (`#ffffff`), `brand-text`. A black `bg-fg` button becomes a light pill in dark; so does `.cta-glossy`.
+
+Rules of thumb: surfaces get lighter as they rise (no coloured shadows on dark); pastel washes drop to ~30% (`dark:opacity-30`) or use `.night-surface`; glass over **video/photos** stays white (`bg-white/20`); video frames stay black; logos drawn black (`brightness-0`) get `dark:invert`. 3D/WebGL scenes take a `dark` option (`createGlassTen`) or a CSS filter (`.hero-globe-sphere`).
+
 ### Compatibility aliases
 
 Existing utilities (`bg-canvas`, `bg-light-surface`, `text-ink`, `text-ink-dim`, `border-hairline-light`, `text-aurora-*`) remain available to avoid a risky site-wide migration. New work should use semantic tokens. Do not rename or delete legacy tokens until all usages have been inventoried and migrated in a separate change.

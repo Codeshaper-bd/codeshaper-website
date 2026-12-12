@@ -45,7 +45,7 @@ export default function AtAGlance({ copy }: { copy?: CopyOf<"atAGlance"> }) {
 
   return (
     <div className="theme-light bg-page p-frame sm:p-frame-lg">
-      <section aria-labelledby="journey-heading" className="relative isolate overflow-hidden rounded-section py-section lg:py-section-lg" style={{ background: WASH }}>
+      <section aria-labelledby="journey-heading" className="night-surface relative isolate overflow-hidden rounded-section py-section lg:py-section-lg" style={{ background: WASH }}>
         {/* the real-time glass "10" (three.js) and its light, drawn across the whole section;
             it places itself on the empty stage slot below. The CSS wash is the fallback. */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-0">

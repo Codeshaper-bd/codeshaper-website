@@ -15,7 +15,7 @@ function Visual({ badge }: { badge: Badge }) {
     // the official Clutch award artwork supplied by the owner
     return <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={208} height={224} className="h-[92px] w-auto sm:h-[112px]" />;
   return (
-    <span className="grid h-[76px] w-[76px] place-items-center rounded-full border border-[#0b0f19]/10 bg-white sm:h-[92px] sm:w-[92px]">
+    <span className="grid h-[76px] w-[76px] place-items-center rounded-full border border-fg/10 bg-card sm:h-[92px] sm:w-[92px]">
       {kind === "google" ? <FcGoogle size={40} aria-hidden /> : <SiEnvato size={36} className="text-[#81b441]" aria-hidden />}
     </span>
   );

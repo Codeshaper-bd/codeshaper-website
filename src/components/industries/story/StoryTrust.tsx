@@ -7,10 +7,10 @@ import { surface } from "./surface";
 export default function StoryTrust({ section: trust, card = false }: { section: Extract<StorySection, { type: "trust" }>; card?: boolean }) {
   const s = surface(card);
   const list = (items: string[], yes: boolean) => (
-    <ul className="border-t border-[#0b0f19]/12">
+    <ul className="border-t border-fg/12">
       {items.map((t) => (
-        <li key={t} className="flex gap-3 border-b border-[#0b0f19]/12 py-4 text-[15.5px] leading-snug text-ink">
-          <span aria-hidden className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${yes ? "bg-[#0b0f19] text-white" : "border border-[#0b0f19]/25 text-ink-dim"}`}>
+        <li key={t} className="flex gap-3 border-b border-fg/12 py-4 text-[15.5px] leading-snug text-ink">
+          <span aria-hidden className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${yes ? "bg-fg text-on-fg" : "border border-fg/25 text-ink-dim"}`}>
             {yes ? <Check size={12} strokeWidth={3} /> : <X size={12} strokeWidth={3} />}
           </span>
           {t}
@@ -31,7 +31,7 @@ export default function StoryTrust({ section: trust, card = false }: { section: 
           <p className="mt-8 text-[13px] font-semibold text-ink-dim">Built around the rules you follow</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {trust.rules.map((r) => (
-              <li key={r} className="rounded-full border border-[#0b0f19]/15 bg-white px-3.5 py-1.5 text-[13px] font-semibold text-ink">
+              <li key={r} className="rounded-full border border-fg/15 bg-card px-3.5 py-1.5 text-[13px] font-semibold text-ink">
                 {r}
               </li>
             ))}

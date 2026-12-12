@@ -84,8 +84,8 @@ function story(slug: string): CaseStudy {
 function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => void }) {
   const host = cs.liveUrl?.replace(/^https?:\/\//, "").replace(/\/$/, "");
   return (
-    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1]">
-      <div aria-hidden className="absolute inset-0 transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]" style={{ background: e.wash }} />
+    <div className="relative h-full overflow-hidden rounded-[12px] bg-[#f6f4f1] dark:bg-surface-soft">
+      <div aria-hidden className="absolute inset-0 transition-transform duration-[1200ms] dark:opacity-30 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/card:scale-[1.05]" style={{ background: e.wash }} />
 
       {/* opens the whole case study in a full-screen pop-up, like the service cards */}
       <button
@@ -94,7 +94,7 @@ function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => v
         aria-haspopup="dialog"
         aria-label={`${cs.project}: open the full case study`}
         title="Open the full case study"
-        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-white/85 text-[#0b0f19] shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] backdrop-blur-sm transition-colors duration-200 hover:bg-[#0b0f19] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b4fd6] sm:right-5 sm:top-5"
+        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-card/85 text-fg shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-sm transition-colors duration-200 hover:bg-fg hover:text-on-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5b4fd6] sm:right-5 sm:top-5"
       >
         <ExpandIcon size={15} />
       </button>
@@ -106,12 +106,12 @@ function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => v
         <div className="mt-4 flex flex-1 items-center sm:mt-5">
           {e.screens || cs.video ? (
             <div className="relative w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] motion-safe:group-hover/card:-translate-y-1.5">
-              <div className="overflow-hidden rounded-[12px] border border-[#0b0f19]/[0.08] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
-                <div className="flex items-center gap-1.5 border-b border-[#0b0f19]/[0.06] bg-[#fafaf9] px-3 py-2">
-                  <span className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
-                  <span className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
-                  <span className="h-2 w-2 rounded-full bg-[#0b0f19]/15" />
-                  {host && <span className="mx-auto rounded-md bg-[#0b0f19]/[0.04] px-3 py-0.5 font-urbanist text-[10.5px] text-ink-dim">{host}</span>}
+              <div className="overflow-hidden rounded-[12px] border border-fg/[0.08] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
+                <div className="flex items-center gap-1.5 border-b border-fg/[0.06] bg-[#fafaf9] dark:bg-surface-soft px-3 py-2">
+                  <span className="h-2 w-2 rounded-full bg-fg/15" />
+                  <span className="h-2 w-2 rounded-full bg-fg/15" />
+                  <span className="h-2 w-2 rounded-full bg-fg/15" />
+                  {host && <span className="mx-auto rounded-md bg-fg/[0.04] px-3 py-0.5 font-urbanist text-[10.5px] text-ink-dim">{host}</span>}
                 </div>
                 <div className="relative aspect-video">
                   {cs.video ? (
@@ -123,11 +123,11 @@ function Media({ cs, e, onExpand }: { cs: CaseStudy; e: Entry; onExpand: () => v
               </div>
             </div>
           ) : (
-            <div className="flex aspect-video w-full flex-col justify-center gap-3 rounded-[12px] border border-white/80 bg-white/65 p-3 shadow-[0_12px_28px_-24px_rgba(11,15,25,0.2)] sm:gap-5 sm:p-7">
+            <div className="flex aspect-video w-full flex-col justify-center gap-3 rounded-[12px] border border-card/80 bg-card/65 p-3 shadow-[0_12px_28px_-24px_rgba(11,15,25,0.2)] sm:gap-5 sm:p-7">
               <p className="text-center font-urbanist text-xs font-semibold text-ink-dim sm:text-sm">{cs.platforms}</p>
               <ul className="grid grid-cols-3 gap-1.5 sm:gap-3">
                 {e.modules?.map(({ label, Icon }) => (
-                  <li key={label} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-[#0b0f19]/[0.07] bg-white/85 px-1 py-3 text-center font-urbanist text-[11px] font-semibold leading-tight text-ink sm:gap-3 sm:py-5 sm:text-sm">
+                  <li key={label} className="flex min-w-0 flex-col items-center gap-2 rounded-lg border border-fg/[0.07] bg-card/85 px-1 py-3 text-center font-urbanist text-[11px] font-semibold leading-tight text-ink sm:gap-3 sm:py-5 sm:text-sm">
                     <Icon className="size-5 sm:size-7" style={{ color: e.accent }} strokeWidth={1.75} aria-hidden />
                     {label}
                   </li>
@@ -240,7 +240,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
             </div>
             <Link
               href="/case-studies"
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+              className="inline-flex w-fit items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
             >
               {c.button}
               <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -257,7 +257,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
               <li key={e.slug} className="lg:sticky" style={{ top: STICKY_TOP + i * PEEK }}>
                 <article
                   data-stack-card
-                  className="group/card relative origin-top overflow-hidden rounded-[16px] border border-white/80 bg-white/75 p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform"
+                  className="group/card relative origin-top overflow-hidden rounded-[16px] border border-card/80 bg-card/75 p-3 shadow-[inset_0_1px_0_#fff,0_0_0_1px_rgba(11,15,25,0.06),0_12px_28px_-22px_rgba(11,15,25,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-2xl backdrop-saturate-150 will-change-transform"
                 >
                   <div className="grid gap-3 lg:h-[560px] lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                     {/* story */}
@@ -267,9 +267,9 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
                           <span className="font-semibold text-ink">{String(i + 1).padStart(2, "0")}</span> / {String(ENTRIES.length).padStart(2, "0")}
                         </span>
                         <span className="flex flex-wrap justify-end gap-1.5">
-                          <span className="rounded-full border border-[#0b0f19]/[0.08] bg-white px-2.5 py-1 text-ink">{cs.industry}</span>
+                          <span className="rounded-full border border-fg/[0.08] bg-card px-2.5 py-1 text-ink">{cs.industry}</span>
                           {cs.market && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#0b0f19]/[0.08] bg-white py-1 pl-2 pr-2.5 text-ink">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-fg/[0.08] bg-card py-1 pl-2 pr-2.5 text-ink">
                               <Flag market={cs.market} />
                               {cs.market}
                             </span>
@@ -284,7 +284,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
                         {e.headline ?? cs.headline}
                       </h3>
 
-                      <div className="mt-6 border-t border-[#0b0f19]/[0.07] pt-5">
+                      <div className="mt-6 border-t border-fg/[0.07] pt-5">
                         <p className="font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">{proofLabel}</p>
                         <ul className="mt-3 space-y-2">
                           {proof.map((r) => (
@@ -298,7 +298,7 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
 
                       {cs.testimonial && (
                         <figure className="mt-5 flex items-center gap-3">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f1f0ee] font-urbanist text-[11.5px] font-semibold text-ink">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f1f0ee] dark:bg-surface-soft font-urbanist text-[11.5px] font-semibold text-ink">
                             {cs.testimonial.name.split(" ").map((w) => w[0]).join("")}
                           </span>
                           <div className="min-w-0">
@@ -314,10 +314,10 @@ export default function CaseStudiesFeatured({ copy }: { copy?: CopyOf<"caseStudi
 
                       <Link
                         href={`/case-studies/${cs.slug}`}
-                        className="group/cta mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[#0b0f19] py-2 pl-5 pr-2 font-urbanist text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f2433] lg:mt-8"
+                        className="group/cta mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-fg py-2 pl-5 pr-2 font-urbanist text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover lg:mt-8"
                       >
                         Read the case study
-                        <span className="grid h-7 w-7 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover/cta:rotate-45">
+                        <span className="grid h-7 w-7 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45">
                           <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
                         </span>
                         <span className="sr-only">: {cs.project}</span>

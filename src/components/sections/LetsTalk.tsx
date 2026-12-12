@@ -44,7 +44,7 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
                 <li key={i} className="relative pb-8 last:pb-0">
                   <Reveal delay={80 + i * 90} className="flex gap-5">
                     {!last && <span aria-hidden className="absolute bottom-1 left-[21px] top-12 w-px bg-gradient-to-b from-[#0b0f19]/15 to-[#0b0f19]/[0.03]" />}
-                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
+                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-fg/[0.08] bg-card text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
                       <Icon size={18} strokeWidth={1.75} aria-hidden />
                     </span>
                     <div className="pt-1.5">
@@ -63,7 +63,7 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
               href={`https://wa.me/${whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 font-urbanist text-[13px] font-bold text-[#0b0f19] transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 font-urbanist text-[13px] font-bold text-fg transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
             >
               <SiWhatsapp size={16} aria-hidden />
               Chat on WhatsApp

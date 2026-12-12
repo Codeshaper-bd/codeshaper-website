@@ -75,7 +75,7 @@ export default function SelectionShare({ articleId, url, title }: { articleId: s
         </svg>
         Post quote
       </a>
-      <span aria-hidden className="h-4 w-px bg-white/15" />
+      <span aria-hidden className="h-4 w-px bg-card/15" />
       <button
         type="button"
         onClick={async () => {

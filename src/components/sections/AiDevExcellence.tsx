@@ -303,7 +303,7 @@ function AiHumanDiagram({ activeIndex }: { activeIndex: number }) {
         <div className="relative">
           {animate && <div className="ai-core-ring absolute -inset-1.5 rounded-full p-px" />}
           <span aria-hidden className="ai-pulse-lg absolute inset-0 rounded-full" style={{ "--pulse-color": "#7c6cff" } as CSSProperties} />
-          <span className="relative flex h-14 w-14 items-center justify-center rounded-full border border-hairline bg-ink text-white shadow-[0_10px_28px_rgba(11,15,25,0.22)]">
+          <span className="relative flex h-14 w-14 items-center justify-center rounded-full border border-hairline bg-ink text-white dark:text-on-fg shadow-[0_10px_28px_rgba(11,15,25,0.22)]">
             <Cpu size={22} strokeWidth={1.5} />
           </span>
         </div>
@@ -361,7 +361,7 @@ export default function AiDevExcellence() {
         </Reveal>
 
         <Reveal delay={80}>
-          <div className="relative mt-10 overflow-hidden rounded-[32px] bg-[#eeeeec] p-6 sm:p-8 lg:p-10">
+          <div className="relative mt-10 overflow-hidden rounded-[32px] bg-[#eeeeec] dark:bg-surface-soft p-6 sm:p-8 lg:p-10">
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70">
               <div
                 className="absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl"
@@ -424,7 +424,7 @@ export default function AiDevExcellence() {
                       return (
                         <div
                           key={s.label}
-                          className="group relative overflow-hidden rounded-2xl border border-hairline bg-[#fafafa] p-3.5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_var(--stat-glow)] sm:p-4"
+                          className="group relative overflow-hidden rounded-2xl border border-hairline bg-[#fafafa] dark:bg-surface-soft p-3.5 transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_var(--stat-glow)] sm:p-4"
                           style={{ "--stat-glow": `${activePhase.accent}22` } as CSSProperties}
                         >
                           <div

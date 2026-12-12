@@ -130,14 +130,14 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
         aria-modal="true"
         aria-labelledby="booking-title"
         // phones: one scrolling column (founders, then the calendar); from lg: two columns side by side
-        className="booking-panel relative flex h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-white shadow-[0_50px_120px_-50px_rgba(45,38,120,0.55),0_0_0_1px_rgba(11,15,25,0.05)] sm:h-[min(820px,calc(100svh-2.5rem))] sm:max-w-[1340px] sm:overflow-hidden sm:rounded-[30px] lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]"
+        className="booking-panel relative flex h-[100svh] w-full flex-col overflow-y-auto overscroll-contain bg-card shadow-[0_50px_120px_-50px_rgba(45,38,120,0.55),0_0_0_1px_rgba(11,15,25,0.05)] sm:h-[min(820px,calc(100svh-2.5rem))] sm:max-w-[1340px] sm:overflow-hidden sm:rounded-[30px] lg:grid lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]"
       >
         <button
           ref={closeRef}
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-[0_2px_10px_-3px_rgba(11,15,25,0.3)] ring-1 ring-[#0b0f19]/[0.06] transition-colors hover:bg-white sm:right-4 sm:top-4"
+          className="absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-card/90 text-ink shadow-[0_2px_10px_-3px_rgba(11,15,25,0.3)] ring-1 ring-fg/[0.06] transition-colors hover:bg-card sm:right-4 sm:top-4"
         >
           <X size={18} strokeWidth={2} aria-hidden />
         </button>
@@ -157,7 +157,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
             <span className="font-display text-[20px] font-extrabold leading-none tracking-[-0.02em] text-ink">CodeShaper</span>
           </span>
 
-          <p className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 font-urbanist text-[12px] font-semibold text-ink ring-1 ring-white">
+          <p className="mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-card/80 px-3 py-1.5 font-urbanist text-[12px] font-semibold text-ink ring-1 ring-card">
             <span aria-hidden className="h-2 w-2 rounded-full bg-emerald-500" />
             Free {minutes}-minute call
           </p>
@@ -169,10 +169,10 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
           </p>
 
           {/* the founders: real photos, names and titles (compact: a face and a name is enough here) */}
-          <figure className="mt-6 flex items-center gap-3 rounded-[18px] bg-white p-3 pr-3 shadow-[0_14px_30px_-22px_rgba(79,70,229,0.55)] ring-1 ring-[#0b0f19]/[0.05]">
+          <figure className="mt-6 flex items-center gap-3 rounded-[18px] bg-card p-3 pr-3 shadow-[0_14px_30px_-22px_rgba(79,70,229,0.55)] ring-1 ring-fg/[0.05]">
             <div className="flex shrink-0 -space-x-2.5">
               {people.map((p) => (
-                <span key={p.photo} className="relative block h-10 w-10 overflow-hidden rounded-full bg-[#e6e5ea] ring-[3px] ring-white">
+                <span key={p.photo} className="relative block h-10 w-10 overflow-hidden rounded-full bg-[#e6e5ea] ring-[3px] ring-card">
                   <Image src={p.photo} alt={p.name} fill sizes="96px" quality={85} className="origin-[50%_30%] scale-[1.45] object-cover object-[52%_25%]" />
                 </span>
               ))}
@@ -191,7 +191,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
           <ul className="mt-6 space-y-2.5">
             {promises(minutes).map((t) => (
               <li key={t} className="flex items-start gap-2.5 font-urbanist text-[14px] text-ink-mid">
-                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#4f46e5]/10 text-[#4f46e5]">
+                <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#4f46e5]/10 text-brand-text">
                   <Check size={12} strokeWidth={2.6} aria-hidden />
                 </span>
                 {t}
@@ -206,7 +206,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
             <div className="flex items-center gap-2">
               {[
                 { icon: WhatsAppIcon, label: "WhatsApp", value: channels.whatsapp, href: `https://wa.me/${digits(channels.whatsapp).replace("+", "")}`, hover: "hover:text-[#128c4a]" },
-                { icon: Mail, label: "Email", value: channels.email, href: `mailto:${channels.email}`, hover: "hover:text-[#4f46e5]" },
+                { icon: Mail, label: "Email", value: channels.email, href: `mailto:${channels.email}`, hover: "hover:text-brand-text" },
                 { icon: Phone, label: "Phone", value: channels.phone, href: `tel:${digits(channels.phone)}`, hover: "hover:text-[#0369a1]" },
               ].map((c) => (
                 <a
@@ -215,7 +215,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
                   aria-label={`${c.label}: ${c.value}`}
                   target={c.label === "WhatsApp" ? "_blank" : undefined}
                   rel={c.label === "WhatsApp" ? "noopener noreferrer" : undefined}
-                  className={`group relative grid h-10 w-10 place-items-center rounded-full bg-white text-ink-mid shadow-[0_2px_8px_-3px_rgba(11,15,25,0.2)] ring-1 ring-[#0b0f19]/[0.06] transition-[color,transform] duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 ${c.hover}`}
+                  className={`group relative grid h-10 w-10 place-items-center rounded-full bg-card text-ink-mid shadow-[0_2px_8px_-3px_rgba(11,15,25,0.2)] ring-1 ring-fg/[0.06] transition-[color,transform] duration-200 hover:-translate-y-0.5 focus-visible:-translate-y-0.5 ${c.hover}`}
                 >
                   <c.icon size={17} aria-hidden />
                   {/* tooltip: what and where, on hover or keyboard focus */}
@@ -234,10 +234,10 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
         </aside>
 
         {/* right: the calendar, or the message form */}
-        <section ref={rightRef} aria-label={view === "calendar" ? "Choose a time" : "Send us a message"} className="relative flex min-h-[640px] shrink-0 flex-col bg-white lg:min-h-0">
+        <section ref={rightRef} aria-label={view === "calendar" ? "Choose a time" : "Send us a message"} className="relative flex min-h-[640px] shrink-0 flex-col bg-card lg:min-h-0">
           {/* two ways to reach us, always one click apart (owner, 24 Nov 2026) */}
           <div role="tablist" aria-label="How to reach us" className="flex shrink-0 items-center px-5 pb-1 pt-4 pr-16 sm:px-8 sm:pt-5">
-            <div className="inline-flex rounded-full bg-[#f3f2f7] p-1 ring-1 ring-[#0b0f19]/[0.05]">
+            <div className="inline-flex rounded-full bg-[#f3f2f7] p-1 ring-1 ring-fg/[0.05]">
               {([
                 ["calendar", "Book a call", CalendarClock],
                 ["message", "Send a message", MessageSquareText],
@@ -249,7 +249,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
                   aria-selected={view === v}
                   onClick={() => show(v)}
                   className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-urbanist text-[13.5px] font-semibold transition-[background-color,color,box-shadow] duration-200 ${
-                    view === v ? "bg-white text-ink shadow-[0_2px_8px_-3px_rgba(11,15,25,0.25)]" : "text-ink-dim hover:text-ink"
+                    view === v ? "bg-card text-ink shadow-[0_2px_8px_-3px_rgba(11,15,25,0.25)]" : "text-ink-dim hover:text-ink"
                   }`}
                 >
                   <Icon size={15} strokeWidth={2} aria-hidden />
@@ -292,7 +292,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
           ) : (
             // no calendar link yet (CMS › Settings › Contact › Booking calendar): say so, offer the form here
             <div className="flex h-full flex-col items-center justify-center px-8 py-16 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-[#4f46e5]/10 text-[#4f46e5]">
+              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-[#4f46e5]/10 text-brand-text">
                 <CalendarClock size={26} strokeWidth={1.8} aria-hidden />
               </span>
               <h3 className="mt-5 font-urbanist text-[22px] font-bold text-ink">Online booking is coming soon</h3>
@@ -302,7 +302,7 @@ export default function BookingDialog({ initialView = "calendar", calLink, found
               <button
                 type="button"
                 onClick={() => show("message")}
-                className="group mt-6 inline-flex items-center gap-2 rounded-full bg-[#0b0f19] py-3.5 pl-6 pr-5 font-urbanist text-[15px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+                className="group mt-6 inline-flex items-center gap-2 rounded-full bg-fg py-3.5 pl-6 pr-5 font-urbanist text-[15px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
               >
                 Send a message
                 <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-0.5" />

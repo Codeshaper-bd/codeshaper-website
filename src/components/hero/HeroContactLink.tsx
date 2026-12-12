@@ -19,10 +19,10 @@ export default function HeroContactLink() {
   };
 
   return (
-    <Link href="/contact" onClick={carry} className="group inline-flex min-h-10 items-center gap-1.5 text-[#4b5263] transition-colors duration-200 hover:text-[#0b0f19]">
+    <Link href="/contact" onClick={carry} className="group inline-flex min-h-10 items-center gap-1.5 text-[#4b5263] dark:text-content-muted transition-colors duration-200 hover:text-fg">
       Prefer to write?
-      <span className="font-semibold text-[#0b0f19] underline decoration-[#0b0f19]/25 underline-offset-[5px] transition-[text-decoration-color] duration-200 group-hover:decoration-[#0b0f19]">Contact form</span>
-      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#0b0f19] transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <span className="font-semibold text-fg underline decoration-[#0b0f19]/25 underline-offset-[5px] transition-[text-decoration-color] duration-200 group-hover:decoration-[#0b0f19]">Contact form</span>
+      <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 text-fg transition-transform duration-200 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 8h10M9 4l4 4-4 4" />
       </svg>
     </Link>

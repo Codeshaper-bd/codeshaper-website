@@ -36,7 +36,7 @@ function Card({ p }: { p: Person }) {
   const name = p.name?.trim();
   return (
     <article className="group">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] border border-[#0b0f19]/[0.06] bg-[#f6f4f1]">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] border border-fg/[0.06] bg-[#f6f4f1] dark:bg-surface-soft">
         {p.photo?.url ? (
           <Image
             src={p.photo.url}
@@ -47,13 +47,13 @@ function Card({ p }: { p: Person }) {
           />
         ) : (
           <div className="absolute inset-0 grid place-items-center bg-[radial-gradient(80%_70%_at_50%_100%,rgba(97,95,255,0.10),transparent_70%)]">
-            <span className="grid h-20 w-20 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white font-urbanist text-[22px] font-semibold text-ink-faint">
+            <span className="grid h-20 w-20 place-items-center rounded-full border border-fg/[0.08] bg-card font-urbanist text-[22px] font-semibold text-ink-faint">
               {name ? initials(name) : <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>}
             </span>
           </div>
         )}
         {!name && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#fef3c7] px-2.5 py-1 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e]">
+          <span className="absolute left-3 top-3 rounded-full bg-[#fef3c7] dark:bg-[#fef3c7]/12 px-2.5 py-1 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#92400e] dark:text-[#b37956]">
             Placeholder
           </span>
         )}
@@ -69,7 +69,7 @@ function Card({ p }: { p: Person }) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`${name ?? "This person"} on LinkedIn`}
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#0b0f19]/10 text-ink-dim transition-colors hover:border-[#0a66c2]/40 hover:text-[#0a66c2]"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-fg/10 text-ink-dim transition-colors hover:border-[#0a66c2]/40 hover:text-[#0a66c2] dark:hover:text-[#478cd1]"
           >
             <LinkedIn />
           </a>

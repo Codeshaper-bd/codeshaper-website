@@ -13,7 +13,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="mb-7 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-white/80 bg-white/70 py-1.5 pl-2 pr-3.5 font-urbanist text-[12.5px] text-ink-dim shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.05),0_8px_20px_-12px_rgba(59,47,122,0.25)] backdrop-blur-md"
+      className="mb-7 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-card/80 bg-card/70 py-1.5 pl-2 pr-3.5 font-urbanist text-[12.5px] text-ink-dim shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.05),0_8px_20px_-12px_rgba(59,47,122,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-md"
     >
       {items.map((item, i) => {
         const home = i === 0 && item.href === "/";
@@ -25,7 +25,7 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
               <Link
                 href={item.href}
                 aria-label={home ? "Home" : undefined}
-                className={home ? "grid h-6 w-6 place-items-center rounded-full text-ink-dim transition-colors hover:bg-[#0b0f19]/[0.05] hover:text-ink" : "transition-colors hover:text-ink"}
+                className={home ? "grid h-6 w-6 place-items-center rounded-full text-ink-dim transition-colors hover:bg-fg/[0.05] hover:text-ink" : "transition-colors hover:text-ink"}
               >
                 {home ? <Home size={13} strokeWidth={2} aria-hidden /> : item.label}
               </Link>
