@@ -286,13 +286,14 @@ function IndustryCard({
   );
 }
 
-export default function Industries({ copy }: { copy?: CopyOf<"industries"> }) {
+/** `flat`: full width on the page's own surface, no rounded card (service pages, owner 13 Dec 2026). */
+export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">; flat?: boolean }) {
   const c = homeCopy("industries", copy);
   const [active, setActive] = useState(-1); // none open until hovered or focused
 
   return (
-    <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="industries-heading">
+    <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
+      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="industries-heading">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

@@ -78,6 +78,7 @@ export default function FaqAccordion({
   stats,
   cta,
   spaced = false,
+  wide = false,
   rabbit = false,
   sticky = false,
 }: {
@@ -89,6 +90,8 @@ export default function FaqAccordion({
   cta?: FaqCta;
   /** Homepage sections: the intro under the title, and room before the list. */
   spaced?: boolean;
+  /** Use the full page width, like the sections around it. */
+  wide?: boolean;
   /** The homepage FAQ's rabbit, running on the top edge of the dark card (needs `cta`). */
   rabbit?: boolean;
   /** Desktop: the left column (title, stats, card) stays in view while the questions scroll, like the homepage FAQ. */
@@ -165,7 +168,7 @@ export default function FaqAccordion({
 
   return (
     <section className="relative overflow-hidden bg-light-surface py-14 lg:py-20" aria-labelledby={id}>
-      <div className="relative mx-auto max-w-4xl px-6 lg:px-10">
+      <div className={`relative mx-auto ${wide ? "max-w-7xl" : "max-w-4xl"} px-6 lg:px-10`}>
         <Reveal>
           <SectionEyebrow className="mx-auto w-fit">FAQ</SectionEyebrow>
           <SectionTitle id={id} className="mx-auto max-w-xl text-center">
