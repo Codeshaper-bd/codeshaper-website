@@ -1,26 +1,46 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
-import FaqAccordion from "@/components/system/FaqAccordion";
-import CaseStudyCard from "@/components/case-studies/CaseStudyCard";
 import RichContent from "@/components/cms/RichContent";
 import { Icon } from "@/lib/icons";
-import { CASE_STUDIES } from "@/lib/caseStudies";
-import { REAL_REVIEWS } from "@/data/reviews";
 import { MODEL_OVERVIEWS } from "@/lib/engagementContent";
-import { INDUSTRIES } from "@/lib/navigation";
 import { serviceStory, type Item } from "@/lib/serviceStory";
 import type { Detail } from "@/lib/details";
 import type { Service, ServiceGroupSlug } from "@/data/services";
 import ProblemArt from "./ProblemArt";
 import ProcessScroll from "./ProcessScroll";
-import { BookCallCta, JsonLd, ServiceCardGrid, ServicesSection } from "./ServicePageParts";
+import ToolTile from "./ToolTile";
+import LazySection from "@/components/system/LazySection";
+import { mainPage } from "@/lib/mainPages";
+import ProductStack, { type StackProduct } from "./ProductStack";
+import { PRODUCTS, brandLineup } from "@/lib/products";
+import { PROJECTS_DELIVERED } from "@/lib/facts";
+import { BookCallCta, ServiceCardGrid, ServicesSection } from "./ServicePageParts";
 
 /** the header and footer width, so every section lines up with them */
 const WIDTH = "max-w-7xl";
 const CARD = "h-full rounded-2xl border border-hairline-light bg-light-raised p-6";
 const H3 = "font-urbanist text-[16px] font-bold text-ink";
 const TEXT = "mt-2 font-urbanist text-[14px] leading-relaxed text-ink-dim";
+
+/** "How To Work With Us" bento: three across on top, then 5 + 7 columns (the last spans both on tablets). */
+const BENTO_SPAN = ["lg:col-span-4", "lg:col-span-4", "lg:col-span-4", "lg:col-span-5", "sm:col-span-2 lg:col-span-7"];
+
+/** A photo per way of working (by its page link), shown on hover (project photos; the team and desk shots are Codeshaper's own). */
+const MODEL_PHOTOS: Record<string, string> = {
+  "/engagement/mvp-sprint": "/media/services/wireframes.jpg",
+  "/engagement/end-to-end-delivery": "/media/services/code-review.jpg",
+  "/hire-dedicated-developers": "/media/studio/team-hoodies.webp",
+  "/staff-augmentation": "/media/services/developer.jpg",
+  "/offshore-development-center": "/media/studio/desk.webp",
+};
+
+/** A homepage section's words from the CMS (Pages › Home), so the shared sections read the same here. */
+function homeSectionCopy(key: string) {
+  const copy = (mainPage("home").sections as { key: string; copy?: unknown }[] | undefined)?.find((x) => x.key === key)?.copy;
+  return copy ? { copy } : undefined;
+}
 
 /**
  * Everything under the hero of a service page, in one fixed order: problems,
@@ -36,6 +56,8 @@ export default function ServiceStory({
   showServices = true,
   deliverablesImage,
   processSection,
+  flatSections,
+  ctaImage,
 }: {
   name: string;
   groupSlug: ServiceGroupSlug;
@@ -49,23 +71,24 @@ export default function ServiceStory({
   deliverablesImage?: string;
   /** A page's own "Our Process" section; it replaces the CMS and draft steps. */
   processSection?: { title: string; steps: Item[]; notes: (Item & { icon: string })[] };
+  /** Client reviews (white) and FAQ (page surface) full width instead of rounded cards. */
+  flatSections?: boolean;
+  /** A photo beside the closing call to action. */
+  ctaImage?: string;
 }) {
   const story = serviceStory(groupSlug);
   const problems: Item[] = detail.problems?.length ? detail.problems.map((p) => ({ title: p, description: "" })) : story.problems;
   const deliverables = detail.deliverables?.length ? detail.deliverables : story.deliverables;
   const process = processSection?.steps ?? (detail.process?.length ? detail.process : story.process);
   const stack = detail.stack?.length ? detail.stack : story.stack;
-  const faqs = detail.faqs?.length ? detail.faqs : story.faqs;
 
-  // the work that used this name or one of these services, else all of it
-  const names = new Set([name, ...services.flatMap((s) => [s.title, s.menuLabel])]);
-  const matching = CASE_STUDIES.filter((c) => c.services.some((s) => names.has(s)));
-  const work = matching.length ? matching : CASE_STUDIES;
-  // real reviews only; those of the projects shown come first
-  const shown = new Set(work.map((c) => c.slug));
-  const reviews = REAL_REVIEWS.filter((r) => r.real)
-    .sort((a, b) => Number(!!b.caseSlug && shown.has(b.caseSlug)) - Number(!!a.caseSlug && shown.has(a.caseSlug)))
-    .slice(0, 3);
+  // every product in the line-up, with the CMS features where there are any
+  const products: StackProduct[] = brandLineup().map((b) => {
+    const cms = PRODUCTS.find((x) => x.title.toLowerCase() === b.title.toLowerCase());
+    const points = cms?.features?.map((f) => f.title).filter(Boolean) ?? [];
+    return { title: b.title, site: b.site, kind: b.kind, accent: b.accent, mark: b.mark, image: b.image, line: b.line, stage: b.stage, tags: b.tags ?? [], points, stats: b.stats };
+  });
+
 
   // the flagship (a page with its own process) shows the tools first, then the process on white
   const processBlock = (
@@ -89,42 +112,42 @@ export default function ServiceStory({
         </ol>
       )}
       {processSection && (
+        // owner, 13 Dec 2026: a soft lavender-to-peach banner (owner's reference), photo on the left
         <Reveal>
-          <dl className="mt-14 grid divide-y divide-hairline-light rounded-2xl border border-hairline-light bg-light-raised lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-            {processSection.notes.map((note) => (
-              <div key={note.title} className="flex items-start gap-3.5 p-6">
-                <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-text">
-                  <Icon name={note.icon} size={18} />
-                </span>
-                <div>
-                  <dt className={H3}>{note.title}</dt>
-                  <dd className={TEXT}>{note.description}</dd>
+          <div className="mt-14 grid gap-6 rounded-[24px] border border-hairline-light bg-[linear-gradient(100deg,#e6e2ff_0%,#efe8fb_45%,#fbe6ee_75%,#ffe1d6_100%)] p-3 sm:p-4 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10 dark:bg-[linear-gradient(100deg,#1e1b3a_0%,#1b1828_55%,#2a1b24_100%)]">
+            <div className="relative min-h-[200px] overflow-hidden rounded-2xl bg-[#140f2e] lg:min-h-0">
+              <Image src="/media/services/planning.jpg" alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover opacity-90" />
+            </div>
+            <dl className="grid content-center divide-y divide-fg/[0.08] px-2 pb-3 sm:px-3 lg:py-4 lg:pl-0 lg:pr-8">
+              {processSection.notes.map((note) => (
+                <div key={note.title} className="flex items-start gap-4 py-5 first:pt-2 last:pb-2">
+                  <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fg/[0.06] bg-light-raised/80 text-brand-text shadow-[0_1px_2px_rgba(16,15,26,0.06)]">
+                    <Icon name={note.icon} size={19} />
+                  </span>
+                  <div>
+                    <dt className="font-urbanist text-[18px] font-bold leading-snug text-ink">{note.title}</dt>
+                    <dd className="mt-1 font-urbanist text-[15px] leading-relaxed text-ink-dim">{note.description}</dd>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </dl>
+              ))}
+            </dl>
+          </div>
         </Reveal>
       )}
     </ServicesSection>
   );
   const techSection = (
     <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {stack.map((cat, i) => (
-          <Reveal key={cat.category} delay={(i % 4) * 60}>
-            <div className={CARD}>
-              <h3 className={H3}>{cat.category}</h3>
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {cat.tools.map((t) => (
-                  <li key={t} className="rounded-full border border-hairline-light bg-light-surface px-3 py-1.5 font-urbanist text-[13px] text-ink-dim">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </Reveal>
+      {/* every tool as a square-cornered tile with its real mark (owner, 13 Dec 2026) */}
+      <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+        {stack.flatMap((cat) => cat.tools.map((t) => ({ t, category: cat.category }))).map(({ t, category }, i) => (
+          <li key={`${category}-${t}`}>
+            <Reveal delay={(i % 4) * 60} className="h-full">
+              <ToolTile name={t} category={category} />
+            </Reveal>
+          </li>
         ))}
-      </div>
+      </ul>
     </ServicesSection>
   );
 
@@ -188,76 +211,57 @@ export default function ServiceStory({
         </>
       )}
 
-      <ServicesSection width={WIDTH} id="service-work-heading" label="Featured Work" title="Proof in real builds.">
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {work.slice(0, 3).map((c, i) => (
-            <Reveal key={c.slug} delay={i * 70}>
-              <CaseStudyCard story={c} />
-            </Reveal>
-          ))}
-        </div>
-      </ServicesSection>
+      {/* our products, in the homepage case studies design (owner, 13 Dec 2026) */}
+      <ProductStack eyebrow="Featured Work" title={`${PROJECTS_DELIVERED} projects delivered globally.`} products={products} />
 
-      <ServicesSection width={WIDTH} id="service-engage-heading" label="How To Work With Us" title="Pick the way that fits your stage.">
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <ServicesSection white width={WIDTH} id="service-engage-heading" label="How To Work With Us" title="Pick the way that fits your stage.">
+        {/* bento (owner, 13 Dec 2026): three across, then 5 + 7 columns; hover shows a photo under a dark wash and the words turn white */}
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-12">
           {MODEL_OVERVIEWS.map((m, i) => (
-            <Reveal key={m.href} delay={(i % 3) * 70}>
-              <Link href={m.href} className={`${CARD} group flex flex-col transition-colors hover:border-brand/40`}>
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline-light text-ink-dim">
-                  <Icon name={m.icon} size={17} />
-                </span>
-                <h3 className={`mt-4 ${H3}`}>{m.label}</h3>
-                <p className={`${TEXT} flex-1`}>{m.oneLiner}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 font-urbanist text-[13px] font-semibold text-ink">
-                  {m.ctaLabel} <ArrowRight size={13} strokeWidth={2} aria-hidden />
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </ServicesSection>
-
-      <ServicesSection width={WIDTH} id="service-industries-heading" label="Industries We Serve" title="Built around how your industry works.">
-        <ul className="mt-10 flex flex-wrap gap-2.5">
-          {INDUSTRIES.map((ind) => (
-            <li key={ind.href}>
-              <Link href={ind.href} className="inline-flex items-center gap-2 rounded-full border border-hairline-light bg-light-raised px-4 py-2.5 font-urbanist text-[14px] font-medium text-ink-dim transition-colors hover:border-brand/40 hover:text-ink">
-                <Icon name={ind.icon} size={14} />
-                {ind.label}
-              </Link>
+            <li key={m.href} className={BENTO_SPAN[i] ?? "lg:col-span-4"}>
+              <Reveal delay={(i % 3) * 70} className="h-full">
+                {/* data-photo: the first card always shows its photo; the rest on hover or keyboard focus */}
+                <Link
+                  href={m.href}
+                  data-photo={i === 0 && Boolean(MODEL_PHOTOS[m.href])}
+                  className="group relative isolate flex h-full min-h-[260px] flex-col overflow-hidden rounded-2xl border border-hairline-light bg-light-raised p-6 transition-colors duration-500 hover:border-transparent focus-visible:border-transparent data-[photo=true]:border-transparent lg:p-7"
+                >
+                  {MODEL_PHOTOS[m.href] && (
+                    <span aria-hidden className={`absolute inset-0 -z-10 opacity-0 transition-opacity duration-500 group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[photo=true]:opacity-100`}>
+                      <Image src={MODEL_PHOTOS[m.href]} alt="" fill sizes="(min-width: 1024px) 700px, (min-width: 640px) 50vw, 100vw" className={`scale-105 object-cover transition-transform duration-700 group-hover:scale-100 group-focus-visible:scale-100 group-data-[photo=true]:scale-100`} />
+                      <span className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.92)_0%,rgba(11,15,25,0.72)_45%,rgba(11,15,25,0.5)_100%)]" />
+                    </span>
+                  )}
+                  <span className="flex items-start justify-between gap-3">
+                    <span className={`flex h-11 w-11 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors duration-500 group-hover:border-white/30 group-focus-visible:border-white/30 group-data-[photo=true]:border-white/30 group-hover:text-white group-focus-visible:text-white group-data-[photo=true]:text-white`}>
+                      <Icon name={m.icon} size={18} />
+                    </span>
+                    <span className={`rounded-full border border-hairline-light px-3 py-1 font-urbanist text-[12px] text-ink-dim transition-colors duration-500 group-hover:border-white/25 group-focus-visible:border-white/25 group-data-[photo=true]:border-white/25 group-hover:text-white/85 group-focus-visible:text-white/85 group-data-[photo=true]:text-white/85`}>
+                      Starts in {m.startTime}
+                    </span>
+                  </span>
+                  <h3 className={`mt-auto pt-10 font-urbanist text-[20px] font-bold leading-snug text-ink transition-colors duration-500 group-hover:text-white group-focus-visible:text-white group-data-[photo=true]:text-white`}>{m.label}</h3>
+                  <p className={`mt-2 max-w-[46ch] font-urbanist text-[14.5px] leading-relaxed text-ink-dim transition-colors duration-500 group-hover:text-white/85 group-focus-visible:text-white/85 group-data-[photo=true]:text-white/85`}>{m.oneLiner}</p>
+                  <span className={`mt-5 inline-flex items-center gap-1.5 font-urbanist text-[13px] font-semibold text-ink transition-colors duration-500 group-hover:text-white group-focus-visible:text-white group-data-[photo=true]:text-white`}>
+                    {m.ctaLabel} <ArrowRight size={13} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+                </Link>
+              </Reveal>
             </li>
           ))}
         </ul>
       </ServicesSection>
 
-      {reviews.length > 0 && (
-        <ServicesSection width={WIDTH} id="service-reviews-heading" label="Testimonials" title="What our clients say.">
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            {reviews.map((r, i) => (
-              <Reveal key={r.name} delay={i * 70}>
-                <figure className={`${CARD} flex flex-col`}>
-                  <blockquote className="flex-1 font-urbanist text-[15px] leading-relaxed text-ink">“{r.quote}”</blockquote>
-                  <figcaption className="mt-5 font-urbanist text-[13px] text-ink-dim">
-                    <span className="font-semibold text-ink">{r.name}</span>
-                    <br />
-                    {[r.role, r.company, r.market].filter(Boolean).join(" · ")}
-                  </figcaption>
-                </figure>
-              </Reveal>
-            ))}
-          </div>
-        </ServicesSection>
-      )}
+      {/* the homepage's Industries and Client reviews sections, with the homepage's words (owner, 13 Dec 2026) */}
+      <LazySection name="industries" props={{ ...homeSectionCopy("industries"), flat: true }} />
+      <LazySection name="testimonials" props={{ ...homeSectionCopy("testimonials"), flat: flatSections }} />
 
-      {/* structured data only for answers written in the CMS, not the drafts */}
-      {detail.faqs?.length ? (
-        <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: detail.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
-      ) : null}
-      <FaqAccordion wide id="service-faq-heading" title={`${name} questions, answered`} items={faqs} />
+      {/* the homepage's FAQ, with its words and FAQ structured data (owner, 13 Dec 2026) */}
+      <LazySection name="faq" props={{ ...homeSectionCopy("faq"), flat: flatSections }} />
 
       {detail.html && <RichContent html={detail.html} className={`mx-auto ${WIDTH} px-6 py-14 lg:px-10`} />}
 
-      <BookCallCta title={detail.cta?.title ?? `Talk to us about ${name}.`} description="Tell us what you're working on. We'll scope it with you and suggest the next steps." />
+      <BookCallCta title={detail.cta?.title ?? `Talk to us about ${name}.`} description="Tell us what you're working on. We'll scope it with you and suggest the next steps." image={ctaImage} />
     </>
   );
 }

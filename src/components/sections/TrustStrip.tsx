@@ -156,7 +156,7 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
     <section
       aria-labelledby={titled ? "clients-heading" : undefined}
       aria-label={titled ? undefined : "Clients"}
-      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? "bg-light-surface py-10 lg:py-14" : "bg-gradient-to-b from-card to-light-surface py-16 lg:py-24"}`}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-10 lg:py-14" : "py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface py-16 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {titled && <Reveal>

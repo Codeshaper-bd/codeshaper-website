@@ -28,3 +28,6 @@ function findStat(node: unknown, label: RegExp): string | undefined {
 }
 
 export const COUNTRIES_SERVED = findStat((mainPages as Record<string, unknown>).home, /countries/i) ?? "60+";
+
+/** Projects delivered: the homepage stat of that name (CMS › Pages › Home › stats). */
+export const PROJECTS_DELIVERED = findStat((mainPages as Record<string, unknown>).home, /projects delivered/i) ?? "500+";

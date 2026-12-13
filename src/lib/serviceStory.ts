@@ -33,7 +33,6 @@ export const SERVICE_STORIES: Record<string, Story> = {
   "ai-agents-automation": {
     // the owner's words (13 Dec 2026), cards 01 to 04
     problemsTitle: "Where businesses lose time, leads and opportunities.",
-    problemsIntro: "Running a business shouldn't mean spending hours on repetitive tasks. We help eliminate everyday bottlenecks with intelligent AI agents and automation.",
     problems: [
       { art: "leads", title: "Finding new customers takes too much effort", description: "Finding prospects, collecting contact details and qualifying leads manually slows down your sales pipeline." },
       { art: "content", title: "Marketing content is difficult to keep up with", description: "Creating social posts, writing campaigns, designing creatives and producing videos takes time and resources." },
@@ -44,7 +43,6 @@ export const SERVICE_STORIES: Record<string, Story> = {
       { art: "answers", title: "Answers are buried in files and chats", description: "Your team spends time hunting for the right document before they can reply or decide." },
     ],
     // the owner's words (13 Dec 2026), one section: no separate service list
-    deliverablesIntro: "Practical AI solutions that help your business find customers, create more, respond faster and operate efficiently.",
     deliverables: [
       { title: "More qualified leads", description: "Discover prospects, enrich lead data and identify potential customers automatically." },
       { title: "Faster marketing production", description: "Generate marketing copy, social media posts, campaigns and promotional videos with AI." },

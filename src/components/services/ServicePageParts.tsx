@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
+import { COUNTRIES_SERVED, PROJECTS_DELIVERED } from "@/lib/facts";
 import Breadcrumbs, { type Crumb } from "@/components/system/Breadcrumbs";
 import Reveal from "@/components/system/Reveal";
 import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
@@ -211,11 +213,15 @@ export function BookCallCta({
   title,
   description,
   secondary = { label: "See all services", href: "/services" },
+  image,
 }: {
   title: string;
   description: string;
   secondary?: CtaLink;
+  /** A photo beside the words (split layout); without one the centred card stays. */
+  image?: string;
 }) {
+  if (image) return <SplitCta title={title} description={description} secondary={secondary} image={image} />;
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
@@ -250,6 +256,76 @@ export function BookCallCta({
               >
                 {secondary.label}
               </Link>
+            </div>
+          </div>
+        </div>
+      </Reveal>
+    </div>
+  );
+}
+
+/** What happens after someone books (the page's own words: discovery call, then a written scope). */
+const CALL_STEPS = ["Share your goals on a short call", "Get a written scope with its assumptions", "Agree the next steps together"];
+
+/** The call to action with a photo (owner, 13 Dec 2026): words on the left, the photo on the right with the real figures. */
+function SplitCta({ title, description, secondary, image }: { title: string; description: string; secondary: CtaLink; image: string }) {
+  return (
+    <div className="bg-light-surface p-3 sm:p-4">
+      <Reveal>
+        <div className="relative grid overflow-hidden rounded-[32px] border border-hairline-light bg-canvas lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+          <div
+            aria-hidden
+            className="absolute inset-0 opacity-[0.03]"
+            style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
+          />
+          <div className="relative px-6 py-12 sm:px-12 lg:py-16 lg:pl-16 lg:pr-10">
+            <SectionEyebrow>Next step</SectionEyebrow>
+            <SectionTitle size="lg" className="max-w-xl text-balance">
+              {title}
+            </SectionTitle>
+            <SectionDescription className="mt-4 max-w-lg">{description}</SectionDescription>
+            <ul className="mt-7 space-y-3">
+              {CALL_STEPS.map((step) => (
+                <li key={step} className="flex items-center gap-3 font-urbanist text-[15px] text-ink">
+                  <span aria-hidden className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand/10 text-brand-text">
+                    <Check size={13} strokeWidth={2.5} />
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+              >
+                Book a Call
+                <ArrowRight size={15} strokeWidth={1.75} />
+              </Link>
+              <Link
+                href={secondary.href}
+                className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+              >
+                {secondary.label}
+              </Link>
+            </div>
+          </div>
+          <div className="relative min-h-[300px] p-3 sm:min-h-[380px] lg:min-h-0 lg:pl-0">
+            <div className="relative h-full min-h-[inherit] overflow-hidden rounded-[24px]">
+              <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.35),transparent_45%)]" />
+              <dl className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-8 gap-y-3 rounded-2xl border border-white/60 bg-white/85 px-5 py-4 backdrop-blur-md sm:right-auto">
+                <div>
+                  <dt className="sr-only">Projects delivered</dt>
+                  <dd className="font-urbanist text-[22px] font-bold leading-none text-[#0b0f19]">{PROJECTS_DELIVERED}</dd>
+                  <dd className="mt-1 font-urbanist text-[12.5px] text-[#4b5263]">Projects delivered</dd>
+                </div>
+                <div>
+                  <dt className="sr-only">Countries served</dt>
+                  <dd className="font-urbanist text-[22px] font-bold leading-none text-[#0b0f19]">{COUNTRIES_SERVED}</dd>
+                  <dd className="mt-1 font-urbanist text-[12.5px] text-[#4b5263]">Countries served</dd>
+                </div>
+              </dl>
             </div>
           </div>
         </div>
