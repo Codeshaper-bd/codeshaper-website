@@ -1,13 +1,12 @@
 import { existsSync } from "node:fs";
+import { industryBannerPhoto } from "@/lib/industryPhotos";
 import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
-import TrustStrip from "@/components/sections/TrustStrip";
-import { mainPage } from "@/lib/mainPages";
-import type { CopyOf } from "@/lib/homeCopy";
+import ClientLogos from "@/components/sections/ClientLogos";
 import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
 
 /**
@@ -17,11 +16,12 @@ import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/s
  * message form. The homepage's client logos follow right under it.
  */
 
-// the same words as the homepage's client strip (CMS › Home)
-const CLIENTS_COPY = (mainPage("home").sections as { key: string; copy?: CopyOf<"trustStrip"> }[] | undefined)?.find((x) => x.key === "trustStrip")?.copy;
-
 // where each photo's subject sits, so it survives the crop
-const FOCUS: Record<string, string> = { travel: "50% 55%", "real-estate": "60% 50%", luxury: "60% 55%", rmg: "70% 55%" };
+const FOCUS: Record<string, string> = {
+  ai: "90% 35%", healthcare: "90% 0%", fintech: "90% 70%", crypto: "90% 50%",
+  travel: "90% 20%", "real-estate": "90% 70%", ecommerce: "90% 45%", saas: "90% 68%",
+  luxury: "60% 55%", rmg: "70% 55%",
+};
 
 const MASK_CSS = `
   .industry-mask { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); }
@@ -30,10 +30,10 @@ const MASK_CSS = `
   }
 `;
 
-/** A cover picked in the CMS, else public/media/industries/<slug>-hero.jpg. */
+/** A cover picked in the CMS, else the industry's banner in public/media/industries. */
 function photoFor(slug: string, cover?: string) {
   if (cover) return cover;
-  const file = `/media/industries/${slug}-hero.jpg`;
+  const file = industryBannerPhoto(slug);
   return existsSync(join(process.cwd(), "public", file)) ? file : undefined;
 }
 
@@ -62,7 +62,7 @@ export default function IndustryHero({
   const photo = photoFor(slug, cover);
   return (
     <>
-    <div className="theme-light bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="theme-light bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <section
         aria-labelledby="industry-hero-heading"
         className={`page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas pt-28 sm:rounded-b-[32px] lg:flex lg:min-h-[540px] lg:flex-col lg:justify-center lg:pb-14 lg:pt-32 ${photo ? "pb-72" : "pb-14"}`}
@@ -79,7 +79,7 @@ export default function IndustryHero({
               <HeroBackdrop />
             </div>
             {/* keeps the menu readable over the photo */}
-            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-white via-white/75 to-transparent" />
+            <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-card via-card/75 to-transparent" />
           </div>
         ) : (
           <HeroBackdrop />
@@ -96,12 +96,12 @@ export default function IndustryHero({
             <SectionDescription className="mt-5 !text-ink">{intro}</SectionDescription>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               {/* without JavaScript it still goes to the contact page */}
-              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]">
+              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 font-urbanist text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover">
                 {ctaLabel}
                 <ArrowRight size={15} strokeWidth={1.75} aria-hidden />
               </Link>
               {secondary && (
-                <a href={secondary.href} className="inline-flex items-center rounded-full border border-[#0b0f19]/15 bg-white/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-white">
+                <a href={secondary.href} className="inline-flex items-center rounded-full border border-fg/15 bg-card/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-card">
                   {secondary.label}
                 </a>
               )}
@@ -110,7 +110,7 @@ export default function IndustryHero({
         </div>
       </section>
     </div>
-    <TrustStrip copy={CLIENTS_COPY} compact />
+    <ClientLogos />
     </>
   );
 }

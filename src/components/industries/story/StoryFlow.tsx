@@ -47,9 +47,9 @@ export default function StoryFlow({ section: workflow, card = true }: { section:
         type="button"
         onClick={() => pick(i)}
         aria-current={on ? "step" : undefined}
-        className={`relative z-[1] w-full rounded-2xl border bg-white p-4 text-left transition-[border-color,box-shadow] duration-500 ${on ? "border-[#0b0f19] shadow-[0_16px_30px_-22px_rgba(11,15,25,0.5)]" : "border-[#0b0f19]/12"}`}
+        className={`relative z-[1] w-full rounded-2xl border bg-card p-4 text-left transition-[border-color,box-shadow] duration-500 ${on ? "border-fg shadow-[0_16px_30px_-22px_rgba(11,15,25,0.5)]" : "border-fg/12"}`}
       >
-        <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold tabular-nums transition-colors duration-500 ${on ? "bg-[#0b0f19] text-white" : done ? "bg-[#0b0f19]/10 text-ink" : "border border-[#0b0f19]/15 text-ink-dim"}`}>{i + 1}</span>
+        <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-bold tabular-nums transition-colors duration-500 ${on ? "bg-fg text-on-fg" : done ? "bg-fg/10 text-ink" : "border border-fg/15 text-ink-dim"}`}>{i + 1}</span>
         <span className="mt-3 block text-[14.5px] font-bold leading-snug text-ink">{s.title}</span>
         <span className="mt-1 block text-[12.5px] leading-snug text-ink-dim">{s.text}</span>
       </button>
@@ -67,7 +67,7 @@ export default function StoryFlow({ section: workflow, card = true }: { section:
                 {workflow.title}
               </SectionTitle>
             </div>
-            <button type="button" onClick={() => setPlaying((p) => !p)} className="inline-flex items-center gap-2 rounded-full border border-[#0b0f19]/15 px-5 py-2.5 font-urbanist text-[13.5px] font-semibold text-ink">
+            <button type="button" onClick={() => setPlaying((p) => !p)} className="inline-flex items-center gap-2 rounded-full border border-fg/15 px-5 py-2.5 font-urbanist text-[13.5px] font-semibold text-ink">
               {playing ? <Pause size={14} aria-hidden /> : <Play size={14} aria-hidden />}
               {playing ? "Pause" : "Play"}
             </button>
@@ -76,8 +76,8 @@ export default function StoryFlow({ section: workflow, card = true }: { section:
           {/* desktop: lanes as rows, steps as columns */}
           <div className="mt-12 hidden font-urbanist lg:block">
             {lanes.map((lane, l) => (
-              <div key={lane} className="relative grid border-t border-[#0b0f19]/10 last:border-b" style={cols}>
-                <span aria-hidden className="absolute left-[128px] right-0 top-1/2 h-px border-t border-dashed border-[#0b0f19]/15" />
+              <div key={lane} className="relative grid border-t border-fg/10 last:border-b" style={cols}>
+                <span aria-hidden className="absolute left-[128px] right-0 top-1/2 h-px border-t border-dashed border-fg/15" />
                 <p className="flex items-center pr-4 text-[13px] font-bold text-ink">{lane}</p>
                 {steps.map((s, i) => (
                   <div key={i} className={`relative flex min-h-[132px] items-center px-2 py-4 transition-colors duration-500 ${i === at ? sf.raised : ""}`}>

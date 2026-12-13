@@ -51,7 +51,8 @@ const faqJsonLd = (FAQS: { q: string; a: string }[]) => ({
   })),
 });
 
-export default function FAQ({ copy }: { copy?: CopyOf<"faq"> }) {
+/** `flat`: full width on the page's own surface, no rounded card (owner, 13 Dec 2026: the AI Agents & Automation page). */
+export default function FAQ({ copy, flat }: { copy?: CopyOf<"faq">; flat?: boolean }) {
   const c = homeCopy("faq", copy);
   const faqs = c.items.map((f) => ({
     ...f,
@@ -69,8 +70,8 @@ export default function FAQ({ copy }: { copy?: CopyOf<"faq"> }) {
   };
 
   return (
-    <div className="bg-light-surface p-3 sm:p-4">
-    <section className="theme-light relative overflow-clip rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="faq-heading">
+    <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
+    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="faq-heading">
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
@@ -102,7 +103,7 @@ export default function FAQ({ copy }: { copy?: CopyOf<"faq"> }) {
           </div>
 
           <Reveal delay={80}>
-            <div className="overflow-hidden rounded-[28px] border border-hairline bg-[#fafafa] shadow-[0_20px_50px_rgba(9,9,11,0.06)]">
+            <div className="overflow-hidden rounded-[28px] border border-hairline bg-[#fafafa] dark:bg-surface dark:shadow-none shadow-[0_20px_50px_rgba(9,9,11,0.06)]">
               {faqs.map((item, i) => {
                 const isOpen = open.has(i);
                 return (

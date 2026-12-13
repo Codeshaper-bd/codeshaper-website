@@ -37,3 +37,10 @@ test("the hero shows the hairline illustration, labelled, and it holds still for
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{[^}]*\.pi-/);
   assert.ok(!css.includes(".deal-wire"));
 });
+
+test("the hero is as plain as a service hero but keeps its figures", () => {
+  const hero = readFileSync("src/components/partners/PartnerHero.tsx", "utf8");
+  assert.ok(!hero.includes("SectionEyebrow"), "no eyebrow above the title");
+  assert.match(hero, /from-card/, "same hero wash as the service pages (works in both themes)");
+  for (const label of ["years building", "brands served", "client reviews", "Auckland 2026"]) assert.ok(hero.includes(label), label);
+});

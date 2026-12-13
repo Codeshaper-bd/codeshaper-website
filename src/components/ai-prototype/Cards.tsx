@@ -54,7 +54,7 @@ const Words = ({ title, text, aside }: { title: string; text: string; aside?: st
 function Service({ item }: { item: CatalogItem }) {
   return (
     <Page href={item.href} className={ROW}>
-      <span className="mt-0.5 shrink-0 text-[#4f46e5]">
+      <span className="mt-0.5 shrink-0 text-brand-text">
         <Icon name={item.icon ?? "sparkles"} size={16} />
       </span>
       <Words title={item.title} text={item.text} />

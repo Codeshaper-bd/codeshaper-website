@@ -85,3 +85,20 @@
 .pb.pb-article .pb-card :is(h3, h4) { font-size: 1.08rem; line-height: 1.3; }
 .pb.pb-article .pb-card p { font-size: .95em; color: #3f3d56; }
 .pb.pb-article .pb-step :is(h3, h4) { font-size: 1.15rem; line-height: 1.35; padding-top: .35rem; }
+
+/* Dark theme (owner, 12 Dec 2026): CMS content at night. The variables carry most of it;
+   the literal light colours above get their night twins here. Code blocks are already dark. */
+[data-theme="dark"] .pb { --pb-ink: #ecebf5; --pb-dim: #aeacc6; --pb-violet: #a8a5ff; --pb-line: rgb(255 255 255 / .1); --pb-soft: #1f1d30; }
+[data-theme="dark"] .pb a:not(.pb-link):not(.pb-button a) { color: #a8a5ff; }
+[data-theme="dark"] .pb .pb-section[data-bg=gradient] { background: radial-gradient(60% 90% at 90% 10%, rgb(255 217 240 / .08), transparent), radial-gradient(80% 100% at 80% 100%, rgb(197 195 255 / .12), transparent), #1f1d30; }
+[data-theme="dark"] .pb .pb-callout { background: rgb(var(--c) / .14); }
+[data-theme="dark"] .pb.pb-article table { background: #171624; border-color: rgb(255 255 255 / .09); }
+[data-theme="dark"] .pb.pb-article :is(td, th) { border-right-color: rgb(255 255 255 / .07); border-bottom-color: rgb(255 255 255 / .07); }
+[data-theme="dark"] .pb.pb-article th { background: #1f1d30; }
+[data-theme="dark"] .pb.pb-article td,
+[data-theme="dark"] .pb.pb-article .pb-card p { color: #d2d0e4; }
+[data-theme="dark"] .pb.pb-article tbody tr:hover > td,
+[data-theme="dark"] .pb.pb-article tr:has(> td):hover > td { background: #1f1d30; }
+[data-theme="dark"] .pb.pb-article :is(h2, h3, h4) a:not(.pb-link):not(.pb-button a) { text-decoration-color: rgb(168 165 255 / .4); }
+[data-theme="dark"] .pb.pb-article :is(h2, h3, h4) a:not(.pb-link):not(.pb-button a):hover { text-decoration-color: #a8a5ff; }
+[data-theme="dark"] .pb.pb-article :is(h2, h3, h4) mark { color: #c9c7ff; }

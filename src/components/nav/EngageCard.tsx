@@ -32,7 +32,7 @@ export default function EngageCard() {
       <Nav.Link asChild>
         <Link
           href="/engagement"
-          className="mt-3 inline-flex items-center gap-1.5 px-2.5 font-urbanist text-[13px] font-semibold text-[#4f46e5] transition-colors hover:text-[#272b3d]"
+          className="mt-3 inline-flex items-center gap-1.5 px-2.5 font-urbanist text-[13px] font-semibold text-brand-text transition-colors hover:text-fg-2"
         >
           Compare all models
           <ArrowRight size={12} strokeWidth={2} />

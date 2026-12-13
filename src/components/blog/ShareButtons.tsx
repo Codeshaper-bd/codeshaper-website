@@ -13,7 +13,7 @@ const LINKEDIN_PATH =
 const X_PATH = "M3 3h4.6l4 5.8L16.2 3H21l-6.9 8.9L21.4 21h-4.6l-4.4-6.3L6.6 21H2l7.3-9.3L3 3Z";
 
 const iconBtnCls =
-  "flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light bg-white text-ink-dim transition-colors hover:border-[#0b0f19]/[0.2] hover:text-ink";
+  "flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light bg-card text-ink-dim transition-colors hover:border-fg/[0.2] hover:text-ink";
 
 export default function ShareButtons({ url, title }: { url: string; title: string }) {
   const [copied, setCopied] = useState<"link" | "instagram" | null>(null);

@@ -2,7 +2,10 @@
 
 /* Hero scroll intro running ([data-hero][data-intro], set by the inline script in Hero.tsx) */
 @custom-variant intro (&:where([data-intro] *));
-@custom-variant night (&:where([data-scene="night"] *));
+/* footer night look: the footer's Night scene, and the whole site in dark mode */
+@custom-variant night (&:where([data-scene="night"] *, [data-theme="dark"] *));
+/* site dark theme (owner, 12 Dec 2026): set on <html> by THEME_SCRIPT (lib/themeScript.ts) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
   /* ── Color system (exact hex per spec §2) ─────────────── */
@@ -27,6 +30,16 @@
   --color-info: #0284c7;
   --color-warning: #d97706;
   --color-danger: #dc2626;
+
+  /* Theme-aware stand-ins for colours that used to be written as raw hex in
+     components. Same value everywhere in light (so light is unchanged);
+     redefined in the dark theme below. Not overridden by .theme-light. */
+  --color-fg: #0b0f19;          /* ink: text, hairlines (fg/[0.08]), black buttons */
+  --color-fg-hover: #1f2433;    /* hover on an fg-filled button */
+  --color-fg-2: #272b3d;        /* softer ink for body copy */
+  --color-on-fg: #ffffff;       /* text and icons on an fg-filled button */
+  --color-card: #ffffff;        /* white cards, pills and panels */
+  --color-brand-text: #4f46e5;  /* text-safe brand indigo (links, labels, icons) */
 
   /* Named geometry/spacing tokens; Tailwind v4 generates utilities. */
   --radius-section: 32px;
@@ -131,6 +144,81 @@
      normal body/link text on white. Use these two specifically for TEXT. */
   --color-aurora-amber-dark: #52525b;  /* zinc-600, ~7:1 on white ✓ */
   --color-aurora-violet-dark: #09090b; /* zinc-950, CTA hover, ~19:1 on white ✓ */
+}
+
+/* ── Dark theme (owner, 12 Dec 2026) ───────────────────────
+   Whole site, picked with the sun/moon toggle (navbar, footer) or following
+   the OS. Built from the footer's Night: a near-black tinted with the brand
+   indigo (never pure black, never zinc grey), light ink at ~93% (not pure
+   white), surfaces that get LIGHTER as they rise instead of casting shadows,
+   and the brand indigo lifted to #a8a5ff wherever it is text (#615fff
+   reads 4.2:1 on this page, below AA). Every text pair is checked: text
+   16.1:1, muted 8.6:1, subtle 5.9:1 on the page; ≥5.1:1 on the highest surface.
+   The second selector beats .theme-light, which redefines most tokens. */
+[data-theme="dark"],
+[data-theme="dark"] .theme-light {
+  --color-canvas: #171624;
+  --color-canvas-raised: #1f1d30;
+  --color-panel: #1f1d30;
+  --color-light-surface: #100f1a;
+  --color-light-raised: #171624;
+
+  --color-page: #100f1a;
+  --color-surface: #171624;
+  --color-surface-soft: #1f1d30;
+  --color-content: #ecebf5;
+  --color-content-muted: #aeacc6;
+  --color-content-subtle: #8f8dab;
+  --color-border: rgba(255, 255, 255, 0.09);
+  --color-border-strong: #3a3852;
+  --color-brand-soft: rgba(168, 165, 255, 0.14);
+
+  --color-ink: #ecebf5;
+  --color-ink-dim: #aeacc6;
+  --color-ink-mid: #d2d0e4;
+  --color-ink-faint: #8f8dab;
+  --color-light-ink: #ecebf5;
+  --color-light-dim: #aeacc6;
+  --color-menu-label: #8f8dab;
+  --color-hairline: rgba(255, 255, 255, 0.09);
+  --color-hairline-strong: rgba(255, 255, 255, 0.16);
+  --color-hairline-light: rgba(255, 255, 255, 0.09);
+
+  --color-aurora-indigo: #8f8dab;
+  --color-aurora-violet: #ecebf5;
+  --color-aurora-amber: #6e6b88;
+  --color-aurora-amber-dark: #aeacc6;
+  --color-aurora-violet-dark: #ffffff;
+
+  --color-fg: #ecebf5;
+  --color-fg-2: #d2d0e4;
+  --color-fg-hover: #ffffff;
+  --color-on-fg: #100f1a;
+  --color-card: #171624;
+  --color-brand-text: #a8a5ff;
+}
+/* Hero at night (Hero.tsx). The light hero multiplies pale colour light into a
+   lavender mist; on a dark base that vanishes. At night the mist is a faint
+   indigo, and only the light's coloured core shows (its white tops are masked
+   away), quiet behind the globe: the same light, not an added glow. */
+[data-theme="dark"] .hero-mist {
+  background:
+    radial-gradient(ellipse 60% 55% at 38% 62%, rgba(97, 95, 255, 0.10), rgba(97, 95, 255, 0) 70%),
+    radial-gradient(ellipse 50% 50% at 70% 40%, rgba(91, 155, 219, 0.08), rgba(91, 155, 219, 0) 70%),
+    var(--color-card) !important;
+}
+[data-theme="dark"] .hero-flow {
+  opacity: 0.3;
+  mix-blend-mode: normal;
+  -webkit-mask-image: radial-gradient(ellipse 62% 58% at 50% 100%, #000 25%, transparent 72%);
+  mask-image: radial-gradient(ellipse 62% 58% at 50% 100%, #000 25%, transparent 72%);
+}
+
+/* A white-card section whose light wash is an inline style (pastel on white):
+   at night, the card colour with one faint brand tint. One shared look, so the
+   sections don't each invent a dark gradient. */
+[data-theme="dark"] .night-surface {
+  background: radial-gradient(60% 70% at 0% 0%, rgba(97, 95, 255, 0.08), transparent 70%), var(--color-card) !important;
 }
 
 /* ── Base ────────────────────────────────────────────────── */
@@ -1542,8 +1630,6 @@ a.svc-card:hover .mega-icon-tile {
 @media (prefers-reduced-motion: reduce) { .la-ribbon, .la-burst { animation: none; } }
 /* own layers for the two moving backdrops, so they never repaint the card */
 .la-ribbon, .la-burst { will-change: transform; }
-/* every looping mockup in the services bento pauses while it is off screen */
-.svc-bento[data-anim="off"] *, .svc-bento[data-anim="off"] *::after { animation-play-state: paused !important; }
 
 
 
@@ -1578,6 +1664,12 @@ a.svc-card:hover .mega-icon-tile {
 .stack-marquee-mask:hover .stack-marquee { animation-play-state: paused; }
 @keyframes stack-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .stack-marquee { animation: none; } }
+/* footer night (FooterStage.tsx): fades in from the page over 80px; in CSS so a dark visitor
+   gets it before the lazily hydrated footer wakes up */
+.footer-stage[data-scene="night"],
+[data-theme="dark"] .footer-stage {
+  background: linear-gradient(to bottom, var(--color-light-surface) 0, #14122e 80px);
+}
 /* footer night scene (FooterStage.tsx): the footer keeps .theme-light but its text turns light */
 .theme-light[data-scene="night"] {
   --color-ink: #f5f4f2;
@@ -1619,3 +1711,150 @@ a.svc-card:hover .mega-icon-tile {
 /* the step labels are too small to read on phones; the page text says the same */
 @media (max-width: 639px) { .pi-label { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pi-layer, .pi-lock, .pi-flag, .pi-dash { animation: none; } .pi-packet { display: none; } }
+/* AI service card illustrations (components/services/ServiceIllustration.tsx): theme tokens, so light and dark both work */
+.svc-ill { stroke: color-mix(in srgb, var(--color-ink) 78%, var(--si-hue)); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; }
+/* each drawing's own soft colour (owner, 13 Dec 2026), only inside these drawings */
+.svc-ill.si-tone-violet { --si-hue: #7c7aff; }
+.svc-ill.si-tone-sky { --si-hue: #4ba3f5; }
+.svc-ill.si-tone-mint { --si-hue: #2fbf8f; }
+.svc-ill.si-tone-rose { --si-hue: #f0709a; }
+.svc-ill.si-tone-amber { --si-hue: #f2a541; }
+.svc-ill.si-tone-teal { --si-hue: #22b5c2; }
+.svc-ill { --si-hue: var(--color-brand); }
+.svc-ill .si-top { fill: color-mix(in srgb, var(--si-hue) 8%, var(--color-light-raised)); }
+.svc-ill .si-r { fill: color-mix(in srgb, var(--si-hue) 16%, var(--color-light-raised)); }
+.svc-ill .si-l { fill: color-mix(in srgb, var(--si-hue) 26%, var(--color-light-raised)); }
+.svc-ill .si-accent { fill: color-mix(in srgb, var(--si-hue) 45%, var(--color-light-raised)); }
+.svc-ill .si-fill-ink { fill: var(--color-ink); stroke: none; }
+.svc-ill .si-fill-brand { fill: var(--si-hue); stroke: none; }
+.svc-ill .si-line { fill: none; }
+.svc-ill .si-soft { stroke: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.svc-ill .si-line-brand { fill: none; stroke: var(--si-hue); stroke-width: 1.4; }
+.si-float { animation: si-float 3.6s ease-in-out infinite; }
+.si-delay { animation-delay: -1.8s; }
+.si-flag { transform-box: fill-box; transform-origin: left center; animation: si-wave 2.4s ease-in-out infinite; }
+.si-blink { transform-box: fill-box; transform-origin: center; animation: si-blink 4s ease-in-out infinite; }
+.si-pulse { transform-box: fill-box; transform-origin: center; animation: si-pulse 1.8s ease-in-out infinite; }
+.si-dash { stroke-dasharray: 2.5 2.5; animation: si-flow 1.2s linear infinite; }
+.si-type { animation: si-type 1.2s ease-in-out infinite; }
+.si-type-1 { animation-delay: 0.2s; } .si-type-2 { animation-delay: 0.4s; }
+.si-bar { transform-box: fill-box; transform-origin: bottom; animation: si-bar 1.4s ease-in-out infinite; }
+.si-bar-1 { animation-delay: -0.3s; } .si-bar-2 { animation-delay: -0.6s; } .si-bar-3 { animation-delay: -0.9s; } .si-bar-4 { animation-delay: -1.2s; }
+.si-scan { animation: si-scan 2.6s ease-in-out infinite alternate; }
+@keyframes si-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes si-wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.75); } }
+@keyframes si-blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.1); } }
+@keyframes si-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.35); } }
+@keyframes si-flow { to { stroke-dashoffset: -10; } }
+@keyframes si-type { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@keyframes si-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes si-scan { from { transform: translate(0, 0); } to { transform: translate(17.3px, 10px); } }
+/* build loop: pieces drop in one by one, hold, clear, build again (owner, 13 Dec 2026) */
+.si-b { animation: 7s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+.si-b-0 { animation-name: si-build-0; }
+.si-b-1 { animation-name: si-build-1; }
+.si-b-2 { animation-name: si-build-2; }
+.si-b-3 { animation-name: si-build-3; }
+.si-b-4 { animation-name: si-build-4; }
+.si-b-5 { animation-name: si-build-5; }
+@keyframes si-build-0 { 0%, 4% { opacity: 0; transform: translateY(-7px); } 11%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-1 { 0%, 13% { opacity: 0; transform: translateY(-7px); } 20%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-2 { 0%, 22% { opacity: 0; transform: translateY(-7px); } 29%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-3 { 0%, 31% { opacity: 0; transform: translateY(-7px); } 38%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-4 { 0%, 40% { opacity: 0; transform: translateY(-7px); } 47%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-5 { 0%, 49% { opacity: 0; transform: translateY(-7px); } 56%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .si-b, .si-float, .si-flag, .si-blink, .si-pulse, .si-dash, .si-type, .si-bar, .si-scan { animation: none; } .si-packet { display: none; } }
+/* ── Dark theme: hand-written component styles (owner, 12 Dec 2026) ──────
+   The light versions above are white glass. At night the same pieces sit on
+   the raised surface (#1f1d30), edges become a faint white hairline instead of
+   a white rim, and shadows go neutral-black (coloured shadows glow on dark).
+   !important only where the light rule already uses it. */
+[data-theme="dark"] .mega-panel,
+[data-theme="dark"] .dropdown-panel {
+  background: linear-gradient(180deg, rgb(31 29 48 / 0.96), rgb(27 25 42 / 0.94)) !important;
+  border: 1px solid rgb(255 255 255 / 0.08) !important;
+  box-shadow: 0 30px 80px -24px rgb(0 0 0 / 0.65), 0 8px 24px -10px rgb(0 0 0 / 0.4) !important;
+  --menu-ink: #ecebf5;
+  --menu-dim: #aeacc6;
+  --menu-faint: #8f8dab;
+}
+[data-theme="dark"] .dropdown-panel .menu-row::after {
+  background: rgb(255 255 255 / 0.06) !important;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) !important;
+}
+[data-theme="dark"] .mega-icon-tile,
+[data-theme="dark"] .menu-row:hover .mega-icon-tile {
+  background: color-mix(in srgb, var(--tone, #615fff) 16%, #1f1d30) !important;
+  border-color: rgb(255 255 255 / 0.06) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--tone, #615fff) 24%, transparent) !important;
+  color: color-mix(in srgb, var(--tone, #615fff) 55%, #ffffff) !important;
+}
+[data-theme="dark"] .mega-chip {
+  color: var(--color-ink-dim) !important;
+  background: rgb(255 255 255 / 0.04) !important;
+  border-color: rgb(255 255 255 / 0.08) !important;
+  box-shadow: none !important;
+}
+[data-theme="dark"] .mega-chip:hover { background: rgb(255 255 255 / 0.08) !important; color: var(--color-ink) !important; }
+[data-theme="dark"] .mega-foot-btn,
+[data-theme="dark"] .svc-glass-btn {
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+[data-theme="dark"] .mega-foot-btn:hover,
+[data-theme="dark"] .svc-glass-btn:hover { color: #a8a5ff; box-shadow: 0 0 0 1px rgb(168 165 255 / 0.35); }
+[data-theme="dark"] .svc-cta {
+  background: radial-gradient(80% 120% at 50% 0%, rgb(97 95 255 / 0.14), transparent 70%), rgb(255 255 255 / 0.03);
+  box-shadow: 0 0 0 1px rgb(168 165 255 / 0.16);
+}
+[data-theme="dark"] .dock-glass {
+  background: linear-gradient(180deg, rgb(31 29 48 / 0.78), rgb(23 22 36 / 0.66));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 50px -14px rgb(0 0 0 / 0.6);
+}
+[data-theme="dark"] .dock-glass::before { background: linear-gradient(120deg, rgb(255 255 255 / 0.18), rgb(168 165 255 / 0.12) 40%, rgb(255 255 255 / 0.06)); }
+[data-theme="dark"] .dock-glass::after { background: radial-gradient(70% 90% at 30% -30%, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0) 60%); }
+[data-theme="dark"] .hero-ask-tray {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.03));
+  border-color: rgb(255 255 255 / 0.08);
+  box-shadow: none;
+}
+[data-theme="dark"] .nav-scrim { background: rgb(0 0 0 / 0.4); }
+/* the primary button: black on a dark page would sink, so it turns light (same as the footer's night CTA) */
+[data-theme="dark"] .cta-glossy {
+  color: #100f1a !important;
+  background: linear-gradient(180deg, #ffffff 0%, #ecebf5 60%, #dcdaec 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(255 255 255 / 0.2), 0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+/* the hero globe at night (HeroGlobe.tsx, createGlobe.ts): the white sphere would be the
+   brightest thing on the page. One filter for both the live canvas and the static image:
+   lightness flips, hues stay (served countries keep their indigo); pins and labels are
+   siblings, so they are untouched. */
+[data-theme="dark"] .hero-globe-sphere { filter: invert(0.86) hue-rotate(180deg) saturate(1.15) brightness(0.95); }
+/* menus at night, round 2 (owner, 12 Dec 2026: "the top white doesn't look premium").
+   No white sheen; depth comes from layered surfaces: panel #1b192a → inset columns a step
+   lighter, hairline edges, one faint top highlight. */
+[data-theme="dark"] .mega-panel::before,
+[data-theme="dark"] .dropdown-panel::before {
+  height: 1px !important;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.12) 50%, transparent) !important;
+}
+[data-theme="dark"] .mega-panel,
+[data-theme="dark"] .dropdown-panel { background: #1b192a !important; }
+[data-theme="dark"] .engage-box,
+[data-theme="dark"] .mega-foot {
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+[data-theme="dark"] .mega-col-label { color: #8f8dab !important; }
+[data-theme="dark"] .mega-row:hover { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.08); }
+[data-theme="dark"] .mega-feature-card {
+  background: radial-gradient(120% 80% at 100% 0%, rgb(97 95 255 / 0.32), transparent 60%), #24223a !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 0 0 1px rgb(255 255 255 / 0.08) !important;
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-theme="dark"] .mega-panel, [data-theme="dark"] .dropdown-panel { background: #1b192a !important; }
+}
+/* the logo's pearls are a light-theme detail; at night they read as specks (owner, 12 Dec) */
+[data-theme="dark"] .mark-pearl, [data-theme="dark"] .mark-nacre { display: none; }
+/* Human + AI flow (HumanAiFlow.tsx): phase colours lifted toward the page ink, tints toward the phase colour */
+[data-theme="dark"] { --hai-mix: 40%; --hai-tint: 0%; }

@@ -33,13 +33,13 @@ export default function MobileTabBar({ active, onOpen }: { active: Sheet; onOpen
   return (
     <nav
       aria-label="Primary"
-      className="theme-light fixed inset-x-0 bottom-0 z-50 border-t border-black/[0.06] bg-white/90 pb-[env(safe-area-inset-bottom)] font-urbanist backdrop-blur-xl backdrop-saturate-150 lg:hidden"
+      className="theme-light fixed inset-x-0 bottom-0 z-50 border-t border-black/[0.06] bg-card/90 pb-[env(safe-area-inset-bottom)] font-urbanist backdrop-blur-xl backdrop-saturate-150 lg:hidden"
     >
       <ul className="mx-auto grid h-[60px] max-w-[560px] grid-cols-5">
         {TABS.map((t) => {
           const on = "sheet" in t ? active === t.sheet : active === null && t.match(pathname);
           const cls = `flex h-full w-full flex-col items-center justify-center gap-[3px] text-[10.5px] font-semibold tracking-[0.01em] transition-[color,transform] duration-150 active:scale-[0.92] focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-ink ${
-            on ? "text-ink" : "text-[#6b7080]"
+            on ? "text-ink" : "text-[#6b7080] dark:text-content-muted"
           }`;
           const icon = <t.icon size={22} strokeWidth={on ? 2.2 : 1.8} aria-hidden />;
           return (

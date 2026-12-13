@@ -39,7 +39,7 @@ function Involvement({ value }: { value: string }) {
     <span className="inline-flex items-center gap-2.5">
       <span className="flex gap-1" aria-hidden>
         {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= n ? "bg-[#615fff]" : "bg-[#0b0f19]/[0.12]"}`} />
+          <span key={i} className={`h-1.5 w-1.5 rounded-full ${i <= n ? "bg-[#615fff]" : "bg-fg/[0.12]"}`} />
         ))}
       </span>
       <span>{value}</span>
@@ -63,7 +63,7 @@ function ModelHead({ m, active = false }: { m: Model; active?: boolean }) {
   return (
     <>
       <span
-        className={`grid h-10 w-10 place-items-center rounded-[12px] border border-[#0b0f19]/[0.07] bg-gradient-to-b from-white to-[#f3f2fa] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(11,15,25,0.06),0_8px_18px_-10px_rgba(59,47,122,0.3)] transition-[color,transform] duration-300 ${active ? "-translate-y-0.5 text-[#4f46e5]" : "text-[#0b0f19]"}`}
+        className={`grid h-10 w-10 place-items-center rounded-[12px] border border-fg/[0.07] bg-gradient-to-b from-card to-[#f3f2fa] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_1px_2px_rgba(11,15,25,0.06),0_8px_18px_-10px_rgba(59,47,122,0.3)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] transition-[color,transform] duration-300 ${active ? "-translate-y-0.5 text-brand-text" : "text-fg"}`}
       >
         <Icon size={17} strokeWidth={1.6} aria-hidden />
       </span>
@@ -78,7 +78,7 @@ function LearnMore({ m }: { m: Model }) {
   return (
     <Link
       href={m.href}
-      className="group/lm inline-flex items-center gap-1 rounded-full border border-[#0b0f19]/[0.08] bg-white py-1.5 pl-3.5 pr-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:border-[#0b0f19] hover:bg-[#0b0f19] hover:text-white"
+      className="group/lm inline-flex items-center gap-1 rounded-full border border-fg/[0.08] bg-card py-1.5 pl-3.5 pr-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:border-fg hover:bg-fg hover:text-on-fg"
     >
       Learn more
       <ChevronRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-hover/lm:translate-x-0.5" />
@@ -91,7 +91,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
   const c = homeCopy("engagementModels", copy);
   const [col, setCol] = useState(-1);
   // every other column carries a whisper of lavender so each reads top to bottom; the hovered one deepens
-  const tint = (i: number) => (i === col ? "bg-[#f3f1ff]" : i % 2 === 1 ? "bg-[#faf9fe]" : "");
+  const tint = (i: number) => (i === col ? "bg-[#f3f1ff] dark:bg-surface-soft" : i % 2 === 1 ? "bg-[#faf9fe] dark:bg-surface-soft" : "");
 
   return (
     <section className="theme-light relative overflow-clip bg-light-surface py-16 lg:py-24" aria-labelledby="engagement-heading">
@@ -108,7 +108,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
             </div>
             <Link
               href="/engagement"
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#0b0f19] px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
             >
               {c.button}
               <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -117,7 +117,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
         </Reveal>
 
         <Reveal delay={80}>
-          <div className="mt-10 overflow-hidden rounded-[28px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.03)] lg:mt-14">
+          <div className="mt-10 overflow-hidden rounded-[28px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.03)] lg:mt-14">
             {/* desktop: comparison table */}
             <table className="hidden w-full table-fixed border-collapse text-left lg:table" onMouseLeave={() => setCol(-1)}>
               <caption className="sr-only">Engagement models compared</caption>
@@ -145,7 +145,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
               </thead>
               <tbody>
                 {ROWS.map((row) => (
-                  <tr key={row.label} className="group/row border-t border-[#0b0f19]/[0.07]">
+                  <tr key={row.label} className="group/row border-t border-fg/[0.07]">
                     <th scope="row" className="py-4 pl-8 pr-4 align-top font-urbanist text-[13px] font-medium text-ink-dim transition-colors group-hover/row:text-ink">
                       {row.label}
                     </th>
@@ -160,7 +160,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
                     ))}
                   </tr>
                 ))}
-                <tr className="border-t border-[#0b0f19]/[0.07]">
+                <tr className="border-t border-fg/[0.07]">
                   <td className="p-0" />
                   {MODELS.map((m, i) => (
                     <td key={m.href} onMouseEnter={() => setCol(i)} className={`px-5 py-5 transition-colors duration-200 ${tint(i)}`}>
@@ -174,12 +174,12 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
             {/* below lg: one card per model, swiped sideways */}
             <ul
               aria-label="Engagement models"
-              className="flex snap-x snap-mandatory divide-x divide-[#0b0f19]/[0.07] overflow-x-auto [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+              className="flex snap-x snap-mandatory divide-x divide-fg/[0.07] overflow-x-auto [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
             >
               {MODELS.map((m) => (
                 <li key={m.href} className="relative w-[84%] shrink-0 snap-start p-6 sm:w-[46%] sm:p-8">
                   <ModelHead m={m} />
-                  <dl className="mt-5 divide-y divide-[#0b0f19]/[0.06] border-t border-[#0b0f19]/[0.06]">
+                  <dl className="mt-5 divide-y divide-fg/[0.06] border-t border-fg/[0.06]">
                     {ROWS.map((row) => (
                       <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
                         <dt className="shrink-0 font-urbanist text-[13px] text-ink-dim">{row.label}</dt>
@@ -195,12 +195,12 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
             </ul>
 
             {/* what never changes */}
-            <div className="border-t border-[#0b0f19]/[0.07] bg-[#fafaf9] px-6 py-6 sm:px-8 lg:flex lg:items-center lg:gap-10">
+            <div className="border-t border-fg/[0.07] bg-[#fafaf9] dark:bg-surface-soft px-6 py-6 sm:px-8 lg:flex lg:items-center lg:gap-10">
               <p className="font-urbanist text-[13px] font-semibold text-ink lg:w-[13%] lg:shrink-0">Included in every model</p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:flex lg:flex-1 lg:justify-between">
                 {AT_A_GLANCE.map((g) => (
                   <li key={g.label} className="flex items-center gap-2 font-urbanist text-[13.5px] text-ink">
-                    <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#615fff]/10 text-[#4f46e5]">
+                    <span aria-hidden className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#615fff]/10 text-brand-text">
                       <Check size={12} strokeWidth={2.6} />
                     </span>
                     {g.label === "Start time" ? `Start in ${g.value}` : g.value}

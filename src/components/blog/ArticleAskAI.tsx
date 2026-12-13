@@ -34,7 +34,7 @@ export default function ArticleAskAI({ url, title }: { url: string; title: strin
               data-ask-ai={`article-${a.key}`}
               aria-label={`${a.label} about this article (opens in a new tab)`}
               style={a.color ? { ["--brand" as string]: a.color } : undefined}
-              className="group/tip relative grid h-9 w-9 place-items-center rounded-full border border-hairline-light bg-white text-ink-dim transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-[#0b0f19]/[0.2]"
+              className="group/tip relative grid h-9 w-9 place-items-center rounded-full border border-hairline-light bg-card text-ink-dim transition-[transform,border-color] duration-300 hover:-translate-y-0.5 hover:border-fg/[0.2]"
             >
               <a.icon size={16} aria-hidden className={a.color ? "transition-colors duration-300 group-hover/tip:text-[var(--brand)]" : undefined} />
               <Tip>{a.label}</Tip>

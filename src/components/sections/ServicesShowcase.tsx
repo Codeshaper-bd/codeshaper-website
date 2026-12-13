@@ -57,7 +57,7 @@ import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/s
  * the active row — the same "moving pill" pattern used by e.g. segmented
  * controls — instead of each button drawing its own active background.
  *
- * Tab list and detail panel share one bg-[#fafafa] card (a border between
+ * Tab list and detail panel share one bg-[#fafafa] dark:bg-surface-soft card (a border between
  * them, not a color difference, is what separates the two) instead of each
  * having its own background — and the active-row highlight is a plain
  * bg-canvas/border-hairline chip with no shadow, not a colored glow.
@@ -160,7 +160,7 @@ export default function ServicesShowcase() {
                 </SectionDescription>
                 <Link
                   href="/services"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                 >
                   Explore all
                   <ArrowRight size={14} strokeWidth={1.75} />
@@ -209,7 +209,7 @@ export default function ServicesShowcase() {
                       </span>
                       <span
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
-                          isActive ? "bg-aurora-violet text-white" : "mega-icon-tile text-aurora-indigo"
+                          isActive ? "bg-aurora-violet text-white dark:text-on-fg" : "mega-icon-tile text-aurora-indigo"
                         }`}
                       >
                         <Icon name={col.icon} size={18} />

@@ -13,7 +13,7 @@ export default function PostList({ eyebrow, title, description, posts }: { eyebr
   return (
     <SiteShell>
       <div className="theme-light">
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] bg-canvas px-6 pb-14 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-16 lg:pt-36">
             <HeroBackdrop />
             <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">

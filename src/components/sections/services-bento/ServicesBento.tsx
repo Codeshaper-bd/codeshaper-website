@@ -173,7 +173,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Link
                   href="/services"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                 >
                   {c.button}
                   <ArrowRight size={14} strokeWidth={1.75} />
@@ -189,7 +189,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                   {/* a click anywhere opens the details; keyboard users get the button inside */}
                   <article
                     onClick={() => setOpenIdx(i)}
-                    className="group relative flex h-[460px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-[#0b0f19]/[0.14] hover:shadow-[0_24px_44px_-28px_rgba(11,15,25,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-[480px]"
+                    className="group relative flex h-[460px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-fg/[0.14] hover:shadow-[0_24px_44px_-28px_rgba(11,15,25,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-[480px]"
                   >
                     <Wash palette={item.palette} />
 
@@ -200,7 +200,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                           <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.palette.dot }} />
                           {item.group.name}
                           {item.group.flagship && (
-                            <span className="rounded-full bg-[#0b0f19] px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-white">
+                            <span className="rounded-full bg-fg px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-on-fg">
                               New
                             </span>
                           )}
@@ -209,7 +209,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                           type="button"
                           aria-haspopup="dialog"
                           aria-label={`${item.group.name}: see details`}
-                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-[#5b4fd6] outline-none after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-aurora-violet/50"
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-fg/[0.08] bg-card text-[#5b4fd6] dark:text-[#847be0] outline-none after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-aurora-violet/50"
                         >
                           <ExpandIcon />
                         </button>
@@ -220,7 +220,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
                             <span
                               key={t.name}
                               title={t.name}
-                              className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-white"
+                              className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-card"
                               style={{ background: t.bg, color: t.fg ?? "#fff" }}
                             >
                               <t.icon aria-hidden size={11} />
@@ -249,7 +249,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
             <Link
               href="/contact"
               data-booking
-              className="inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+              className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
             >
               {c.helpButton}
               <ArrowRight size={14} strokeWidth={1.9} aria-hidden />

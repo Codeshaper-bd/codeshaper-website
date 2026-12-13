@@ -24,10 +24,10 @@ type Channel = { icon: ComponentType<{ size?: number; className?: string }>; lab
 export default function ContactChannels() {
   const c = contactChannels();
   const channels: Channel[] = [
-    { icon: Mail, label: "Projects & partnerships", value: c.email, note: "New projects, quotes and collaborations", href: `mailto:${c.email}`, action: "Send an email", tone: "bg-[#4f46e5]/10 text-[#4f46e5]", copy: true },
-    { icon: LifeBuoy, label: "Support", value: c.support, note: "Help with something we built for you", href: `mailto:${c.support}`, action: "Email support", tone: "bg-[#0369a1]/10 text-[#0369a1]", copy: true },
-    { icon: ({ size, className }) => <WhatsApp width={size} height={size} className={className} />, label: "WhatsApp", value: c.whatsapp, note: "Quick questions and quick replies", href: `https://wa.me/${digits(c.whatsapp).replace("+", "")}`, action: "Start a chat", tone: "bg-[#25d366]/12 text-[#128c4a]", external: true },
-    { icon: Phone, label: "Phone", value: c.phone, note: "Our Dhaka office line", href: `tel:${digits(c.phone)}`, action: "Call us", tone: "bg-[#b45309]/10 text-[#b45309]", copy: true },
+    { icon: Mail, label: "Projects & partnerships", value: c.email, note: "New projects, quotes and collaborations", href: `mailto:${c.email}`, action: "Send an email", tone: "bg-[#4f46e5]/10 text-brand-text", copy: true },
+    { icon: LifeBuoy, label: "Support", value: c.support, note: "Help with something we built for you", href: `mailto:${c.support}`, action: "Email support", tone: "bg-[#0369a1]/10 text-[#0369a1] dark:text-[#428eb8]", copy: true },
+    { icon: ({ size, className }) => <WhatsApp width={size} height={size} className={className} />, label: "WhatsApp", value: c.whatsapp, note: "Quick questions and quick replies", href: `https://wa.me/${digits(c.whatsapp).replace("+", "")}`, action: "Start a chat", tone: "bg-[#25d366]/12 text-[#128c4a] dark:text-[#309a61]", external: true },
+    { icon: Phone, label: "Phone", value: c.phone, note: "Our Dhaka office line", href: `tel:${digits(c.phone)}`, action: "Call us", tone: "bg-[#b45309]/10 text-[#b45309] dark:text-[#c3753a]", copy: true },
   ];
 
   return (
@@ -46,7 +46,7 @@ export default function ContactChannels() {
           <a
             href="/contact"
             data-booking
-            className="group inline-flex items-center gap-2 rounded-full bg-[#0b0f19] py-3 pl-5 pr-4 font-urbanist text-[14px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+            className="group inline-flex items-center gap-2 rounded-full bg-fg py-3 pl-5 pr-4 font-urbanist text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
           >
             <CalendarClock size={16} aria-hidden />
             Book a free 30-minute call
@@ -55,7 +55,7 @@ export default function ContactChannels() {
 
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {channels.map((ch) => (
-            <li key={ch.label} className="group relative flex flex-col rounded-[24px] border border-[#0b0f19]/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_48px_-28px_rgba(11,15,25,0.3)]">
+            <li key={ch.label} className="group relative flex flex-col rounded-[24px] border border-fg/[0.07] bg-card p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-[0_24px_48px_-28px_rgba(11,15,25,0.3)]">
               <span className={`grid h-11 w-11 place-items-center rounded-[14px] ${ch.tone}`}>
                 <ch.icon size={20} />
               </span>

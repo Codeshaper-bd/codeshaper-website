@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { useTheme } from "@/lib/theme";
 
 /**
  * Background layer of "Our journey": a real-time glass "10" (createGlassTen.ts)
@@ -33,6 +34,8 @@ export default function GlassTen3D({ value, slot }: { value: string; slot: RefOb
   const [failed, setFailed] = useState(false);
   // a lost WebGL context (too many in the tab, or a GPU reset) that does not come back: start again on a fresh canvas
   const [gen, setGen] = useState(0);
+  // the scene is painted for one theme; a switch rebuilds it on a fresh canvas
+  const theme = useTheme();
 
   useEffect(() => {
     const el = canvas.current;
@@ -71,7 +74,7 @@ export default function GlassTen3D({ value, slot }: { value: string; slot: RefOb
     import("./createGlassTen")
       .then(({ createGlassTen }) => {
         if (!alive) return;
-        handle = createGlassTen({ canvas: el, value, image: PHOTO, anchor, reducedMotion: reduced, dragTarget: slot.current });
+        handle = createGlassTen({ canvas: el, value, image: PHOTO, anchor, reducedMotion: reduced, dragTarget: slot.current, dark: theme === "dark" });
         if (handle.ok === false) {
           setFailed(true);
           return;
@@ -87,10 +90,10 @@ export default function GlassTen3D({ value, slot }: { value: string; slot: RefOb
       el.removeEventListener("webglcontextrestored", onRestored);
       handle?.dispose();
     };
-  }, [value, slot, gen, failed]);
+  }, [value, slot, gen, failed, theme]);
 
   if (failed) return slot.current ? createPortal(<CssTen value={value} />, slot.current) : null;
-  return <canvas key={gen} ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`} />;
+  return <canvas key={`${gen}-${theme}`} ref={canvas} aria-hidden className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? "opacity-100" : "opacity-0"}`} />;
 }
 
 /** The stand-in: the same figure filled with the same photo, in CSS only. */

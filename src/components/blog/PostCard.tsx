@@ -43,7 +43,7 @@ export default function PostCard({ post }: { post: BlogPost }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group flex h-full flex-col rounded-[24px] border border-hairline-light bg-white p-2 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-[#0b0f19]/[0.12] hover:shadow-[0_24px_50px_-30px_rgba(11,15,25,0.35)]"
+      className="group flex h-full flex-col rounded-[24px] border border-hairline-light bg-card p-2 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-fg/[0.12] hover:shadow-[0_24px_50px_-30px_rgba(11,15,25,0.35)]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[18px] bg-light-surface">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,7 +65,7 @@ export default function PostCard({ post }: { post: BlogPost }) {
         <p className="mt-2 line-clamp-2 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{post.excerpt}</p>
         <span className="mt-auto flex items-center justify-between pt-5 font-urbanist text-[13px] font-semibold text-ink">
           Read article
-          <span className="grid h-8 w-8 place-items-center rounded-full border border-[#0b0f19]/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-[#0b0f19] group-hover:bg-[#0b0f19] group-hover:text-white">
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-fg/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-fg group-hover:bg-fg group-hover:text-on-fg">
             <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
           </span>
         </span>

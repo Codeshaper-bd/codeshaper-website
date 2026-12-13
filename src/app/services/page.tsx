@@ -4,23 +4,23 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import SiteShell from "@/components/system/SiteShell";
-import Breadcrumbs from "@/components/system/Breadcrumbs";
 import Reveal from "@/components/system/Reveal";
-import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+import { SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
 import { Icon } from "@/lib/icons";
 import ContactForm from "@/components/sections/ContactForm";
 import FaqAccordion from "@/components/system/FaqAccordion";
 import CaseStudyCard from "@/components/case-studies/CaseStudyCard";
 import { INDUSTRIES } from "@/lib/navigation";
-import { SERVICE_GROUPS, groupDescriptor, groupSections, servicePath } from "@/data/services";
+import { SERVICE_GROUPS, groupSections, servicePath } from "@/data/services";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { WHAT_YOU_GET, MODEL_OVERVIEWS } from "@/lib/engagementContent";
-import { SHOW_UNCONFIRMED_QUOTES } from "@/components/system/QuoteGrid";
-import { TRUST_STATS, TRUST_QUOTE, STARTER_PATHS, PILLAR_OUTCOMES, SERVICES_FAQS } from "@/lib/servicesContent";
+import { TRUST_STATS, STARTER_PATHS, PILLAR_OUTCOMES, SERVICES_FAQS } from "@/lib/servicesContent";
 import { SITE_URL } from "@/lib/site";
-import HeroBackdrop from "@/components/system/HeroBackdrop";
+import { ServicesHero } from "@/components/services/ServicePageParts";
+import { ALL_SERVICES_ART } from "@/components/services/serviceArt";
 import JsonLd from "@/components/system/JsonLd";
+import ServicesGrid from "@/components/sections/services-grid/ServicesGrid";
 
 export const metadata: Metadata = mainMeta("services", pageMetadata({
   title: "AI Engineering & Software Development Services | CodeShaper",
@@ -62,115 +62,40 @@ export default function ServicesIndexPage() {
 
       <div className="theme-light">
         {/* 1. Hero */}
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-          <Reveal distance={0}>
-            <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-10 lg:pb-20 lg:pt-36" aria-labelledby="services-hero-heading">
-              <HeroBackdrop />
-              <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">
-                <div className="flex">
-                  <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Services" }]} />
-                </div>
-                <SectionEyebrow className="w-fit">Services</SectionEyebrow>
-                <SectionTitle as="h1" size="lg" id="services-hero-heading">
-                  AI engineering &amp; software development services, built for production.
-                </SectionTitle>
-                <SectionDescription className="mt-5 max-w-2xl">
-                  We build reliable, production-ready AI and software systems that integrate with the tools you
-                  already use — with human approval, logging, testing, and monitoring built in, not bolted on.
-                </SectionDescription>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
-                  >
-                    Book a Call
-                    <ArrowRight size={15} strokeWidth={1.75} />
-                  </Link>
-                  <Link
-                    href="/case-studies"
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
-                  >
-                    Explore success stories
-                  </Link>
-                </div>
-
-                <Reveal delay={150}>
-                  <ul className="mt-12 flex max-w-3xl flex-col gap-3 text-left sm:flex-row">
-                    {PROOF_STRIP.map((p) => (
-                      <li key={p} className="flex items-start gap-2.5 rounded-2xl border border-hairline-light bg-light-raised px-4 py-3 sm:flex-1">
-                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-aurora-amber" />
-                        <span className="font-urbanist text-[12.5px] leading-snug text-ink-dim">{p}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </Reveal>
-              </div>
-            </section>
-          </Reveal>
-        </div>
+        <ServicesHero
+          id="services-hero-heading"
+          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
+          title="Digital Product Design, Engineering, Commerce &amp; AI Automation"
+          intro="Codeshaper helps teams launch and improve SaaS platforms, web &amp; mobile apps, eCommerce experiences, and internal business systems—through UX/UI design, product engineering, and automation with weekly visibility and clean handover."
+          primary={{ label: "Book a Call", href: "/contact" }}
+          secondary={{ label: "Explore Success Stories", href: "/case-studies" }}
+          proof={PROOF_STRIP}
+          art={ALL_SERVICES_ART}
+        />
 
         {/* 2. Trust strip */}
-        <section className="bg-light-surface py-14 lg:py-16" aria-labelledby="trust-heading">
-          <div className="mx-auto max-w-6xl px-6 lg:px-10">
-            <h2 id="trust-heading" className="sr-only">
-              CodeShaper by the numbers
-            </h2>
+        <section className="bg-light-surface py-12 lg:py-16" aria-label="Company figures">
+          <div className="mx-auto max-w-[1248px] px-4 sm:px-6">
             <Reveal>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
                 {TRUST_STATS.map((s) => (
-                  <div key={s.label} className="rounded-2xl border border-hairline-light bg-light-raised p-5">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim">
-                      <Icon name={s.icon} size={16} />
+                  <div key={s.label} className="flex flex-col items-center rounded-2xl border border-hairline-light bg-light-raised px-4 py-6 text-center last:col-span-2 lg:last:col-span-1">
+                    <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand-text">
+                      <Icon name={s.icon} size={22} />
                     </span>
-                    <p className="mt-3 font-urbanist text-xl font-bold tracking-tight text-ink">{s.value}</p>
-                    <p className="mt-1 font-urbanist text-[12px] leading-snug text-ink-faint">{s.label}</p>
+                    <dt className="order-last mt-1 font-urbanist text-[13px] leading-snug text-ink-dim">{s.label}</dt>
+                    <dd className={`mt-4 flex min-h-8 items-center font-urbanist font-bold leading-tight tracking-tight text-ink ${s.value.length > 8 ? "text-[17px]" : "text-[28px]"}`}>
+                      {s.value}
+                    </dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             </Reveal>
-            {SHOW_UNCONFIRMED_QUOTES && (
-            <Reveal delay={100}>
-              <blockquote className="mt-8 text-center font-urbanist text-[17px] italic leading-relaxed text-ink">
-                &ldquo;{TRUST_QUOTE.quote}&rdquo;
-                <footer className="mt-2 font-urbanist text-[13px] not-italic text-ink-faint">— {TRUST_QUOTE.role}</footer>
-              </blockquote>
-            </Reveal>
-            )}
           </div>
         </section>
 
-        {/* 3. Service pillars */}
-        <section className="border-t border-hairline-light bg-light-surface py-14 lg:py-20" aria-labelledby="pillars-heading">
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <Reveal>
-              <SectionLabel>Service Groups</SectionLabel>
-              <SectionTitle as="h2" id="pillars-heading" className="max-w-xl">
-                Five service groups, one delivery system.
-              </SectionTitle>
-              <SectionDescription className="mt-4 max-w-2xl">
-                Pick a group based on your goal — automate a workflow, ship a new product, connect AI to your
-                systems, improve the experience, or grow your website and store.
-              </SectionDescription>
-            </Reveal>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICE_GROUPS.map((group, i) => (
-                <Reveal key={group.slug} delay={i * 60}>
-                  <Link
-                    href={`#pillar-${group.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-light-raised p-6 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-aurora-violet/40 hover:shadow-[0_20px_44px_rgba(11,15,25,0.08)]"
-                  >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors duration-300 group-hover:border-aurora-violet/50 group-hover:text-aurora-violet">
-                      <Icon name={group.icon} size={18} />
-                    </span>
-                    <h3 className="mt-5 font-urbanist text-lg font-bold tracking-tight text-ink">{group.name}</h3>
-                    <p className="mt-2 flex-1 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{group.focus}</p>
-                    <p className="mt-4 font-urbanist text-[12px] text-ink-faint">{groupDescriptor(group)}</p>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* 3. Service bento */}
+        <ServicesGrid exploreHref={`#pillar-${SERVICE_GROUPS[0].slug}`} />
 
         {/* 4. Help me choose */}
         <section className="border-t border-hairline-light bg-light-surface py-14 lg:py-20" aria-labelledby="help-heading">

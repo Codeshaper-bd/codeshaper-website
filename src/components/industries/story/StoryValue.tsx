@@ -11,9 +11,9 @@ const WORK_DAYS = 22;
 
 /** A number inside the sentence, with small minus and plus buttons. */
 function Num({ value, set, step, min, max, suffix = "", name }: { value: number; set: (v: number) => void; step: number; min: number; max: number; suffix?: string; name: string }) {
-  const btn = "grid h-6 w-6 shrink-0 place-items-center rounded-full border border-[#0b0f19]/15 bg-white text-ink transition-colors hover:border-[#0b0f19]/40 disabled:opacity-30";
+  const btn = "grid h-6 w-6 shrink-0 place-items-center rounded-full border border-fg/15 bg-card text-ink transition-colors hover:border-fg/40 disabled:opacity-30";
   return (
-    <span className="mx-1 inline-flex -translate-y-[2px] items-center gap-1 whitespace-nowrap rounded-full border border-[#0b0f19]/10 bg-light-surface p-1 align-middle leading-none">
+    <span className="mx-1 inline-flex -translate-y-[2px] items-center gap-1 whitespace-nowrap rounded-full border border-fg/10 bg-light-surface p-1 align-middle leading-none">
       <button type="button" className={btn} aria-label={`Lower ${name}`} disabled={value <= min} onClick={() => set(Math.max(min, value - step))}>
         <Minus size={13} aria-hidden />
       </button>
@@ -45,7 +45,7 @@ export default function StoryValue({ section: calculator, card = false }: { sect
           {calculator.title || "Work it out with your own numbers."}
         </SectionTitle>
 
-        <div className="mt-12 grid overflow-hidden rounded-[28px] border border-[#0b0f19]/10 bg-white font-urbanist lg:grid-cols-[1.45fr_0.55fr]">
+        <div className="mt-12 grid overflow-hidden rounded-[28px] border border-fg/10 bg-card font-urbanist lg:grid-cols-[1.45fr_0.55fr]">
           <div className="p-7 sm:p-10 lg:p-12">
             <p className="text-[22px] font-semibold leading-[1.75] tracking-tight text-ink-dim sm:text-[28px]">
               Your team handles
@@ -58,7 +58,7 @@ export default function StoryValue({ section: calculator, card = false }: { sect
             </p>
             <p className="mt-8 max-w-lg text-[12.5px] leading-relaxed text-ink-dim">An estimate over {WORK_DAYS} working days from the numbers you enter. The share is your guess: we check it against your real requests before you commit.</p>
           </div>
-          <div className="flex flex-col justify-between gap-8 border-t border-[#0b0f19]/10 bg-[#fbfaf8] p-7 sm:p-10 lg:border-l lg:border-t-0">
+          <div className="flex flex-col justify-between gap-8 border-t border-fg/10 bg-[#fbfaf8] dark:bg-surface-soft p-7 sm:p-10 lg:border-l lg:border-t-0">
             <div>
               <p className="text-[14px] font-semibold text-ink-dim">your team gets back</p>
               <p aria-live="polite" className="font-display mt-2 text-[76px] font-bold leading-none tracking-[-0.04em] text-ink tabular-nums sm:text-[92px]">
@@ -67,7 +67,7 @@ export default function StoryValue({ section: calculator, card = false }: { sect
               <p className="mt-2 text-[17px] font-bold text-ink">hours a month</p>
               <p className="mt-1 text-[14px] text-ink-dim">about {Math.max(1, Math.round(hours / 8))} working days</p>
             </div>
-            <Link href="/contact" data-booking="message" className="inline-flex w-fit items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 text-[14px] font-semibold text-white">
+            <Link href="/contact" data-booking="message" className="inline-flex w-fit items-center gap-2 rounded-full bg-fg px-6 py-3 text-[14px] font-semibold text-on-fg">
               Check this with us <ArrowRight size={15} aria-hidden />
             </Link>
           </div>

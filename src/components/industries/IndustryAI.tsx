@@ -34,10 +34,10 @@ export default function IndustryAI({ slug, name }: { slug: string; name: string 
           </Reveal>
           <ol className="grid gap-4 sm:grid-cols-2">
             {items.map(([title, what], i) => (
-              <li key={title} className={`rounded-[22px] border p-6 ${i === 0 ? "border-[#0b0f19]/40 bg-white" : "border-[#0b0f19]/10 bg-white"}`}>
+              <li key={title} className={`rounded-[22px] border p-6 ${i === 0 ? "border-fg/40 bg-card" : "border-fg/10 bg-card"}`}>
                 <div className="flex items-center justify-between gap-3">
                   <span aria-hidden className="font-urbanist text-[13px] font-bold tabular-nums text-ink-dim">0{i + 1}</span>
-                  {i === 0 && <span className="rounded-full bg-[#0b0f19] px-3 py-1 font-urbanist text-[11px] font-semibold text-white">Start here</span>}
+                  {i === 0 && <span className="rounded-full bg-fg px-3 py-1 font-urbanist text-[11px] font-semibold text-on-fg">Start here</span>}
                 </div>
                 <h3 className="mt-6 font-urbanist text-[18px] font-bold leading-snug tracking-tight text-ink">{title}</h3>
                 <p className="mt-2 font-urbanist text-[14px] leading-relaxed text-ink-dim">{what}</p>
@@ -50,7 +50,7 @@ export default function IndustryAI({ slug, name }: { slug: string; name: string 
         {draft && (
           <div className="relative">
             <FounderNote by="cofounder" quote={DRAFT} />
-            <p className="absolute -top-3 left-6 rounded-full bg-[#fef3c7] px-3 py-1 font-urbanist text-[11px] font-semibold text-[#92400e]">Draft quote, not approved. Hidden on the live site.</p>
+            <p className="absolute -top-3 left-6 rounded-full bg-[#fef3c7] dark:bg-[#fef3c7]/12 px-3 py-1 font-urbanist text-[11px] font-semibold text-[#92400e] dark:text-[#b37956]">Draft quote, not approved. Hidden on the live site.</p>
           </div>
         )}
       </div>

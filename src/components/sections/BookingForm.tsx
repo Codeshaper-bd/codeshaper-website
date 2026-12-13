@@ -14,7 +14,7 @@ import { SERVICE_GROUPS } from "@/data/services";
  */
 /** Soft field: off-white at rest, darker edge on hover; on focus it turns white with an indigo edge and halo (no browser outline). */
 const field =
-  "w-full rounded-control border border-[#0b0f19]/[0.12] bg-white px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8fa0] hover:border-[#0b0f19]/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
+  "w-full rounded-control border border-fg/[0.12] bg-card px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8fa0] hover:border-fg/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
 const label = "mb-1.5 block font-urbanist text-[12.5px] font-semibold text-ink";
 
 /**
@@ -106,25 +106,25 @@ function ServiceSelect({ invalid, onPick }: { invalid: boolean; onPick: () => vo
         className={[
           field,
           "flex items-center gap-3 text-left",
-          open ? "border-[#615fff] bg-white shadow-[0_0_0_4px_rgba(97,95,255,0.12)]" : "",
+          open ? "border-[#615fff] bg-card shadow-[0_0_0_4px_rgba(97,95,255,0.12)]" : "",
           invalid ? "border-red-400 bg-red-50/40" : "",
         ].join(" ")}
       >
         {chosen ? (
           <>
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-[#615fff]/10 text-[#4f46e5]">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] bg-[#615fff]/10 text-brand-text">
               <Icon name={chosen.icon} size={15} />
             </span>
             <span className="flex-1 truncate text-ink">{chosen.name}</span>
           </>
         ) : (
-          <span className="flex-1 text-[#6b7183]">Choose a service</span>
+          <span className="flex-1 text-[#6b7183] dark:text-content-muted">Choose a service</span>
         )}
         <ChevronDown
           size={16}
           strokeWidth={2}
           aria-hidden
-          className={"shrink-0 transition-transform duration-200 " + (open ? "rotate-180 text-[#4f46e5]" : "text-ink-faint")}
+          className={"shrink-0 transition-transform duration-200 " + (open ? "rotate-180 text-brand-text" : "text-ink-faint")}
         />
       </button>
 
@@ -133,7 +133,7 @@ function ServiceSelect({ invalid, onPick }: { invalid: boolean; onPick: () => vo
         role="listbox"
         aria-labelledby={id + "-label"}
         className={[
-          "absolute inset-x-0 top-[calc(100%+8px)] z-30 origin-top rounded-[18px] border border-[#0b0f19]/[0.08] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-200",
+          "absolute inset-x-0 top-[calc(100%+8px)] z-30 origin-top rounded-[18px] border border-fg/[0.08] bg-card p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-200",
           open ? "visible scale-100 opacity-100" : "pointer-events-none invisible scale-[0.98] opacity-0",
         ].join(" ")}
       >
@@ -150,21 +150,21 @@ function ServiceSelect({ invalid, onPick }: { invalid: boolean; onPick: () => vo
               onClick={() => pick(i)}
               className={
                 "flex cursor-pointer items-center gap-3 rounded-[12px] px-3 py-2.5 font-urbanist text-[14px] text-ink transition-colors " +
-                (g.value === "Other" ? "mt-1.5 relative before:absolute before:inset-x-3 before:-top-1 before:h-px before:bg-[#0b0f19]/[0.07] " : "") +
-                (i === active ? "bg-[#f4f3ff] " : "") +
+                (g.value === "Other" ? "mt-1.5 relative before:absolute before:inset-x-3 before:-top-1 before:h-px before:bg-fg/[0.07] " : "") +
+                (i === active ? "bg-[#f4f3ff] dark:bg-surface-soft " : "") +
                 (selected ? "font-semibold" : "")
               }
             >
               <span
                 className={
                   "grid h-8 w-8 shrink-0 place-items-center rounded-[10px] transition-colors " +
-                  (lit ? "bg-[#615fff]/[0.12] text-[#4f46e5]" : "bg-[#0b0f19]/[0.04] text-ink-dim")
+                  (lit ? "bg-[#615fff]/[0.12] text-brand-text" : "bg-fg/[0.04] text-ink-dim")
                 }
               >
                 <Icon name={g.icon} size={15} />
               </span>
               <span className="flex-1">{g.name}</span>
-              {selected && <Check size={15} strokeWidth={2.4} className="shrink-0 text-[#4f46e5]" aria-hidden />}
+              {selected && <Check size={15} strokeWidth={2.4} className="shrink-0 text-brand-text" aria-hidden />}
             </li>
           );
         })}
@@ -182,9 +182,9 @@ export type Person = { name?: string; role?: string; note?: string; photo?: stri
 function PersonStrip({ p }: { p: Person }) {
   if (!p.name) return null;
   return (
-    <div className="mb-6 flex items-center gap-4 border-b border-[#0b0f19]/[0.07] pb-6">
+    <div className="mb-6 flex items-center gap-4 border-b border-fg/[0.07] pb-6">
       {p.photo && (
-        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#f1f0ee] ring-2 ring-white shadow-[0_0_0_1px_rgba(11,15,25,0.08),0_8px_18px_-10px_rgba(11,15,25,0.45)]">
+        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-full bg-[#f1f0ee] dark:bg-surface-soft ring-2 ring-card shadow-[0_0_0_1px_rgba(11,15,25,0.08),0_8px_18px_-10px_rgba(11,15,25,0.45)]">
           <Image src={p.photo} alt={p.name} fill sizes="56px" className="object-cover object-[50%_22%] scale-[1.35]" />
         </span>
       )}
@@ -228,10 +228,10 @@ export default function BookingForm({ title, text, button, person }: { title: st
   };
 
   return (
-    <div className="rounded-[28px] border border-[#0b0f19]/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] sm:p-8">
+    <div className="rounded-[28px] border border-fg/[0.07] bg-card p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] sm:p-8">
       {status === "done" ? (
         <div className="flex min-h-[380px] flex-col items-center justify-center text-center">
-          <span className="grid h-12 w-12 place-items-center rounded-full bg-[#ecfdf5] text-[#16a34a]">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-[#ecfdf5] dark:bg-surface-soft text-[#16a34a]">
             <Check size={22} strokeWidth={2.4} aria-hidden />
           </span>
           <p className="mt-5 font-urbanist text-[22px] font-bold tracking-tight text-ink">Thanks, we have it.</p>
@@ -271,10 +271,10 @@ export default function BookingForm({ title, text, button, person }: { title: st
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group/cta mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0b0f19] py-2.5 pl-6 pr-2.5 font-urbanist text-[14px] font-semibold text-white transition-colors hover:bg-[#1f2433] disabled:opacity-60"
+              className="group/cta mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-fg py-2.5 pl-6 pr-2.5 font-urbanist text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
             >
               <span className="flex-1 text-center">{status === "sending" ? "Sending…" : button}</span>
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-white/15 transition-transform duration-300 group-hover/cta:rotate-45">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45">
                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
               </span>
             </button>

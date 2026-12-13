@@ -6,7 +6,7 @@ import type { LineupCard } from "@/lib/products";
 export default function ProductCard({ card: p }: { card: LineupCard }) {
   const inner = (
     <>
-      <span className="block aspect-[16/10] overflow-hidden border-b border-hairline-light bg-[#f6f5f3]">
+      <span className="block aspect-[16/10] overflow-hidden border-b border-hairline-light bg-[#f6f5f3] dark:bg-surface-soft">
         {p.image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={p.image} alt={`${p.title} screen`} loading="lazy" className="h-full w-full object-cover object-left-top transition-transform duration-700 group-hover:scale-[1.03]" />

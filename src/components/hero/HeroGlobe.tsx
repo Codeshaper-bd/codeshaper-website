@@ -301,7 +301,7 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
             decoding={priority ? "sync" : "async"}
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "low"}
-            className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${live ? "opacity-0" : "opacity-100"}`}
+            className={`hero-globe-sphere absolute inset-0 h-full w-full transition-opacity duration-500 ${live ? "opacity-0" : "opacity-100"}`}
           />
 
           {/* 3 · live canvas is appended here by createGlobe (it alone takes pointer events) */}
@@ -317,7 +317,7 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
               className="absolute left-0 top-0 z-[5] origin-[0_0] opacity-0 transition-opacity duration-300 ease-out will-change-transform"
             >
               {/* surface dot */}
-              <span className="absolute left-0 top-0 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-white bg-[#615fff] shadow-[0_0_0_3px_rgba(97,95,255,0.18)]" />
+              <span className="absolute left-0 top-0 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-card bg-[#615fff] shadow-[0_0_0_3px_rgba(97,95,255,0.18)]" />
               {/* stem */}
               <span
                 className="absolute bottom-[3px] left-0 w-px -translate-x-1/2 bg-gradient-to-t from-[#615fff]/60 to-[#615fff]/0"
@@ -326,13 +326,13 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
               {/* pill */}
               <span
                 data-pill
-                className="absolute left-0 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-white/90 bg-white/70 px-2.5 text-[11.5px] leading-none text-[#0b0f19] shadow-[0_6px_18px_-8px_rgba(11,15,25,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md"
+                className="absolute left-0 flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-card/90 bg-card/70 px-2.5 text-[11.5px] leading-none text-fg shadow-[0_6px_18px_-8px_rgba(11,15,25,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-md"
                 style={{ bottom: STEM, height: PILL_H }}
               >
                 <span className="font-medium">{c.name}</span>
-                <span className="h-3 w-px bg-[#0b0f19]/12" />
-                <span className="font-semibold tabular-nums text-[#4f46e5]">{nf.format(c.count ?? 0)}</span>
-                <span className="-ml-0.5 text-[#0b0f19]/55">{c.count === 1 ? COUNT_LABEL.one : COUNT_LABEL.many}</span>
+                <span className="h-3 w-px bg-fg/12" />
+                <span className="font-semibold tabular-nums text-brand-text">{nf.format(c.count ?? 0)}</span>
+                <span className="-ml-0.5 text-fg/55">{c.count === 1 ? COUNT_LABEL.one : COUNT_LABEL.many}</span>
               </span>
             </div>
           ))}
@@ -351,12 +351,12 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
             }}
           >
             <span aria-hidden className="absolute bottom-[-3px] left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#615fff]/40 motion-safe:animate-ping" />
-            <span aria-hidden className="relative block h-[22px] w-[22px] -rotate-45 rounded-full rounded-bl-none border-2 border-white bg-[#615fff] shadow-[0_3px_8px_rgba(97,95,255,0.45)]">
-              <span className="absolute left-1/2 top-1/2 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
+            <span aria-hidden className="relative block h-[22px] w-[22px] -rotate-45 rounded-full rounded-bl-none border-2 border-card bg-[#615fff] shadow-[0_3px_8px_rgba(97,95,255,0.45)]">
+              <span className="absolute left-1/2 top-1/2 h-[7px] w-[7px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-card" />
             </span>
             <span
               aria-hidden
-              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#0b0f19] px-2.5 py-1.5 text-[12px] font-medium text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover/pin:opacity-100"
+              className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-fg px-2.5 py-1.5 text-[12px] font-medium text-on-fg opacity-0 shadow-lg transition-opacity duration-150 group-hover/pin:opacity-100"
             >
               {HQ.label}
               <span className="text-white/70"> · {HQ.detail}</span>
@@ -367,7 +367,7 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
           <div
             ref={tipRef}
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-20 whitespace-nowrap rounded-[10px] bg-[#0b0f19] px-3 py-2 text-white opacity-0 shadow-[0_8px_24px_-6px_rgba(11,15,25,0.45)] transition-opacity duration-150"
+            className="pointer-events-none absolute left-0 top-0 z-20 whitespace-nowrap rounded-[10px] bg-fg px-3 py-2 text-on-fg opacity-0 shadow-[0_8px_24px_-6px_rgba(11,15,25,0.45)] transition-opacity duration-150"
           >
             <span data-name className="block text-[13px] font-semibold leading-tight" />
             <span data-detail className="mt-0.5 block text-[11.5px] leading-tight text-white/70" />
@@ -385,7 +385,7 @@ export default function HeroGlobe({ priority = false }: { priority?: boolean }) 
           <button
             type="button"
             onClick={() => handleRef.current?.reset()}
-            className="pointer-events-auto absolute bottom-5 right-[max(16px,calc(50%-var(--gd)*0.62))] inline-flex h-9 items-center gap-1.5 rounded-full border border-[#0b0f19]/10 bg-white/85 px-3.5 text-[13px] font-semibold text-[#0b0f19] backdrop-blur-sm transition-colors hover:bg-white active:scale-[0.97]"
+            className="pointer-events-auto absolute bottom-5 right-[max(16px,calc(50%-var(--gd)*0.62))] inline-flex h-9 items-center gap-1.5 rounded-full border border-fg/10 bg-card/85 px-3.5 text-[13px] font-semibold text-fg backdrop-blur-sm transition-colors hover:bg-card active:scale-[0.97]"
           >
             <RotateCcw size={14} strokeWidth={2} aria-hidden />
             Reset view

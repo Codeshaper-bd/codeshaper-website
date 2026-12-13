@@ -17,7 +17,6 @@ export const PARTNER_OWNER_INPUTS: { payoutDays: number | null; protectionMonths
 };
 
 export const PARTNER_HERO = {
-  eyebrow: "Partner program",
   title: "Bring the client. We'll build the software.",
   lede: "Refer clients or white-label our engineering. Your terms are agreed with you, under NDA, before anything is shared.",
 };

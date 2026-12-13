@@ -1,5 +1,6 @@
 "use client";
 
+import { industryCardPhoto } from "@/lib/industryPhotos";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -146,7 +147,7 @@ export default function IndustryAIShift() {
   const [active, setActive] = useState(0);
   const tabs = useRef<HTMLDivElement>(null);
   const slide = (dir: 1 | -1) => tabs.current?.scrollBy({ left: dir * tabs.current.clientWidth * 0.7, behavior: "smooth" });
-  const ARROW = "hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-[#0b0f19]/12 text-ink transition-colors hover:bg-light-surface sm:grid";
+  const ARROW = "hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-fg/12 text-ink transition-colors hover:bg-light-surface sm:grid";
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
@@ -163,7 +164,7 @@ export default function IndustryAIShift() {
               </SectionDescription>
             </Reveal>
             <Reveal delay={80}>
-              <dl className="grid grid-cols-2 gap-6 border-t border-[#0b0f19]/10 pt-6">
+              <dl className="grid grid-cols-2 gap-6 border-t border-fg/10 pt-6">
                 {STATS.map(([value, label]) => (
                   <div key={value} className="flex flex-col">
                     <dt className="order-2 mt-2 font-urbanist text-[13.5px] leading-snug text-ink-dim">{label}</dt>
@@ -194,7 +195,7 @@ export default function IndustryAIShift() {
                 aria-selected={i === active}
                 aria-controls={`shift-${s.slug}`}
                 onClick={() => setActive(i)}
-                className={`shrink-0 rounded-full border px-5 py-2.5 font-urbanist text-[14px] font-semibold transition-colors ${i === active ? "border-[#0b0f19] bg-[#0b0f19] text-white" : "border-[#0b0f19]/12 text-ink hover:bg-light-surface"}`}
+                className={`shrink-0 rounded-full border px-5 py-2.5 font-urbanist text-[14px] font-semibold transition-colors ${i === active ? "border-fg bg-fg text-on-fg" : "border-fg/12 text-ink hover:bg-light-surface"}`}
               >
                 {s.name}
               </button>
@@ -209,7 +210,7 @@ export default function IndustryAIShift() {
             <div key={s.slug} role="tabpanel" id={`shift-${s.slug}`} aria-labelledby={`shift-tab-${s.slug}`} hidden={i !== active} className="mt-4">
               <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
                 <Link href={`/industries/${s.slug}`} className="group relative block min-h-[180px] overflow-hidden rounded-[22px] bg-[#1b2030]">
-                  <Image src={`/media/industries/${s.slug}-hero.jpg`} alt="" fill sizes="(min-width: 1024px) 300px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+                  <Image src={industryCardPhoto(s.slug)} alt="" fill sizes="(min-width: 1024px) 300px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#080b14]/85 to-transparent" />
                   <span className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 font-urbanist text-[16px] font-bold text-white">
                     AI for {s.name}
@@ -217,22 +218,22 @@ export default function IndustryAIShift() {
                   </span>
                 </Link>
 
-                <div className="overflow-hidden rounded-[22px] border border-[#0b0f19]/10">
+                <div className="overflow-hidden rounded-[22px] border border-fg/10">
                   <div aria-hidden className="hidden grid-cols-2 font-urbanist text-[11px] font-semibold uppercase tracking-[0.18em] md:grid">
                     <span className="bg-light-surface px-7 py-3.5 text-ink-dim">Today</span>
-                    <span className="bg-[#efedff] px-7 py-3.5 text-[#4f46e5]">With AI</span>
+                    <span className="bg-[#efedff] dark:bg-surface-soft px-7 py-3.5 text-brand-text">With AI</span>
                   </div>
-                  <ul className="divide-y divide-[#0b0f19]/10">
+                  <ul className="divide-y divide-fg/10">
                     {s.rows.map(([today, ai]) => (
                       <li key={today} className="grid md:grid-cols-2">
                         <p className="px-5 py-5 font-urbanist text-[15px] leading-relaxed text-ink-dim md:px-7">
                           <span className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.16em] md:sr-only">Today</span>
                           {today}
                         </p>
-                        <p className="flex gap-3 bg-[#f8f7ff] px-5 py-5 font-urbanist text-[15px] font-semibold leading-relaxed text-ink md:px-7">
-                          <ArrowRight size={16} aria-hidden className="mt-1 shrink-0 text-[#4f46e5]" />
+                        <p className="flex gap-3 bg-[#f8f7ff] dark:bg-surface-soft px-5 py-5 font-urbanist text-[15px] font-semibold leading-relaxed text-ink md:px-7">
+                          <ArrowRight size={16} aria-hidden className="mt-1 shrink-0 text-brand-text" />
                           <span>
-                            <span className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.16em] md:sr-only text-[#4f46e5]">With AI</span>
+                            <span className="mb-1 block text-[10.5px] font-semibold uppercase tracking-[0.16em] md:sr-only text-brand-text">With AI</span>
                             {ai}
                           </span>
                         </p>

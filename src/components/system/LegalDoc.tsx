@@ -23,7 +23,7 @@ export default function LegalDoc({
 }) {
   return (
     <>
-    <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
     <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] sm:rounded-b-[32px] bg-canvas pb-16 pt-32 lg:pb-20 lg:pt-36">
       <HeroBackdrop />
       <div className="mx-auto max-w-7xl px-6 lg:px-10 [&>*]:max-w-3xl">
@@ -41,7 +41,7 @@ export default function LegalDoc({
     <section className="theme-light rounded-[28px] bg-canvas py-14 sm:rounded-[32px] lg:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 [&>*]:max-w-3xl">
 
-        <div className="rounded-xl border border-hairline bg-[#fafaf9] px-5 py-4 font-urbanist text-[13px] leading-relaxed text-ink-dim">
+        <div className="rounded-xl border border-hairline bg-[#fafaf9] dark:bg-surface-soft px-5 py-4 font-urbanist text-[13px] leading-relaxed text-ink-dim">
           <strong className="text-ink">Draft — not yet in effect.</strong> This is placeholder legal content
           covering the standard topics a policy like this needs, written to replace a broken link rather than
           to stand in as CodeShaper&apos;s reviewed, final policy. Anything marked <span className="text-ink">[TBD]</span> is

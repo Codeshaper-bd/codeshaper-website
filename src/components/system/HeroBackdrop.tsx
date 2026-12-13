@@ -26,16 +26,16 @@ const NOISE = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 export default function HeroBackdrop() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-      <div className="absolute inset-0" style={{ background: MIST }} />
+      <div className="hero-mist absolute inset-0" style={{ background: MIST }} />
       {/* flowing light, multiply-blended so only the colour shows */}
-      <div className="hg-flow absolute -inset-x-[8%] -bottom-[4%] top-0 opacity-[0.72] mix-blend-multiply">
+      <div className="hg-flow hero-flow absolute -inset-x-[8%] -bottom-[4%] top-0 opacity-[0.72] mix-blend-multiply">
         <div className="absolute inset-0">
           {PALETTES.map((p, i) => (
             <div key={i} className="hg-layer" style={{ background: p.gradient, animationDelay: paletteDelay(i) }} />
           ))}
         </div>
         <div
-          className="hg-sheen absolute inset-x-0 bottom-0 h-[60%]"
+          className="hg-sheen absolute inset-x-0 bottom-0 h-[60%] dark:hidden"
           style={{ background: "radial-gradient(ellipse 34% 70% at 50% 100%, rgba(255,255,255,0.42), rgba(255,255,255,0) 70%)" }}
         />
       </div>
@@ -43,12 +43,12 @@ export default function HeroBackdrop() {
       {FOG_BLOBS.map((b, i) => (
         <div
           key={i}
-          className="fog-blob absolute rounded-full blur-[70px] motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
+          className="fog-blob absolute rounded-full blur-[70px] dark:opacity-25 motion-safe:animate-[fog-drift_var(--d)_ease-in-out_infinite_alternate]"
           style={b as React.CSSProperties}
         />
       ))}
       {/* the top melts into the white page edge */}
-      <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-white via-white/80 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-[46%] bg-gradient-to-b from-card via-card/80 to-transparent" />
       {/* film grain */}
       <div className="absolute inset-0 opacity-[0.4] mix-blend-overlay" style={{ backgroundImage: NOISE, backgroundSize: "180px 180px" }} />
     </div>

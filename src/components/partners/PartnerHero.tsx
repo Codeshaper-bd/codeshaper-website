@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import Reveal from "@/components/system/Reveal";
-import { SectionDescription, SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
+import { SectionDescription, SectionTitle } from "@/components/system/SectionHeading";
 import { SITE } from "@/lib/siteSettings";
 import { PARTNER_HERO } from "@/lib/partnerContent";
 import PartnerIllustration from "./PartnerIllustration";
@@ -19,16 +19,15 @@ const PROOF = [
 
 export default function PartnerHero() {
   return (
-    <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <Reveal distance={0}>
-        <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] bg-canvas px-6 pb-16 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-20 lg:pt-36" aria-labelledby="partners-hero-heading">
+        <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] bg-canvas px-6 pb-16 pt-32 sm:rounded-b-[32px] lg:px-6 lg:pb-20 lg:pt-36" aria-labelledby="partners-hero-heading">
           <HeroBackdrop />
           <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 xl:grid-cols-[1.05fr_0.95fr] xl:gap-14">
             <div className="max-w-3xl">
               <div className="flex">
                 <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Partners" }]} />
               </div>
-              <SectionEyebrow className="w-fit">{PARTNER_HERO.eyebrow}</SectionEyebrow>
               <SectionTitle as="h1" size="lg" id="partners-hero-heading">
                 {PARTNER_HERO.title}
               </SectionTitle>

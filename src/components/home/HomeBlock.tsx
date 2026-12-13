@@ -36,7 +36,7 @@ const external = (href: string) => /^https?:\/\//.test(href);
 function Btn({ b, dark = false, ghost = false }: { b: Button; dark?: boolean; ghost?: boolean }) {
   const cls = ghost
     ? `border ${dark ? "border-white/25 text-white hover:bg-white/10" : "border-hairline text-ink hover:bg-black/[0.03]"}`
-    : dark ? "bg-white text-ink hover:scale-[1.03]" : "bg-aurora-violet text-white hover:scale-[1.02] hover:bg-aurora-violet-dark";
+    : dark ? "bg-card text-ink hover:scale-[1.03]" : "bg-aurora-violet text-white dark:text-on-fg hover:scale-[1.02] hover:bg-aurora-violet-dark";
   const props = external(b.href) ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
     <Link href={b.href} {...props} className={`inline-flex w-fit items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-semibold transition-[background-color,transform] duration-300 ${cls}`}>
@@ -133,7 +133,7 @@ export default function HomeBlock({ block, id }: { block: Block; id: string }) {
                 return (
                   <li key={i}>
                     <Reveal delay={60 * i} className="h-full">
-                      <div className="h-full rounded-[24px] border border-hairline bg-white p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-24px_rgba(11,15,25,0.3)]">
+                      <div className="h-full rounded-[24px] border border-hairline bg-card p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-shadow duration-300 hover:shadow-[0_20px_40px_-24px_rgba(11,15,25,0.3)]">
                         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-aurora-violet/10 text-aurora-violet"><Icon size={19} strokeWidth={1.8} aria-hidden /></span>
                         <h3 className="mt-5 text-[16px] font-bold leading-snug text-ink">{c.title}</h3>
                         {c.text && <p className="mt-2 text-[14px] leading-relaxed text-ink-dim">{c.text}</p>}

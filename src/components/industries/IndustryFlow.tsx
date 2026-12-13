@@ -40,8 +40,8 @@ function Wires({ side }: { side: "in" | "out" }) {
   );
 }
 
-const CARD = "flex h-[84px] items-center gap-4 rounded-xl border border-[#0b0f19]/10 bg-white px-5 font-urbanist";
-const CHIP = "grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#f2f1fb] text-ink";
+const CARD = "flex h-[84px] items-center gap-4 rounded-xl border border-fg/10 bg-card px-5 font-urbanist";
+const CHIP = "grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#f2f1fb] dark:bg-surface-soft text-ink";
 
 export default function IndustryFlow({ industries }: { industries: IndustryLink[] }) {
   const { active, setActive, hold } = useCycle(industries.length, 3200);
@@ -56,7 +56,7 @@ export default function IndustryFlow({ industries }: { industries: IndustryLink[
         .flow-in { animation: flow-in .45s ease-out both }
         @media (prefers-reduced-motion: reduce) { .flow-dots, .flow-in { animation: none } }
       `}</style>
-      <div className="rounded-[28px] bg-white py-14 sm:rounded-[32px] lg:py-20">
+      <div className="rounded-[28px] bg-card py-14 sm:rounded-[32px] lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <SectionEyebrow className="mx-auto">How it connects</SectionEyebrow>
@@ -74,7 +74,7 @@ export default function IndustryFlow({ industries }: { industries: IndustryLink[
                   type="button"
                   aria-pressed={i === active}
                   onClick={() => setActive(i)}
-                  className={`rounded-full border px-3.5 py-1.5 font-urbanist text-[13px] font-medium transition-colors ${i === active ? "border-[#0b0f19] bg-[#0b0f19] text-white" : "border-[#0b0f19]/10 text-ink-dim hover:border-[#0b0f19]/30 hover:text-ink"}`}
+                  className={`rounded-full border px-3.5 py-1.5 font-urbanist text-[13px] font-medium transition-colors ${i === active ? "border-fg bg-fg text-on-fg" : "border-fg/10 text-ink-dim hover:border-fg/30 hover:text-ink"}`}
                 >
                   {x.label}
                 </button>
@@ -96,7 +96,7 @@ export default function IndustryFlow({ industries }: { industries: IndustryLink[
               </ul>
               <Wires side="in" />
               <div className="flex flex-col items-center py-2 text-center">
-                <span aria-hidden className="grid h-28 w-28 place-items-center rounded-full border border-[#6557e8]/20 bg-white shadow-[0_0_0_12px_rgba(101,87,232,0.06),0_24px_40px_-24px_rgba(97,95,255,0.6)]">
+                <span aria-hidden className="grid h-28 w-28 place-items-center rounded-full border border-[#6557e8]/20 bg-card shadow-[0_0_0_12px_rgba(101,87,232,0.06),0_24px_40px_-24px_rgba(97,95,255,0.6)]">
                   <MarkSvg premium id="flow-mark" className="h-16 w-16" />
                 </span>
                 <p className="mt-5 font-urbanist text-[15px] font-bold text-ink">CodeShaper</p>

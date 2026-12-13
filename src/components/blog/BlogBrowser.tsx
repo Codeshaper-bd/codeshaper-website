@@ -31,7 +31,7 @@ function LeadStory({ post }: { post: BlogPost }) {
   return (
     <Link
       href={`/blog/${post.slug}`}
-      className="group grid overflow-hidden rounded-[28px] border border-hairline-light bg-white p-2.5 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-[#0b0f19]/[0.12] hover:shadow-[0_28px_60px_-30px_rgba(11,15,25,0.35)] lg:grid-cols-12"
+      className="group grid overflow-hidden rounded-[28px] border border-hairline-light bg-card p-2.5 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-fg/[0.12] hover:shadow-[0_28px_60px_-30px_rgba(11,15,25,0.35)] lg:grid-cols-12"
     >
       <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-light-surface lg:col-span-7 lg:aspect-auto lg:min-h-[360px]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -41,7 +41,7 @@ function LeadStory({ post }: { post: BlogPost }) {
           decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink shadow-[0_2px_8px_-2px_rgba(11,15,25,0.2)] backdrop-blur-sm">
+        <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink shadow-[0_2px_8px_-2px_rgba(11,15,25,0.2)] backdrop-blur-sm">
           Latest
         </span>
         <ReadCount slug={post.slug} badge className="bottom-4! left-4!" />
@@ -54,7 +54,7 @@ function LeadStory({ post }: { post: BlogPost }) {
         <p className="mt-4 line-clamp-3 font-urbanist text-[15px] leading-relaxed text-ink-dim">{post.excerpt}</p>
         <span className="mt-auto flex items-center justify-between gap-4 pt-8 font-urbanist text-[13.5px] font-semibold text-ink">
           Read the article
-          <span className="grid h-10 w-10 place-items-center rounded-full border border-[#0b0f19]/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-[#0b0f19] group-hover:bg-[#0b0f19] group-hover:text-white">
+          <span className="grid h-10 w-10 place-items-center rounded-full border border-fg/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-fg group-hover:bg-fg group-hover:text-on-fg">
             <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
           </span>
         </span>
@@ -73,15 +73,15 @@ function Chip({ active, label, count, color, onClick }: { active: boolean; label
       style={active && color ? { backgroundColor: color, borderColor: color } : undefined}
       className={`inline-flex shrink-0 items-center gap-2 rounded-full border py-2 ${color ? "pl-3.5" : "pl-4"} pr-2 font-urbanist text-[13.5px] font-semibold transition-[background-color,border-color,color] duration-200 ${
         active
-          ? "border-[#0b0f19] bg-[#0b0f19] text-white"
-          : "border-hairline-light bg-white text-ink-dim hover:border-[#0b0f19]/[0.2] hover:text-ink"
+          ? "border-fg bg-fg text-on-fg"
+          : "border-hairline-light bg-card text-ink-dim hover:border-fg/[0.2] hover:text-ink"
       }`}
     >
       {color && <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: active ? "#fff" : color }} />}
       {label}
       <span
         className={`grid h-[22px] min-w-[22px] place-items-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
-          active ? "bg-white/15 text-white" : "bg-[#f3f2ef] text-ink-faint"
+          active ? "bg-white/15 text-white" : "bg-[#f3f2ef] dark:bg-surface-soft text-ink-faint"
         }`}
       >
         {count}
@@ -194,7 +194,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
               type="search"
               autoComplete="off"
               placeholder="Search: MVP, Shopify, RAG…"
-              className="h-12 w-full rounded-full border border-hairline-light bg-white pl-12 pr-11 font-urbanist text-[14.5px] text-ink shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[border-color,box-shadow] duration-200 placeholder:text-[#6b7183] hover:border-[#0b0f19]/[0.16] focus:border-[#0b0f19]/[0.3] focus:shadow-[0_0_0_4px_rgba(79,70,229,0.1)] focus-visible:outline-none! [&::-webkit-search-cancel-button]:hidden"
+              className="h-12 w-full rounded-full border border-hairline-light bg-card pl-12 pr-11 font-urbanist text-[14.5px] text-ink shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[border-color,box-shadow] duration-200 placeholder:text-[#6b7183] dark:placeholder:text-content-muted hover:border-fg/[0.16] focus:border-fg/[0.3] focus:shadow-[0_0_0_4px_rgba(79,70,229,0.1)] focus-visible:outline-none! [&::-webkit-search-cancel-button]:hidden"
             />
             {query && (
               <button
@@ -204,7 +204,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
                   setPage(1);
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ink-faint transition-colors hover:bg-[#f3f2ef] hover:text-ink"
+                className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-ink-faint transition-colors hover:bg-[#f3f2ef] dark:hover:bg-surface-soft hover:text-ink"
               >
                 <X size={14} strokeWidth={2} />
               </button>
@@ -224,7 +224,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
           ))}
         </div>
 
-        <div className="mt-6 flex min-h-[37px] items-center justify-between gap-4 border-t border-[#0b0f19]/[0.08] pt-4">
+        <div className="mt-6 flex min-h-[37px] items-center justify-between gap-4 border-t border-fg/[0.08] pt-4">
           <p aria-live="polite" className="font-urbanist text-[13.5px] text-ink-dim">
             {status}
           </p>
@@ -233,13 +233,13 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
             <button
               type="button"
               onClick={resetAll}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-urbanist text-[13px] font-semibold text-ink-dim transition-colors hover:bg-white hover:text-ink"
+              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-urbanist text-[13px] font-semibold text-ink-dim transition-colors hover:bg-card hover:text-ink"
             >
               <X size={13} strokeWidth={2} aria-hidden />
               Clear filters
             </button>
           )}
-          <div role="radiogroup" aria-label="Sort articles" className="flex rounded-full border border-hairline-light bg-white p-1">
+          <div role="radiogroup" aria-label="Sort articles" className="flex rounded-full border border-hairline-light bg-card p-1">
             {(["latest", "popular"] as const).map((k) => (
               <button
                 key={k}
@@ -251,7 +251,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
                   setPage(1);
                 }}
                 className={`rounded-full px-3.5 py-1.5 font-urbanist text-[12.5px] font-semibold transition-colors duration-200 ${
-                  sort === k ? "bg-[#0b0f19] text-white" : "text-ink-dim hover:text-ink"
+                  sort === k ? "bg-fg text-on-fg" : "text-ink-dim hover:text-ink"
                 }`}
               >
                 {k === "latest" ? "Latest" : "Most read"}
@@ -262,13 +262,13 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
         </div>
 
         {n === 0 ? (
-          <div className="mt-8 rounded-[24px] border border-dashed border-[#0b0f19]/[0.14] bg-white/60 px-6 py-16 text-center">
+          <div className="mt-8 rounded-[24px] border border-dashed border-fg/[0.14] bg-card/60 px-6 py-16 text-center">
             <p className="font-urbanist text-[15px] font-semibold text-ink">No articles match that yet.</p>
             <p className="mt-1.5 font-urbanist text-[13.5px] text-ink-dim">Try another word, or browse every topic.</p>
             <button
               type="button"
               onClick={resetAll}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-colors hover:bg-[#1f2433]"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
             >
               Show all articles
             </button>
@@ -299,7 +299,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
               onClick={() => goTo(Math.max(1, current - 1))}
               disabled={current === 1}
               aria-label="Previous page"
-              className="grid h-10 w-10 place-items-center rounded-full border border-hairline-light bg-white text-ink-dim transition-colors hover:border-[#0b0f19]/[0.2] hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+              className="grid h-10 w-10 place-items-center rounded-full border border-hairline-light bg-card text-ink-dim transition-colors hover:border-fg/[0.2] hover:text-ink disabled:pointer-events-none disabled:opacity-35"
             >
               <ChevronLeft size={16} strokeWidth={1.9} />
             </button>
@@ -310,7 +310,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
                 onClick={() => goTo(k)}
                 aria-current={k === current ? "page" : undefined}
                 className={`grid h-10 w-10 place-items-center rounded-full font-urbanist text-[13.5px] font-semibold tabular-nums transition-colors ${
-                  k === current ? "bg-[#0b0f19] text-white" : "text-ink-dim hover:bg-white hover:text-ink"
+                  k === current ? "bg-fg text-on-fg" : "text-ink-dim hover:bg-card hover:text-ink"
                 }`}
               >
                 {k}
@@ -321,7 +321,7 @@ export default function BlogBrowser({ posts }: { posts: BlogPost[] }) {
               onClick={() => goTo(Math.min(totalPages, current + 1))}
               disabled={current === totalPages}
               aria-label="Next page"
-              className="grid h-10 w-10 place-items-center rounded-full border border-hairline-light bg-white text-ink-dim transition-colors hover:border-[#0b0f19]/[0.2] hover:text-ink disabled:pointer-events-none disabled:opacity-35"
+              className="grid h-10 w-10 place-items-center rounded-full border border-hairline-light bg-card text-ink-dim transition-colors hover:border-fg/[0.2] hover:text-ink disabled:pointer-events-none disabled:opacity-35"
             >
               <ChevronRight size={16} strokeWidth={1.9} />
             </button>

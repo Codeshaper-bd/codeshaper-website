@@ -228,3 +228,37 @@ test("only the transcription route takes an upload, and speech answers must fit"
   const bad = setup(() => json({ speech: { audio: "x", mime: "text/html" } }));
   assert.equal((await bad.gateway("voice.speak", request("voice/speak", { body: { request_id: ID, part: 0 }, cookie: TOKEN }))).status, 502);
 });
+
+test("team words: checked often, on their own allowance, and only what fits comes through", async () => {
+  const { gateway, sent } = setup(() => json({ messages: [{ id: 7, text: "Hello from the team", at: "2026-11-26T10:01:00Z", author: "Ashikur Rahman", avatar: "https://cms.test/storage/avatars/a.jpg" }, { id: "x", text: "bad" }], taken_over: true }));
+  const r = await gateway("session.staffMessages", request("session/staff-messages/6", { method: "GET", cookie: TOKEN }), "6");
+  assert.equal(r.status, 200);
+  assert.equal(sent[0].url, "http://cms.internal:8090/api/ai/v1/session/staff-messages/6");
+  const body = await r.json();
+  assert.deepEqual([body.taken_over, body.messages.length, body.messages[0].id, body.messages[0].author, body.messages[0].avatar], [true, 1, 7, "Ashikur Rahman", "https://cms.test/storage/avatars/a.jpg"]);
+  const none = setup(() => json({ messages: [], taken_over: "yes" }));
+  assert.equal((await none.gateway("session.staffMessages", request("session/staff-messages/0", { method: "GET", cookie: TOKEN }), "0")).status, 502);
+  assert.equal(none.sent.length, 1);
+});
+
+test("a staff cursor that is not a number is refused here, never passed on", async () => {
+  const { gateway, sent } = setup();
+  assert.equal((await gateway("session.staffMessages", request("session/staff-messages/abc", { method: "GET", cookie: TOKEN }), "abc")).status, 404);
+  assert.equal(sent.length, 0);
+});
+
+test("a team answer keeps its mark through the whole check", async () => {
+  const { gateway } = setup(() => json(answer({ text: "Thanks — a member of our team has this conversation and will reply here directly.", team: true })));
+  const body = await (await gateway("messages.send", send())).json();
+  assert.equal(body.team, true);
+});
+
+test("the team's writing comes through the staff check, and the visitor's own ping is signed like the rest", async () => {
+  const { gateway, sent } = setup((url) => (String(url).includes("staff-messages") ? json({ messages: [], taken_over: false, staff_typing: true, staff_author: "Ashikur Rahman", staff_avatar: null }) : json({ ok: true })));
+  const feed = await (await gateway("session.staffMessages", request("session/staff-messages/0", { method: "GET", cookie: TOKEN }), "0")).json();
+  assert.deepEqual([feed.staff_typing, feed.staff_author, feed.staff_avatar], [true, "Ashikur Rahman", null]);
+  const ping = await gateway("session.typing", request("session/typing", { cookie: TOKEN }));
+  assert.equal(ping.status, 200);
+  assert.equal(sent.at(-1).url, "http://cms.internal:8090/api/ai/v1/session/typing");
+  assert.equal(sent.at(-1).init.method, "POST");
+});

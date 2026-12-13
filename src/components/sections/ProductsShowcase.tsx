@@ -51,7 +51,7 @@ export default function ProductsShowcase({ copy }: { copy?: CopyOf<"products"> }
                 </div>
                 <Link
                   href="/products"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
                 >
                   {c.button}
                   <ArrowRight size={14} strokeWidth={1.9} aria-hidden />

@@ -40,7 +40,9 @@ import digits from "./digits.typeface.json";
 export type GlassTen = { dispose: () => void; ok?: boolean };
 
 type Anchor = { x: number; y: number; height: number };
-type Options = { canvas: HTMLCanvasElement; value: string; image: string; anchor: () => Anchor; reducedMotion: boolean; dragTarget?: HTMLElement | null };
+type Options = { canvas: HTMLCanvasElement; value: string; image: string; anchor: () => Anchor; reducedMotion: boolean; dragTarget?: HTMLElement | null; dark?: boolean };
+/** --color-card in the dark theme (globals.css) */
+const DARK_CARD = "#171624";
 
 /** Studio light for reflections: a soft white room with pastel light panels. */
 function studio() {
@@ -66,26 +68,36 @@ function studio() {
   return scene;
 }
 
-/** The section's soft wash, plus a pool of colour light where the numeral sits. */
-function paintBackdrop(w: number, h: number, a: Anchor) {
+/**
+ * The section's soft wash, plus a pool of colour light where the numeral sits.
+ * Dark theme (owner, 12 Dec 2026): the card colour underneath, the wash at a
+ * third of its strength and the light behind the glass at about half, so the
+ * glass still has colour to bend without a glow on the dark card.
+ */
+function paintBackdrop(w: number, h: number, a: Anchor, dark = false) {
   const c = document.createElement("canvas");
   c.width = Math.max(2, Math.round(w));
   c.height = Math.max(2, Math.round(h));
   const g = c.getContext("2d")!;
-  g.fillStyle = "#ffffff";
+  g.fillStyle = dark ? DARK_CARD : "#ffffff";
   g.fillRect(0, 0, c.width, c.height);
+  let strength = 1;
   const blob = (x: number, y: number, r: number, color: string) => {
+    const [, rgb, alpha] = color.match(/^rgba\((\d+,\d+,\d+),([\d.]+)\)$/)!;
     const grad = g.createRadialGradient(x, y, 0, x, y, r);
-    grad.addColorStop(0, color);
-    grad.addColorStop(1, "rgba(255,255,255,0)");
+    grad.addColorStop(0, `rgba(${rgb},${Number(alpha) * strength})`);
+    // light: fades to clear white, as before; dark: to clear of its own colour (no grey fringe on the dark card)
+    grad.addColorStop(1, dark ? `rgba(${rgb},0)` : "rgba(255,255,255,0)");
     g.fillStyle = grad;
     g.fillRect(0, 0, c.width, c.height);
   };
   // the section wash (same as the CSS fallback)
+  strength = dark ? 0.3 : 1;
   blob(0, 0, c.width * 0.7, "rgba(199,192,255,0.38)");
   blob(c.width, c.height * 0.2, c.width * 0.55, "rgba(186,214,255,0.32)");
   blob(c.width * 0.7, c.height * 1.1, c.width * 0.6, "rgba(255,214,196,0.32)");
   // the light behind the glass: lavender core, sky to the upper right, peach to the lower left
+  strength = dark ? 0.55 : 1;
   const cx = a.x * c.width;
   const cy = a.y * c.height;
   const r = a.height * c.height;
@@ -117,7 +129,7 @@ function coverUVs(geo: BufferGeometry, imageAspect: number) {
   uv.needsUpdate = true;
 }
 
-export function createGlassTen({ canvas, value, image, anchor, reducedMotion, dragTarget }: Options): GlassTen {
+export function createGlassTen({ canvas, value, image, anchor, reducedMotion, dragTarget, dark = false }: Options): GlassTen {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
@@ -130,7 +142,7 @@ export function createGlassTen({ canvas, value, image, anchor, reducedMotion, dr
   renderer.toneMappingExposure = 1.1;
 
   const scene = new Scene();
-  scene.background = new Color("#ffffff");
+  scene.background = new Color(dark ? DARK_CARD : "#ffffff");
   const pmrem = new PMREMGenerator(renderer);
   const envScene = studio();
   const env = pmrem.fromScene(envScene, 0.02).texture;
@@ -186,7 +198,7 @@ export function createGlassTen({ canvas, value, image, anchor, reducedMotion, dr
     backdrop.scale.set(atBack * camera.aspect, atBack, 1);
     const a = anchor();
     backdropMat.map?.dispose();
-    backdropMat.map = paintBackdrop(w, h, a);
+    backdropMat.map = paintBackdrop(w, h, a, dark);
     backdropMat.needsUpdate = true;
     viewH = 2 * Math.tan(fov / 2) * camera.position.z;
     const viewW = viewH * camera.aspect;

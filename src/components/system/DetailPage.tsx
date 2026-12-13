@@ -44,7 +44,7 @@ export default function DetailPage({
   return (
     <>
       {hero ?? (
-      <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] sm:rounded-b-[32px] bg-canvas pb-16 pt-32 lg:pb-20 lg:pt-36">
         <HeroBackdrop />
         <div className="mx-auto max-w-7xl px-6 lg:px-10 [&>*]:max-w-3xl">
@@ -73,7 +73,7 @@ export default function DetailPage({
 
           <Link
             href="/contact"
-            className="mt-10 inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-3 font-urbanist text-sm font-semibold text-white transition-colors hover:bg-[#1f2433]"
+            className="mt-10 inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 font-urbanist text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover"
           >
             {ctaLabel}
             <ArrowRight size={15} strokeWidth={1.75} />
@@ -97,7 +97,7 @@ export default function DetailPage({
                 <Link
                   key={r.href}
                   href={r.href}
-                  className="group flex items-start gap-3 rounded-[18px] border border-[#0b0f19]/[0.07] bg-white p-5 shadow-[0_1px_2px_rgba(11,15,25,0.03)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-[#0b0f19]/[0.12] hover:shadow-[0_18px_40px_-28px_rgba(11,15,25,0.35)]"
+                  className="group flex items-start gap-3 rounded-[18px] border border-fg/[0.07] bg-card p-5 shadow-[0_1px_2px_rgba(11,15,25,0.03)] transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-fg/[0.12] hover:shadow-[0_18px_40px_-28px_rgba(11,15,25,0.35)]"
                 >
                   <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline text-ink-dim">
                     <Icon name={r.icon} size={15} />

@@ -79,7 +79,7 @@ export default function EngagementQuiz({ id }: { id: string }) {
                         aria-pressed={selected}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 font-urbanist text-[13px] font-medium transition-colors duration-200 ${
                           selected
-                            ? "border-aurora-violet bg-aurora-violet text-white"
+                            ? "border-aurora-violet bg-aurora-violet text-white dark:text-on-fg"
                             : "border-hairline-light text-ink-dim hover:border-aurora-violet/50 hover:text-ink"
                         }`}
                       >

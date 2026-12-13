@@ -1,0 +1,74 @@
+/* Services bento on /services. Each scene builds up once and stays complete
+   (owner, 10 Dec 2026: no fading loop); only small accents keep moving.
+   --d is a step's place in its scene. */
+
+/* type and colours measured from the reference; white cards in light, its navy in dark */
+.root,
+.root :global(.font-urbanist) { font-family: var(--font-grid-body), ui-sans-serif, system-ui, sans-serif; }
+.root.root :is(h2, h3),
+.root.root :is(h2, h3) *,
+.root .display { font-family: var(--font-grid-display), ui-sans-serif, system-ui, sans-serif !important; }
+
+:global([data-theme="dark"]) .root {
+  --color-card: #151429;
+  --color-surface-soft: #1b1a33;
+  --color-ink: #f2f1fa;
+  --color-ink-dim: #c5c3dd;
+  --color-ink-faint: #8d8aae;
+  --color-fg: #f2f1fa;
+  --color-fg-hover: #ffffff;
+  --color-on-fg: #12111f;
+  --line: #27264a;
+}
+/* the navy ground is the homepage's only; /services keeps the page background */
+:global([data-theme="dark"]) .root.framed { --color-light-surface: #0c0b1c; }
+.root { --line: rgb(11 15 25 / 0.08); }
+
+/* card: the accent glows up from one edge (--glow says where) */
+.card { border-color: var(--line); }
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(var(--glow-size, 75% 55%) at var(--glow, 75% 108%), color-mix(in srgb, var(--accent) var(--glow-mix, 24%), transparent), transparent 100%);
+  transition: filter 400ms;
+}
+.card:hover::before { filter: saturate(1.4) brightness(1.08); }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+.tinted { background: color-mix(in srgb, var(--accent) 5%, var(--color-card)); border-color: color-mix(in srgb, var(--accent) 22%, transparent); }
+
+.card[data-play="off"] *,
+.card[data-play="off"] *::after { animation-play-state: paused !important; }
+
+.dots i { width: 5px; height: 5px; border-radius: 9999px; background: currentColor; animation: dot 0.7s ease-in-out infinite; }
+.dots i:nth-child(2) { animation-delay: 0.12s; }
+.dots i:nth-child(3) { animation-delay: 0.24s; }
+@keyframes dot { 50% { transform: translateY(-3px); opacity: 0.4; } }
+
+.live { animation: live 1.8s ease-in-out infinite; }
+@keyframes live { 50% { opacity: 0.35; } }
+
+/* one pass of light down the review while it scans */
+.scan { animation: scan 2s ease-in-out infinite; }
+@keyframes scan { 0% { top: 0; opacity: 0; } 15%, 80% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+
+/* system diagram */
+.flow { animation: flow 1.4s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+.float { animation: float 5s ease-in-out var(--d, 0s) infinite alternate; }
+@keyframes float { to { translate: 0 -5px; } }
+.hub::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--accent);
+  animation: ring 2.4s ease-out infinite;
+}
+@keyframes ring { from { opacity: 0.8; } to { transform: scale(1.8); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .card *, .card *::after { animation: none !important; }
+  .scan { display: none; }
+}

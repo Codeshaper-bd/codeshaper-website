@@ -30,12 +30,12 @@ export function BadgeVisual({ kind }: { kind: Kind }) {
     // the official Clutch award artwork supplied by the owner
     return <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={60} height={64} style={{ width: 30, height: 32 }} className="shrink-0 object-contain" />;
   const icon =
-    kind === "openai" ? <RiOpenaiFill size={16} className="text-[#0b0f19]" aria-hidden />
+    kind === "openai" ? <RiOpenaiFill size={16} className="text-fg" aria-hidden />
     : kind === "google" ? <FcGoogle size={16} aria-hidden />
     : kind === "envato" ? <SiEnvato size={14} className="text-[#81b441]" aria-hidden />
     : kind === "upwork" ? <SiUpwork size={14} className="text-[#14a800]" aria-hidden />
     : <BadgeCheck size={15} strokeWidth={2} className="text-brand" aria-hidden />;
-  return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-white">{icon}</span>;
+  return <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-border bg-card">{icon}</span>;
 }
 
 export default function TrustBadge({ b }: { b: Badge }) {
@@ -60,7 +60,7 @@ export default function TrustBadge({ b }: { b: Badge }) {
       {proof && <ArrowUpRight size={15} strokeWidth={2} aria-hidden className="shrink-0 text-content-muted transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />}
     </>
   );
-  const cls = "group inline-flex items-center gap-2.5 rounded-full border border-border bg-white/80 py-1.5 pl-1.5 pr-4 shadow-[0_1px_2px_rgba(11,15,25,0.04)] backdrop-blur-sm";
+  const cls = "group inline-flex items-center gap-2.5 rounded-full border border-border bg-card/80 py-1.5 pl-1.5 pr-4 shadow-[0_1px_2px_rgba(11,15,25,0.04)] backdrop-blur-sm";
   return proof ? (
     <a
       href={b.href}
@@ -88,7 +88,7 @@ export function BadgeCard({ b }: { b: Badge }) {
   const kind = kindOf(b);
   const proof = b.href?.startsWith("https://");
   const Icon = { openai: RiOpenaiFill, google: FcGoogle, envato: SiEnvato, upwork: SiUpwork, other: BadgeCheck, clutch: BadgeCheck }[kind];
-  const tint = { openai: "text-[#0b0f19]", google: "", envato: "text-[#81b441]", upwork: "text-[#14a800]", other: "text-brand", clutch: "" }[kind];
+  const tint = { openai: "text-fg", google: "", envato: "text-[#81b441]", upwork: "text-[#14a800]", other: "text-brand", clutch: "" }[kind];
   const line = b.text || SOURCE[kind];
   const inner = (
     <>
@@ -110,7 +110,7 @@ export function BadgeCard({ b }: { b: Badge }) {
       {line && <span className="mt-1.5 block font-urbanist text-[13px] leading-snug text-content-muted">{line}</span>}
     </>
   );
-  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-white px-3 py-6 text-center sm:px-5 sm:py-7";
+  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-card px-3 py-6 text-center sm:px-5 sm:py-7";
   return proof ? (
     <a
       href={b.href}

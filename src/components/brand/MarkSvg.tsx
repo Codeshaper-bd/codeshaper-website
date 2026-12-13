@@ -85,7 +85,7 @@ export default function MarkSvg({
         // gloss: a thin bright edge on the ring's outer upper-left
         <path d={RING} strokeWidth="12" strokeLinejoin="round" stroke={`url(#${id}-gloss)`} mask={`url(#${id})`} opacity="0.55" />
       )}
-      {pearls && <path d={RING} strokeWidth="12" strokeLinejoin="round" stroke={`url(#${id}-nacre)`} mask={`url(#${id})`} />}
+      {pearls && <path className="mark-nacre" d={RING} strokeWidth="12" strokeLinejoin="round" stroke={`url(#${id}-nacre)`} mask={`url(#${id})`} />}
       {pearls &&
         PEARLS.map(([cx, cy, r], i) => (
           <g key={i} className="mark-pearl" style={{ animationDelay: `${i * -1.7}s` }}>

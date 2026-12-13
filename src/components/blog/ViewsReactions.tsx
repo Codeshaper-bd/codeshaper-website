@@ -56,7 +56,7 @@ export default function ViewsReactions({ slug }: { slug: string }) {
               onClick={() => react(r.id)}
               aria-pressed={active}
               className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2 font-urbanist text-[13px] font-semibold transition-[background-color,border-color,color,transform] duration-200 active:scale-95 ${
-                active ? "cursor-default border-[#4f46e5]/40 bg-[#eef0ff] text-[#4f46e5]" : "border-hairline-light bg-white text-ink-dim hover:-translate-y-0.5 hover:border-[#0b0f19]/[0.2] hover:text-ink"
+                active ? "cursor-default border-[#4f46e5]/40 bg-[#eef0ff] dark:bg-surface-soft text-brand-text" : "border-hairline-light bg-card text-ink-dim hover:-translate-y-0.5 hover:border-fg/[0.2] hover:text-ink"
               }`}
             >
               <Icon

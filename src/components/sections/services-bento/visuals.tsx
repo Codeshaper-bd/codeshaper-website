@@ -20,9 +20,9 @@ import { Bot, Check, Database, FileText, Building2, Users, Sparkles, MousePointe
  * not claims about Codeshaper's results.
  */
 
-const LABEL = "text-[11px] font-medium text-[#5d6274]";
-const TEXT = "text-[12px] leading-snug text-[#272b3d]";
-const TITLE = "text-[13px] font-semibold text-[#272b3d]";
+const LABEL = "text-[11px] font-medium text-[#5d6274] dark:text-content-muted";
+const TEXT = "text-[12px] leading-snug text-fg-2";
+const TITLE = "text-[13px] font-semibold text-fg-2";
 
 /**
  * A step in a scene: appears once, in order, and stays. `d` is its place in the
@@ -35,7 +35,7 @@ const at = (d: number, cycle = 9): CSSProperties => ({ "--d": `${d}s`, "--cyc": 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
     <div
-      className={`rounded-[14px] border border-[#0b0f19]/[0.07] bg-white shadow-[0_1px_2px_rgba(11,15,25,0.04),0_18px_40px_-18px_rgba(11,15,25,0.28)] ${className}`}
+      className={`rounded-[14px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.04),0_18px_40px_-18px_rgba(11,15,25,0.28)] ${className}`}
     >
       {children}
     </div>
@@ -44,10 +44,10 @@ export function Panel({ children, className = "" }: { children: ReactNode; class
 
 export function WindowBar({ label }: { label: string }) {
   return (
-    <div className="flex items-center gap-1.5 border-b border-[#0b0f19]/[0.06] px-3.5 py-2.5">
-      <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />
-      <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />
-      <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />
+    <div className="flex items-center gap-1.5 border-b border-fg/[0.06] px-3.5 py-2.5">
+      <span className="h-1.5 w-1.5 rounded-full bg-fg/15" />
+      <span className="h-1.5 w-1.5 rounded-full bg-fg/15" />
+      <span className="h-1.5 w-1.5 rounded-full bg-fg/15" />
       <span className={`ml-2 truncate ${LABEL}`}>{label}</span>
     </div>
   );
@@ -68,15 +68,15 @@ export function AgentsVisual() {
       <Panel className="absolute left-[4%] top-[4%] hidden w-[300px] sm:block lg:left-[7%]">
         <WindowBar label="Support inbox" />
         <div className="space-y-2.5 p-3.5">
-          <div className={`sv-step max-w-[86%] rounded-[12px] rounded-tl-[4px] bg-[#f2f3f6] px-3 py-2 ${TEXT}`} style={step(0.2)}>
+          <div className={`sv-step max-w-[86%] rounded-[12px] rounded-tl-[4px] bg-[#f2f3f6] dark:bg-surface-soft px-3 py-2 ${TEXT}`} style={step(0.2)}>
             My order #4821 arrived damaged. Can I get a refund?
           </div>
           <div className="relative min-h-[52px]">
             {/* typing, then the reply */}
-            <span className="sv-typing sv-blip absolute right-0 top-0 flex gap-1 rounded-[12px] rounded-tr-[4px] bg-[#efeaff] px-3 py-2.5" >
+            <span className="sv-typing sv-blip absolute right-0 top-0 flex gap-1 rounded-[12px] rounded-tr-[4px] bg-[#efeaff] dark:bg-surface-soft px-3 py-2.5" >
               <i /> <i /> <i />
             </span>
-            <div className={`sv-step ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] bg-[#efeaff] px-3 py-2 text-[12px] leading-snug text-[#2a2470]`} style={step(2.1)}>
+            <div className={`sv-step ml-auto max-w-[88%] rounded-[12px] rounded-tr-[4px] bg-[#efeaff] dark:bg-surface-soft px-3 py-2 text-[12px] leading-snug text-[#2a2470] dark:text-fg`} style={step(2.1)}>
               Sorry about that! A $48.00 refund is ready and a teammate is approving it now.
             </div>
           </div>
@@ -87,19 +87,19 @@ export function AgentsVisual() {
       </Panel>
 
       <Panel className="absolute bottom-[-18px] left-1/2 w-[min(310px,88%)] -translate-x-1/2 sm:left-auto sm:right-[4%] sm:translate-x-0 lg:right-[7%]">
-        <div className="flex items-center gap-2 border-b border-[#0b0f19]/[0.06] px-3.5 py-2.5">
+        <div className="flex items-center gap-2 border-b border-fg/[0.06] px-3.5 py-2.5">
           <span className="grid h-6 w-6 place-items-center rounded-md bg-[#1d2130] text-white">
             <Bot size={13} strokeWidth={2} />
           </span>
           <span className={TITLE}>Refund agent</span>
-          <span className="ml-auto flex items-center gap-1.5 text-[11px] font-medium text-[#15803d]">
+          <span className="ml-auto flex items-center gap-1.5 text-[11px] font-medium text-[#15803d] dark:text-[#3e965f]">
             <span className="sv-live relative h-1.5 w-1.5 rounded-full bg-[#22c55e]" /> Live
           </span>
         </div>
         <ul className="space-y-2 px-3.5 py-3">
           {steps.map((s, i) => (
             <li key={s.label} className={`sv-step flex items-center gap-2 ${TEXT}`} style={step(2.9 + i * 0.55)}>
-              <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#dcfce7] text-[#15803d]">
+              <span className="grid h-4 w-4 shrink-0 place-items-center rounded-full bg-[#dcfce7] dark:bg-[#dcfce7]/12 text-[#15803d] dark:text-[#3e965f]">
                 <Check size={10} strokeWidth={3} />
               </span>
               {s.label}
@@ -107,8 +107,8 @@ export function AgentsVisual() {
             </li>
           ))}
         </ul>
-        <div className="sv-step mx-3.5 mb-4 rounded-[10px] border border-[#f5b85b]/50 bg-[#fff8eb] p-3" style={step(4.7)}>
-          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#7a4a06]">
+        <div className="sv-step mx-3.5 mb-4 rounded-[10px] border border-[#f5b85b]/50 dark:border-[#f5b85b]/25 bg-[#fff8eb] dark:bg-surface-soft p-3" style={step(4.7)}>
+          <p className="flex items-center gap-1.5 text-[12px] font-semibold text-[#7a4a06] dark:text-[#a28051]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#f59e0b]" />
             Refund $48.00 needs approval
           </p>
@@ -116,7 +116,7 @@ export function AgentsVisual() {
             <span className="sv-press rounded-md bg-[#1d2130] px-3 py-1 text-[11px] font-semibold text-white" style={at(5.6)}>
               Approve
             </span>
-            <span className="rounded-md border border-[#0b0f19]/10 bg-white px-3 py-1 text-[11px] font-semibold text-[#3f4657]">Edit</span>
+            <span className="rounded-md border border-fg/10 bg-card px-3 py-1 text-[11px] font-semibold text-[#3f4657] dark:text-content-muted">Edit</span>
           </div>
         </div>
       </Panel>
@@ -134,25 +134,25 @@ export function SoftwareVisual() {
       <Burst />
       <Panel className="relative w-full max-w-[300px] p-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#efeaff] text-[#5b4fd6]">
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#efeaff] dark:bg-surface-soft text-[#5b4fd6] dark:text-[#847be0]">
             <Sparkles size={15} />
           </span>
           <div>
             <p className={TITLE}>Pro plan</p>
             <p className={LABEL}>Billed monthly, 24 seats</p>
           </div>
-          <span className="ml-auto rounded-full bg-[#dcfce7] px-2 py-0.5 text-[11px] font-semibold text-[#15803d]">Active</span>
+          <span className="ml-auto rounded-full bg-[#dcfce7] dark:bg-[#dcfce7]/12 px-2 py-0.5 text-[11px] font-semibold text-[#15803d] dark:text-[#3e965f]">Active</span>
         </div>
         <p className={`mt-3 ${LABEL}`}>AI credits this month</p>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#eef0f4]">
+        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-[#eef0f4] dark:bg-surface-soft">
           <div className="sv-fill h-full w-[68%] rounded-full bg-[linear-gradient(90deg,#4f6bff,#c08aff,#ff8fbf)]" />
         </div>
       </Panel>
       <Panel className="relative mb-[-18px] w-full max-w-[300px] p-3.5 pb-6">
         <p className={LABEL}>Active users, last 30 days</p>
         <p className="mt-1 flex items-baseline gap-2">
-          <span className="text-[20px] font-semibold tabular-nums tracking-tight text-[#272b3d]">12,480</span>
-          <span className="text-[11px] font-semibold text-[#15803d]">+18.4%</span>
+          <span className="text-[20px] font-semibold tabular-nums tracking-tight text-fg-2">12,480</span>
+          <span className="text-[11px] font-semibold text-[#15803d] dark:text-[#3e965f]">+18.4%</span>
         </p>
         <div className="mt-3 flex h-[64px] items-end gap-[3px]">
           {BARS.map((h, i) => (
@@ -195,16 +195,16 @@ export function IntegrationVisual() {
             />
           ))}
         </svg>
-        <div className="absolute left-1/2 top-[44%] grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[14px] bg-[#0b0f19] text-white shadow-[0_10px_24px_-8px_rgba(11,15,25,0.5)] ring-4 ring-white/70">
+        <div className="absolute left-1/2 top-[44%] grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[14px] bg-fg text-on-fg shadow-[0_10px_24px_-8px_rgba(11,15,25,0.5)] ring-4 ring-card/70">
           <Sparkles size={20} />
         </div>
         {NODES.map((n) => (
           <span
             key={n.label}
-            className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#0b0f19]/[0.07] bg-white py-1 pl-1 pr-2.5 text-[10.5px] font-semibold text-[#1f2433] shadow-[0_6px_16px_-8px_rgba(11,15,25,0.3)]"
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-fg/[0.07] bg-card py-1 pl-1 pr-2.5 text-[10.5px] font-semibold text-[#1f2433] dark:text-fg shadow-[0_6px_16px_-8px_rgba(11,15,25,0.3)]"
             style={{ left: `${n.x}%`, top: `${n.y}%` }}
           >
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#eef3fd] text-[#1b78cc]">
+            <span className="grid h-5 w-5 place-items-center rounded-full bg-[#eef3fd] dark:bg-surface-soft text-[#1b78cc] dark:text-[#3d8cd4]">
               <n.icon size={11} />
             </span>
             {n.label}
@@ -212,13 +212,13 @@ export function IntegrationVisual() {
         ))}
       </div>
       <Panel className="absolute inset-x-3 bottom-[-18px] p-3 pb-6">
-        <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#6b7180]">
+        <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#6b7180] dark:text-content-muted">
           <Lock size={10} /> Private model · answers from your data
         </div>
-        <p className="mt-1.5 text-[11px] leading-snug text-[#1f2433]">Refunds over $500 need a manager sign-off within 24 hours.</p>
+        <p className="mt-1.5 text-[11px] leading-snug text-[#1f2433] dark:text-fg">Refunds over $500 need a manager sign-off within 24 hours.</p>
         <div className="mt-2 flex flex-wrap gap-1">
           {["Refund policy.pdf", "CRM · Case 1182"].map((s, i) => (
-            <span key={s} className="rounded-md bg-[#eef3fd] px-1.5 py-0.5 text-[9.5px] font-medium text-[#1b5fa8]">
+            <span key={s} className="rounded-md bg-[#eef3fd] dark:bg-surface-soft px-1.5 py-0.5 text-[9.5px] font-medium text-[#1b5fa8] dark:text-[#5a8bc0]">
               [{i + 1}] {s}
             </span>
           ))}
@@ -234,15 +234,15 @@ export function DesignVisual() {
   return (
     <div className="relative grid h-full w-full place-items-center">
       <PerspectiveGrid />
-      <div className="relative w-[220px] -rotate-[7deg] rounded-[24px] border border-white/70 bg-white/90 p-2 shadow-[0_30px_60px_-24px_rgba(90,40,120,0.45)]">
-        <div className="rounded-[18px] bg-white p-4">
+      <div className="relative w-[220px] -rotate-[7deg] rounded-[24px] border border-card/70 bg-card/90 p-2 shadow-[0_30px_60px_-24px_rgba(90,40,120,0.45)]">
+        <div className="rounded-[18px] bg-card p-4">
           <p className={`uppercase tracking-[0.1em] ${LABEL}`}>Step 2 of 3</p>
-          <p className="mt-1 text-[15px] font-semibold leading-tight text-[#272b3d]">Set up your workspace</p>
-          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-[#f1eef8]">
+          <p className="mt-1 text-[15px] font-semibold leading-tight text-fg-2">Set up your workspace</p>
+          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-[#f1eef8] dark:bg-surface-soft">
             <div className="sv-fill h-full w-2/3 rounded-full bg-[#e96aa8]" />
           </div>
           <p className={`mt-3.5 ${LABEL}`}>Workspace name</p>
-          <div className="mt-1 flex h-8 items-center rounded-lg border border-[#e96aa8]/60 px-2.5 text-[12px] text-[#272b3d] shadow-[0_0_0_3px_rgba(233,106,168,0.14)]">
+          <div className="mt-1 flex h-8 items-center rounded-lg border border-[#e96aa8]/60 px-2.5 text-[12px] text-fg-2 shadow-[0_0_0_3px_rgba(233,106,168,0.14)]">
             Northwind<span className="ml-px h-3.5 w-px animate-pulse bg-[#272b3d]" />
           </div>
           <div className="relative mt-3.5">
@@ -253,7 +253,7 @@ export function DesignVisual() {
             <div className="sv-step pointer-events-none absolute -inset-1" style={step(3.1)}>
               <span className="absolute inset-0 rounded-[10px] border border-[#5b8cff]" />
               {["-left-[4px] -top-[4px]", "-right-[4px] -top-[4px]", "-bottom-[4px] -left-[4px]", "-bottom-[4px] -right-[4px]"].map((p) => (
-                <span key={p} className={`absolute h-[7px] w-[7px] border border-[#5b8cff] bg-white ${p}`} />
+                <span key={p} className={`absolute h-[7px] w-[7px] border border-[#5b8cff] bg-card ${p}`} />
               ))}
               <span className="absolute -bottom-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-[#2f62d9] px-1.5 py-0.5 text-[11px] font-semibold text-white">
                 Button / Primary
@@ -264,7 +264,7 @@ export function DesignVisual() {
             {["#272b3d", "#e96aa8", "#ffa98a", "#c08aff", "#f1eef8"].map((c) => (
               <span key={c} className="h-4 w-4 rounded-full border border-black/5" style={{ background: c }} />
             ))}
-            <span className="ml-auto text-[13px] font-semibold text-[#272b3d]">Aa</span>
+            <span className="ml-auto text-[13px] font-semibold text-fg-2">Aa</span>
           </div>
         </div>
       </div>
@@ -287,22 +287,22 @@ export function WebVisual() {
     <div className="relative h-full w-full">
       <Contours />
       <Panel className="absolute bottom-[-18px] left-1/2 w-[min(310px,90%)] -translate-x-1/2 overflow-hidden">
-        <div className="flex items-center gap-2 border-b border-[#0b0f19]/[0.06] px-3 py-2">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />
-          <span className="h-1.5 w-1.5 rounded-full bg-[#0b0f19]/15" />
-          <span className={`flex-1 truncate rounded-md bg-[#f2f3f6] px-2 py-0.5 text-center ${LABEL}`}>yourstore.com</span>
+        <div className="flex items-center gap-2 border-b border-fg/[0.06] px-3 py-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-fg/15" />
+          <span className="h-1.5 w-1.5 rounded-full bg-fg/15" />
+          <span className={`flex-1 truncate rounded-md bg-[#f2f3f6] dark:bg-surface-soft px-2 py-0.5 text-center ${LABEL}`}>yourstore.com</span>
         </div>
         <div className="p-3 pb-7">
           <div className="sv-flow-bg rounded-lg bg-[linear-gradient(120deg,#ffe3ba,#ffc4a8_30%,#f7b2d4_55%,#c9b8ff_80%,#ffe3ba)] p-3">
-            <p className="text-[13px] font-semibold leading-tight text-[#3d1f0d]">Summer collection</p>
+            <p className="text-[13px] font-semibold leading-tight text-[#3d1f0d] dark:text-fg">Summer collection</p>
             <span className="mt-2 inline-block rounded-md bg-[#1d2130] px-2.5 py-1 text-[11px] font-semibold text-white">Shop now</span>
           </div>
           <div className="mt-2 grid grid-cols-3 gap-1.5">
             {["#f6efe6", "#eef1f6", "#f7ebef"].map((bg, i) => (
               <div key={bg} className="rounded-md p-1.5" style={{ background: bg }}>
-                <div className="h-8 rounded bg-white/70" />
-                <div className="mt-1 h-1 w-3/4 rounded-full bg-[#0b0f19]/15" />
-                <p className="mt-1 text-[11px] font-semibold tabular-nums text-[#272b3d]">${[48, 64, 32][i]}</p>
+                <div className="h-8 rounded bg-card/70" />
+                <div className="mt-1 h-1 w-3/4 rounded-full bg-fg/15" />
+                <p className="mt-1 text-[11px] font-semibold tabular-nums text-fg-2">${[48, 64, 32][i]}</p>
               </div>
             ))}
           </div>
@@ -327,7 +327,7 @@ export function WebVisual() {
               style={{ "--c": c, "--off": c * (1 - score / 100) } as CSSProperties}
             />
           </svg>
-          <span className="text-[13px] font-bold tabular-nums text-[#15803d]">{score}</span>
+          <span className="text-[13px] font-bold tabular-nums text-[#15803d] dark:text-[#3e965f]">{score}</span>
         </span>
         <span>
           <span className={`block ${TITLE}`}>Performance</span>
@@ -340,10 +340,10 @@ export function WebVisual() {
           <Search size={11} /> AI search answer
         </p>
         <div className="mt-2 space-y-1.5">
-          <div className="sv-type h-1 w-full rounded-full bg-[#0b0f19]/10" style={step(0.4)} />
-          <div className="sv-type h-1 w-4/5 rounded-full bg-[#0b0f19]/10" style={step(1)} />
+          <div className="sv-type h-1 w-full rounded-full bg-fg/10" style={step(0.4)} />
+          <div className="sv-type h-1 w-4/5 rounded-full bg-fg/10" style={step(1)} />
         </div>
-        <span className="sv-step mt-2.5 inline-flex items-center gap-1 rounded-md bg-[#fff1e6] px-1.5 py-0.5 text-[11px] font-semibold text-[#b4500f]" style={step(1.7)}>
+        <span className="sv-step mt-2.5 inline-flex items-center gap-1 rounded-md bg-[#fff1e6] dark:bg-[#fff1e6]/12 px-1.5 py-0.5 text-[11px] font-semibold text-[#b4500f] dark:text-[#c3733f]" style={step(1.7)}>
           Source: yourstore.com
         </span>
       </Panel>

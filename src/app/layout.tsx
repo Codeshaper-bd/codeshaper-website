@@ -11,9 +11,10 @@ import { OFFICE_LIST } from "@/lib/offices";
 import JsonLd from "@/components/system/JsonLd";
 import AiHost from "@/components/ai-host/AiHost";
 import { bothFounders } from "@/lib/founders";
+import { THEME_SCRIPT } from "@/lib/themeScript";
 
 // development only: a production build renders nothing here
-const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1";
+const AI = process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway");
 
 /**
  * Typography — Urbanist, self-hosted through next/font/local so Next emits
@@ -144,7 +145,11 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${urbanist.variable} ${bodyFont.variable}`}>
+    // data-theme and color-scheme are set by THEME_SCRIPT before paint, so React must not fight them
+    <html lang="en" className={`${urbanist.variable} ${bodyFont.variable}`} data-theme="light" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       {/*
         suppressHydrationWarning is scoped to this element's own attributes
         only (not descendants) — it's the standard Next.js/React mitigation

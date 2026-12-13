@@ -164,3 +164,10 @@
   .stage { --reveal: 1; }
   .tile { opacity: 1; filter: none; }
 }
+
+/* dark theme (owner, 12 Dec 2026): the wall at night. The prints keep their
+   white frames (real photo prints); the room, the map and the warm light dim. */
+:global([data-theme="dark"]) .stage { background: linear-gradient(180deg, var(--color-card) 0%, var(--color-page) 100%); }
+:global([data-theme="dark"]) .heading { text-shadow: none; }
+:global([data-theme="dark"]) .light { opacity: .45; }
+:global([data-theme="dark"]) .backdrop { opacity: calc((.13 + .24 * var(--loose)) * .45); filter: saturate(.5) brightness(.8); }

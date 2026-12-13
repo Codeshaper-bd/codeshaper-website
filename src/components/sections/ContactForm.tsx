@@ -33,7 +33,7 @@ const BUDGET_OPTIONS: ListOption[] = BUDGETS.map((b) => ({ value: b, label: b })
 
 /** Same field as the homepage booking form: soft at rest, white with an indigo edge and halo on focus. */
 const inputCls =
-  "w-full rounded-control border border-[#0b0f19]/[0.12] bg-white px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8fa0] hover:border-[#0b0f19]/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
+  "w-full rounded-control border border-fg/[0.12] bg-card px-3.5 py-2.5 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#8a8fa0] hover:border-fg/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] focus-visible:outline-none!";
 // Stripe-like: a quiet medium-weight label close to its field
 const labelCls = "mb-1.5 block font-urbanist text-[13px] font-medium text-ink-mid";
 
@@ -100,7 +100,7 @@ export default function ContactForm({ bare = false, formId = "contact-form" }: {
   };
 
   return (
-    <div ref={cardRef} className={bare ? "" : "rounded-[28px] border border-[#0b0f19]/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] sm:p-8"}>
+    <div ref={cardRef} className={bare ? "" : "rounded-[28px] border border-fg/[0.07] bg-card p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] sm:p-8"}>
       {status === "success" ? (
         <div className="flex h-full min-h-72 flex-col items-center justify-center text-center">
           <p className="font-urbanist text-2xl font-bold text-ink">Thanks — got it.</p>
@@ -153,7 +153,7 @@ export default function ContactForm({ bare = false, formId = "contact-form" }: {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="mt-1 w-full rounded-full bg-[#0b0f19] px-7 py-3 font-urbanist text-[14px] font-semibold text-white transition-colors hover:bg-[#1f2433] disabled:opacity-60"
+              className="mt-1 w-full rounded-full bg-fg px-7 py-3 font-urbanist text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
             >
               {status === "submitting" ? "Sending…" : isProject ? "Start a project →" : "Send message →"}
             </button>

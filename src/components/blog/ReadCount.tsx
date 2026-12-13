@@ -32,7 +32,7 @@ export default function ReadCount({
     return (
       <span
         // owner, 24 Nov 2026: bottom-left, dark glass so it reads on any cover (busy or light)
-        className={`pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-[#0b0f19]/70 px-2.5 py-1 font-urbanist text-[12px] font-semibold tabular-nums text-white shadow-[0_4px_12px_-4px_rgba(11,15,25,0.5)] ring-1 ring-white/15 backdrop-blur-md ${className}`}
+        className={`pointer-events-none absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-fg/70 px-2.5 py-1 font-urbanist text-[12px] font-semibold tabular-nums text-on-fg shadow-[0_4px_12px_-4px_rgba(11,15,25,0.5)] ring-1 ring-card/15 backdrop-blur-md ${className}`}
       >
         <Eye size={13} strokeWidth={2} aria-hidden />
         {label}

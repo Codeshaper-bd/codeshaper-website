@@ -16,8 +16,8 @@ type Tone = { solid: string; tint: string; text: string; deep: string };
  *
  *  · Every photo gets the same light grade and an ink scrim from the
  *    bottom (with a breath of the industry's tone), so the set reads as
- *    one family. Photos: Unsplash (free licence, no attribution required),
- *    in /public/media/industries/<slug>.jpg.
+ *    one family. Photos supplied by the owner (10 Dec 2026),
+ *    in /public/media/industries/<slug>-home.jpg.
  *  · A frosted glass bar holds the icon tile, name and outcome. On mouse
  *    hover or keyboard focus the card lifts, the photo zooms slightly and
  *    the bar grows to show the summary and three systems.
@@ -31,7 +31,7 @@ type Industry = {
   summary: string;
   systems: string[];
   href: string;
-  /** photo file in /public/media/industries (without .jpg) */
+  /** photo file in /public/media/industries (without -home.jpg) */
   image: string;
   tone: Tone;
 };
@@ -175,7 +175,7 @@ const INDUSTRIES: Industry[] = [
 ];
 
 
-const imageOf = (ind: Industry) => `/media/industries/${ind.image}.jpg`;
+const imageOf = (ind: Industry) => `/media/industries/${ind.image}-home.jpg`;
 
 function IndustryCard({
   ind,
@@ -245,7 +245,7 @@ function IndustryCard({
           >
             <div className="flex items-center gap-2.5">
               <span
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]"
                 style={{ background: ind.tone.tint, color: ind.tone.text }}
               >
                 <Icon size={15} strokeWidth={1.9} />
@@ -256,7 +256,7 @@ function IndustryCard({
               </div>
               <span
                 className={`hidden h-8 w-8 shrink-0 place-items-center rounded-full transition-[background-color,color,transform] duration-300 sm:grid ${
-                  open ? "rotate-45 bg-white text-ink" : "bg-white/15 text-white"
+                  open ? "rotate-45 bg-card text-ink" : "bg-white/15 text-white"
                 }`}
               >
                 <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
@@ -286,13 +286,14 @@ function IndustryCard({
   );
 }
 
-export default function Industries({ copy }: { copy?: CopyOf<"industries"> }) {
+/** `flat`: full width on the page's own surface, no rounded card (service pages, owner 13 Dec 2026). */
+export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">; flat?: boolean }) {
   const c = homeCopy("industries", copy);
   const [active, setActive] = useState(-1); // none open until hovered or focused
 
   return (
-    <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="industries-heading">
+    <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
+      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="industries-heading">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -304,7 +305,7 @@ export default function Industries({ copy }: { copy?: CopyOf<"industries"> }) {
               </div>
               <Link
                 href="/industries"
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
               >
                 {c.button}
                 <ArrowRight size={14} strokeWidth={1.9} aria-hidden />

@@ -94,3 +94,23 @@ test("a refusal said in the stream is passed on as what it is, not as a lost con
     assert.deepEqual([(await client.send("Hello")).error.code, sent.length], [code, 1]);
   }
 });
+
+test("team replies are asked for after the cursor and rebuilt", async () => {
+  const { client, sent } = setup(json({ messages: [{ id: 4, text: "On it", at: "2026-11-26T10:01:00Z", author: "Ashikur Rahman", avatar: null }, { id: "x", text: "bad" }], taken_over: true }));
+  const feed = await client.staffMessages(3);
+  assert.equal(sent[0].url, "/api/ai/session/staff-messages/3");
+  assert.deepEqual([feed.taken_over, feed.messages.length, feed.messages[0].text, feed.messages[0].author, feed.messages[0].avatar], [true, 1, "On it", "Ashikur Rahman", null]);
+});
+
+test("a staff feed that does not fit is nothing, and the next check tries again", async () => {
+  const { client } = setup(json({ messages: [], taken_over: "yes" }));
+  assert.equal(await client.staffMessages(0), null);
+});
+
+test("the visitor's typing ping posts to its own address, and the feed carries who is writing", async () => {
+  const { client, sent } = setup(json({ ok: true }), json({ messages: [], taken_over: false, staff_typing: true, staff_author: "Ashikur Rahman", staff_avatar: null }));
+  assert.equal(await client.typing(), true);
+  assert.deepEqual([sent[0].url, sent[0].method], ["/api/ai/session/typing", "POST"]);
+  assert.deepEqual(sent[0].body, { stop: false });
+  assert.deepEqual(await client.staffMessages(0), { messages: [], taken_over: false, staff_typing: true, staff_author: "Ashikur Rahman", staff_avatar: null });
+});
