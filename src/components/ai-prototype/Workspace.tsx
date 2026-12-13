@@ -46,6 +46,8 @@ const SCENARIOS: [Scenario, string][] = [
 // development only: connected to the website's gateway and the CMS's fake provider, or scripted
 const CONNECTED = process.env.NEXT_PUBLIC_AI_BACKEND === "gateway";
 const useChat = CONNECTED ? useLiveConsultation : useConsultation;
+/** a production build is what visitors see: no test wording and no test controls */
+const LIVE_SITE = process.env.NODE_ENV === "production";
 const STARTERS = ["I want to build a SaaS product", "Automate a business process", "What services do you offer?", "Show me case studies"];
 const HEADER_BUTTON = `${ICON} !text-content`;
 const MENU_ITEM = "flex h-9 w-full items-center gap-2.5 rounded-[8px] px-2.5 text-left font-urbanist text-[13.5px] font-semibold text-content hover:bg-surface-soft max-sm:h-11 pointer-coarse:h-11";
@@ -294,7 +296,9 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     <>
       <p className={BODY}>
         Before I read anything: I&rsquo;m an <strong>AI consultant</strong>, not a person, and I can be wrong.{" "}
-        {chat.live
+        {LIVE_SITE
+          ? "Your messages are sent to an outside AI service provider, which writes the replies. Please leave out personal or confidential details."
+          : chat.live
           ? "In this development version your messages go to our own test service, which answers with test text; no AI provider receives them. Please use made-up details only."
           : "In this prototype my replies are scripted and nothing you write or say leaves your browser. Please leave out anything confidential."}{" "}
         I can&rsquo;t agree a price, a date or a contract.
@@ -353,8 +357,8 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                   CodeShaper<span className="sr-only"> AI</span>
                 </h2>
                 <p className="w-fit whitespace-nowrap text-[11.5px] leading-tight text-content-muted sm:rounded-full sm:bg-card/70 sm:px-2.5 sm:py-1 sm:ring-1 sm:ring-border">
-                  <span className="max-xl:hidden">AI consultant · prototype</span>
-                  <span className="xl:hidden">AI · prototype</span>
+                  <span className="max-xl:hidden">AI consultant · {LIVE_SITE ? "beta" : "prototype"}</span>
+                  <span className="xl:hidden">AI · {LIVE_SITE ? "beta" : "prototype"}</span>
                 </p>
               </span>
             </span>
@@ -390,26 +394,28 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                   <SquarePen size={16} aria-hidden /> New conversation
                 </button>
               )}
-              <fieldset className="mt-1 border-t border-border px-2.5 pb-1 pt-2.5 text-[13px]">
-                <legend className="sr-only">Prototype controls</legend>
-                <p aria-hidden className="font-urbanist text-[12px] font-bold uppercase tracking-[0.1em] text-content-muted">Prototype controls</p>
-                {(
-                  [
-                    ...(chat.live ? [] : [["Next reply", chat.scenario, chat.setScenario, SCENARIOS]]),
-                    ["Next inquiry", actions.inquiryResult, actions.setInquiryResult, [["ok", "Succeeds"], ["failed", "Fails"]] as [InquiryResult, string][]],
-                    ["Next booking", actions.bookingResult, actions.setBookingResult, [["ok", "Succeeds"], ["slot_taken", "Time just taken"], ["failed", "Fails"]] as [BookingResult, string][]],
-                  ] as [string, string, (v: never) => void, [string, string][]][]
-                ).map(([label, value, set, options]) => (
-                  <label key={label} className={`mt-2 ${FIELD_LABEL}`}>
-                    {label}
-                    <select value={value} onChange={(e) => set(e.target.value as never)} className={`${FIELD} !px-2`}>
-                      {options.map(([v, text]) => (
-                        <option key={v} value={v}>{text}</option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </fieldset>
+              {!LIVE_SITE && (
+                <fieldset className="mt-1 border-t border-border px-2.5 pb-1 pt-2.5 text-[13px]">
+                  <legend className="sr-only">Prototype controls</legend>
+                  <p aria-hidden className="font-urbanist text-[12px] font-bold uppercase tracking-[0.1em] text-content-muted">Prototype controls</p>
+                  {(
+                    [
+                      ...(chat.live ? [] : [["Next reply", chat.scenario, chat.setScenario, SCENARIOS]]),
+                      ["Next inquiry", actions.inquiryResult, actions.setInquiryResult, [["ok", "Succeeds"], ["failed", "Fails"]] as [InquiryResult, string][]],
+                      ["Next booking", actions.bookingResult, actions.setBookingResult, [["ok", "Succeeds"], ["slot_taken", "Time just taken"], ["failed", "Fails"]] as [BookingResult, string][]],
+                    ] as [string, string, (v: never) => void, [string, string][]][]
+                  ).map(([label, value, set, options]) => (
+                    <label key={label} className={`mt-2 ${FIELD_LABEL}`}>
+                      {label}
+                      <select value={value} onChange={(e) => set(e.target.value as never)} className={`${FIELD} !px-2`}>
+                        {options.map(([v, text]) => (
+                          <option key={v} value={v}>{text}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
             </div>
           </>
         )}

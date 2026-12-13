@@ -33,7 +33,7 @@ export default function AiEntry() {
         <h2 id="ai-entry" className="text-balance font-urbanist text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-content">
           {page ? `Questions about ${page.title}?` : "Your consultation is still open"}
         </h2>
-        <p className="mt-1.5 text-[14px] leading-relaxed text-content-muted">Ask our AI consultant (prototype). It can be wrong, and a person is one step away.</p>
+        <p className="mt-1.5 text-[14px] leading-relaxed text-content-muted">Ask our AI consultant ({process.env.NODE_ENV === "production" ? "beta" : "prototype"}). It can be wrong, and a person is one step away.</p>
         {page && (
           <ul aria-label="Suggested questions" className="mt-4 border-t border-border">
             {page.questions.map((q) => (

@@ -20,7 +20,7 @@ export const metadata: Metadata = mainMeta("products", { title: "Products", desc
 const BRANDS = brandLineup();
 // the hero's proof: only sales figures the CMS really holds
 const SOLD = PRODUCTS.flatMap((p) => (p.stats ?? []).filter((s) => /sold/i.test(s.label)).map((s) => ({ value: s.value, label: `${p.title} ${soldLabel(s.label).toLowerCase()}` })));
-const PROOF = [{ value: String(BRANDS.length), label: "products of our own" }, ...SOLD];
+const PROOF = [{ value: String(BRANDS.length), label: "Products of our own" }, ...SOLD];
 
 // the picture beside the headline: whichever of these files the owner has added.
 // Looked up on each render, so a newly added file shows on refresh in development.
@@ -60,12 +60,12 @@ export default function ProductsPage() {
               <SectionEyebrow className="mt-5 w-fit">Our brands</SectionEyebrow>
               <SectionTitle as="h1" size="lg">Software we build and run ourselves.</SectionTitle>
               <SectionDescription className="mt-5 max-w-2xl">Not only client work. These are our own products, designed, built and supported by the CodeShaper team.</SectionDescription>
-              {/* the figures in one outlined box, the hero colour showing through */}
-              <dl className="mt-10 grid max-w-3xl divide-y divide-fg/10 rounded-xl border border-fg/10 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              {/* the figures under one hairline, short dividers between them (owner, 13 Dec 2026) */}
+              <dl className="mt-10 grid max-w-3xl grid-cols-3 border-t border-fg/10 pt-7">
                   {PROOF.map((s) => (
-                    <div key={s.label} className="flex flex-col-reverse justify-end px-6 py-5">
-                      <dt className="mt-2 font-urbanist text-[13px] leading-snug text-ink-dim">{s.label}</dt>
-                      <dd className="font-urbanist text-[38px] font-bold leading-none tabular-nums tracking-[-0.02em] text-ink">{s.value}</dd>
+                    <div key={s.label} className="flex flex-col-reverse justify-end border-fg/10 px-4 first:pl-0 sm:px-7 [&:not(:first-child)]:border-l">
+                      <dt className="mt-2.5 font-urbanist text-[13px] leading-snug text-ink-dim sm:text-[14px]">{s.label}</dt>
+                      <dd className="font-urbanist text-[28px] font-bold leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[34px]">{s.value}</dd>
                     </div>
                   ))}
               </dl>
