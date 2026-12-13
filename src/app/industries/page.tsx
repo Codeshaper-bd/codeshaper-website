@@ -119,10 +119,12 @@ export default function IndustriesIndexPage() {
         {/* 6. FAQ */}
         <FaqAccordion
           id="hub-faq-heading"
-          title="Questions, answered"
-          description="What clients ask before starting an AI or software project with us."
+          title="Questions about your industry"
+          description="What teams ask before we build for their industry."
           items={HUB_FAQS}
           cta={HUB_FAQ_CTA}
+          rabbit
+          sticky
         />
       </div>
 
