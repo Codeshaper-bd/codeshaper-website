@@ -4,6 +4,9 @@ export type ServiceArt = { file: string; alt: string };
 const AGENTS = { file: "agents", alt: "One lead AI agent passing tasks to four smaller agents" };
 const SOFTWARE = { file: "software", alt: "A product dashboard with cards" };
 
+/** /services itself: our own drawing (not from Liniqo). */
+export const ALL_SERVICES_ART: ServiceArt = { file: "services", alt: "CodeShaper connected to design, engineering, commerce and AI automation" };
+
 const BY_SLUG: Record<string, ServiceArt> = {
   "ai-agents-automation": AGENTS,
   "ai-software-development": SOFTWARE,

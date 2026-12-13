@@ -34,6 +34,7 @@ export default function ServiceStory({
   servicesTitle,
   showServices = true,
   deliverablesImage,
+  processSection,
 }: {
   name: string;
   groupSlug: ServiceGroupSlug;
@@ -45,11 +46,13 @@ export default function ServiceStory({
   showServices?: boolean;
   /** Optional muted photo behind the "What We Deliver" section. */
   deliverablesImage?: string;
+  /** A page's own "Our Process" section; it replaces the CMS and draft steps. */
+  processSection?: { title: string; steps: Item[]; notes: (Item & { icon: string })[] };
 }) {
   const story = serviceStory(groupSlug);
   const problems: Item[] = detail.problems?.length ? detail.problems.map((p) => ({ title: p, description: "" })) : story.problems;
   const deliverables = detail.deliverables?.length ? detail.deliverables : story.deliverables;
-  const process = detail.process?.length ? detail.process : story.process;
+  const process = processSection?.steps ?? (detail.process?.length ? detail.process : story.process);
   const stack = detail.stack?.length ? detail.stack : story.stack;
   const faqs = detail.faqs?.length ? detail.faqs : story.faqs;
 
@@ -111,8 +114,8 @@ export default function ServiceStory({
         )}
       </ServicesSection>
 
-      <ServicesSection width={WIDTH} id="service-process-heading" label="Our Process" title="How the work runs, step by step.">
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+      <ServicesSection width={WIDTH} id="service-process-heading" label="Our Process" title={processSection?.title ?? "How the work runs, step by step."}>
+        <ol className={`mt-10 grid gap-5 sm:grid-cols-2 ${processSection ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
           {process.map((step, i) => (
             <li key={step.title}>
               <Reveal delay={i * 60} className="h-full">
@@ -125,6 +128,23 @@ export default function ServiceStory({
             </li>
           ))}
         </ol>
+        {processSection && (
+          <Reveal>
+            <dl className="mt-5 grid divide-y divide-hairline-light rounded-2xl border border-hairline-light bg-light-raised lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+              {processSection.notes.map((note) => (
+                <div key={note.title} className="flex items-start gap-3.5 p-6">
+                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-text">
+                    <Icon name={note.icon} size={18} />
+                  </span>
+                  <div>
+                    <dt className={H3}>{note.title}</dt>
+                    <dd className={TEXT}>{note.description}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
+        )}
       </ServicesSection>
 
       <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">

@@ -295,7 +295,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
   );
 
   return (
-    <div className={`${s.root} theme-light ${gridBody.variable} ${gridDisplay.variable} ${framed ? "bg-light-surface p-3 sm:p-4 dark:p-0" : ""}`}>
+    <div className={`${s.root} theme-light ${gridBody.variable} ${gridDisplay.variable} ${framed ? `${s.framed} bg-light-surface p-3 sm:p-4 dark:p-0` : ""}`}>
       {section}
 
       <dialog ref={dialogRef} onClose={close} aria-labelledby={active ? "svc-dialog-title" : undefined} className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0">

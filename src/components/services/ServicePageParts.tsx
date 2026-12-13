@@ -49,6 +49,7 @@ export function ServicesHero({
   primary,
   secondary,
   art,
+  proof,
 }: {
   id: string;
   breadcrumbs: Crumb[];
@@ -58,13 +59,19 @@ export function ServicesHero({
   secondary?: CtaLink;
   /** picture on the right, on wide screens */
   art?: ServiceArt;
+  /** short facts under the buttons */
+  proof?: string[];
 }) {
+  // a hero with proof points has a long title and a one-line strip: the picture waits for a wider screen
+  const columns = proof
+    ? "xl:grid xl:grid-cols-[minmax(0,1fr)_420px] xl:items-center xl:gap-8"
+    : "lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-8";
   return (
     <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <Reveal distance={0}>
         <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-6 lg:pb-20 lg:pt-36" aria-labelledby={id}>
           <HeroBackdrop />
-          <div className={`relative mx-auto max-w-[1200px] ${art ? "lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-8" : ""}`}>
+          <div className={`relative mx-auto max-w-[1200px] ${art ? columns : ""}`}>
             <div className="min-w-0 [&>*]:max-w-3xl">
               <div className="flex">
                 <Breadcrumbs items={breadcrumbs} />
@@ -90,10 +97,20 @@ export function ServicesHero({
                   </Link>
                 )}
               </div>
+              {proof && (
+                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-hairline-light pt-5">
+                  {proof.map((p) => (
+                    <li key={p} className="flex items-center gap-2.5 font-urbanist text-[13px] leading-snug text-ink-dim">
+                      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-aurora-amber" />
+                      {p}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             {art && (
               // a square drawing with air around it: the negative margin keeps the hero its height
-              <div className="-my-14 hidden aspect-square w-full lg:block">
+              <div className={`-my-14 hidden aspect-square w-full ${proof ? "xl:block" : "lg:block"}`}>
                 {(["light", "dark"] as const).map((theme) => (
                   // the drawing moves by itself; visitors who ask for less motion get the still one
                   <picture key={theme} className={theme === "light" ? "dark:hidden" : "hidden dark:block"}>

@@ -23,6 +23,24 @@ const CRUMBS = [
   { label: GROUP.name, href: PATH },
 ];
 
+/** The owner's own process for this page (13 Dec 2026). */
+const PROCESS = {
+  title: "A clear process with fast feedback loops.",
+  steps: [
+    { title: "Discovery & alignment", description: "Goals, users, constraints, current issues, and success metrics." },
+    { title: "Flows & structure", description: "User flows, IA, and wireframes for critical journeys." },
+    { title: "Visual direction & UI system", description: "Typography, spacing, components, and visual language aligned to the brand and usability." },
+    { title: "High-fidelity design & prototype", description: "Key screens, interactions, states, responsive behavior, and a clickable prototype." },
+    { title: "Review cycles", description: "Structured review rounds with clear decisions and an iteration plan." },
+    { title: "Handoff & build support", description: "Dev specs, notes, and collaboration during implementation." },
+  ],
+  notes: [
+    { icon: "calendar-days", title: "Typical timeline", description: "1–3 weeks (small scope), 3–6 weeks (full product areas)" },
+    { icon: "message-square", title: "Review cadence", description: "Async reviews + weekly walkthroughs (or as needed)" },
+    { icon: "clipboard-list", title: "What we need to start", description: "Product brief (or a call), key flows, brand references (if any), and access to existing designs if available" },
+  ],
+};
+
 export default function AiAgentsAutomationPage() {
   return (
     <SiteShell>
@@ -51,6 +69,7 @@ export default function AiAgentsAutomationPage() {
           servicesTitle={`${GROUP.name} services`}
           showServices={false}
           deliverablesImage="/media/services/what-we-deliver-bg.jpg"
+          processSection={PROCESS}
         />
       </div>
     </SiteShell>
