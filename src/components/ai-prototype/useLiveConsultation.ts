@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createAiClient } from "@/lib/ai/client";
 import { parseResponse, type AssistantResponse, type BriefFields } from "@/lib/ai/contract";
 import { ended, NOTICE_VERSION, outcomeOf, touched, trackSession, type Clock, type SessionTimes } from "@/lib/ai/live";
@@ -19,7 +19,7 @@ import type { Consultation, Message, Problem, Reply } from "./useConsultation";
  * left is the visitor's own brief editing and the two labelled local steps (message to the team,
  * demonstration times), which the visitor opens and which do not use AI.
  */
-export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void, page: () => string | undefined = () => undefined): Consultation {
+export function useLiveConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void, page: () => string | undefined = () => undefined, onOpenForm?: (kind: "contact" | "booking") => void): Consultation {
   const [client] = useState(() => createAiClient());
   const [messages, setMessages] = useState<Message[]>([]);
   const [brief, setBrief] = useState<BriefFields>(() => newSession().brief);
@@ -39,6 +39,15 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const pending = useRef<{ id: number; requestId: string } | null>(null);
   /** bumped by "new conversation": answers to an earlier one are ignored */
   const generation = useRef(0);
+  /** the newest team word this window has seen: the polling cursor */
+  const staffAfter = useRef(0);
+  /** the team is writing right now, and who they are (shown as their face beside the dots) */
+  const [teamTyping, setTeamTyping] = useState<{ author?: string; avatar?: string | null } | null>(null);
+  const wasTyping = useRef(false);
+  const wasPinging = useRef(false);
+  const lastPing = useRef(0);
+  /** the team holds this conversation: visitor words go to them silently, with no thinking bubble */
+  const teamHolds = useRef(false);
   const nextId = useRef(1);
 
   const patch = (id: number, change: Partial<Reply>) => setMessages((all) => all.map((m) => (m.id === id && m.from === "assistant" ? { ...m, ...change } : m)));
@@ -53,6 +62,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   const over = () => {
     hasSession.current = false;
     lapsed.current = true;
+    teamHolds.current = false;
+    setTeamTyping(null);
+    wasTyping.current = false;
+    wasPinging.current = false;
     setClock((c) => (c ? ended(c, Date.now()) : c));
   };
 
@@ -72,7 +85,7 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
 
   type Work = { requestId: string; said: string; retryOf?: string; page?: string };
 
-  const deliver = async (id: number, work: Work) => {
+  const deliver = async (id: number, work: Work, silent = false) => {
     const mine = generation.current;
     pending.current = { id, requestId: work.requestId };
     setBusy(true);
@@ -112,8 +125,29 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       if (outcome.problem === "session_expired") over();
       return done({ state: "problem", problem: outcome.problem, retry: outcome.retry, retryAfter: response.error?.retry_after }, "The reply did not arrive");
     }
-    // only what the server sent and the contract accepted (response.components, response.actions)
-    done({ state: "done", text: response.text, response }, `CodeShaper AI: ${response.text}`);
+    // the team holds this conversation: the server kept the words without asking a model.
+    // No placeholder reply at all — the form's waiting words (or the team's own first reply
+    // above) already told the visitor a person has it, and repeating a notice on every
+    // message only buries the conversation. The words still reach the team, silently.
+    if (response.team === true) {
+      teamHolds.current = true;
+      setMessages((all) => all.filter((m) => !(m.id === id && m.from === "assistant")));
+      pending.current = null;
+      setBusy(false);
+      announce("Sent to the team.");
+      return;
+    }
+    teamHolds.current = false;
+    if (silent) {
+      // handed back mid-flight: the assistant really did answer — show it, bubble or not
+      setMessages((all) => [...all, { id: nextId.current++, from: "assistant", state: "done", asked: work.said, text: response.text, response, requestId: work.requestId }]);
+      pending.current = null;
+      setBusy(false);
+      announce(`CodeShaper AI: ${response.text}`);
+    } else {
+      // only what the server sent and the contract accepted (response.components, response.actions)
+      done({ state: "done", text: response.text, response }, `CodeShaper AI: ${response.text}`);
+    }
     // the visitor asked for a call or for the team: the form opens in the conversation, no button to find
     const kinds = (response.components ?? []).map((c) => c.type);
     const wanted = kinds.includes("consultation") ? "booking" : kinds.includes("contact_preview") ? "contact" : null;
@@ -131,6 +165,13 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
     const requestId = crypto.randomUUID();
     // the address at the moment of asking: another try reads the same page, a new question reads the new one
     const asked = page();
+    if (teamHolds.current) {
+      // the team has this conversation: the words go to them with no thinking bubble at all —
+      // nobody is thinking; a person will reply when they reply
+      setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }]);
+      void deliver(visitor, { requestId, said: forAssistant, page: asked }, true);
+      return true;
+    }
     setMessages((all) => [...all, { id: visitor, from: "visitor", text: shown, kept }, { id, from: "assistant", state: "thinking", asked: forAssistant, text: "", requestId, page: asked }]);
     void deliver(id, { requestId, said: forAssistant, page: asked });
     return true;
@@ -162,6 +203,12 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
 
   const clear = () => {
     generation.current++;
+    staffAfter.current = 0;
+    teamHolds.current = false;
+    setTeamTyping(null);
+    wasTyping.current = false;
+    wasPinging.current = false;
+    lastPing.current = 0;
     pending.current = null;
     simulation.current = newSession();
     setBusy(false);
@@ -190,12 +237,27 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   };
 
   const open = (kind: "contact" | "booking") => {
+    if (formsShown.current[kind]) return;
+    onOpenForm?.(kind);
     formsShown.current[kind] = true;
     const id = nextId.current++;
     const proposal: Proposal =
       kind === "contact" ? { type: "contact_capture", include_brief: true } : { type: "booking_calendar", demo: true, duration_minutes: 30, days: demoDays(Date.now()) };
     const text = kind === "contact" ? "Here is a message to the team. This part does not use AI." : "Here are some demonstration times. This part does not use AI.";
     setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, proposals: [proposal], local: true }]);
+    announce(text);
+  };
+
+  /** A finished form may be asked for again: forget that it was shown, so the next ask reopens it. */
+  const resetForm = (kind: "contact" | "booking") => {
+    formsShown.current[kind] = false;
+  };
+
+  /** A system step's own words (e.g. once the team form is sent), with no model turn behind them. */
+  const say = (text: string) => {
+    const id = nextId.current++;
+    setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, local: true }]);
+    teamHolds.current = true;
     announce(text);
   };
 
@@ -218,12 +280,69 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       });
       // never over a conversation already on screen
       setMessages((all) => (all.length ? all : restored));
+      if (restored.some((m) => m.from === "assistant" && (m.response?.team === true || m.text.startsWith("Please wait here — a member of our team")))) {
+        teamHolds.current = true;
+      }
       return true;
     } catch {
       return false;
     }
     // only the client is used from outside, and it never changes
   }, [client]);
+
+  /**
+   * The visitor is writing: ping about once a second while the draft has words, and stop at
+   * once when it is cleared, so the panel's "..." fades with the writing, not seconds later.
+   */
+  const typePing = useCallback(
+    (text: string) => {
+      if (!hasSession.current || lapsed.current) return;
+      if (!text.trim()) {
+        if (wasPinging.current) {
+          wasPinging.current = false;
+          lastPing.current = 0;
+          void client.typing(true);
+        }
+        return;
+      }
+      const now = Date.now();
+      if (now - lastPing.current < 1_000) return;
+      wasPinging.current = true;
+      lastPing.current = now;
+      void client.typing();
+    },
+    [client],
+  );
+
+  // While a session is open, ask every few seconds whether the team wrote or is writing: their
+  // words join this conversation as their own turns, and the dots show while they type. The
+  // cursor only moves forward, so nothing repeats.
+  useEffect(() => {
+    const tick = async () => {
+      if (!hasSession.current || lapsed.current) return;
+      const mine = generation.current;
+      try {
+        const feed = await client.staffMessages(staffAfter.current);
+        if (!feed || mine !== generation.current) return;
+        const typing = feed.staff_typing === true && !feed.messages.length;
+        setTeamTyping(typing ? { author: feed.staff_author ?? undefined, avatar: feed.staff_avatar ?? null } : null);
+        if (typing && !wasTyping.current) announce("CodeShaper team is typing");
+        wasTyping.current = typing;
+        if (!feed.messages.length) return;
+        staffAfter.current = feed.messages[feed.messages.length - 1].id;
+        const arrived: Message[] = feed.messages.map((m) => ({ id: nextId.current++, from: "staff", text: m.text, at: m.at, author: m.author, avatar: m.avatar }));
+        setMessages((all) => [...all, ...arrived]);
+        teamHolds.current = true;
+        announce("CodeShaper team replied");
+      } catch {
+        /* the next check tries again */
+      }
+    };
+    void tick();
+    const timer = window.setInterval(tick, 1_500);
+    return () => window.clearInterval(timer);
+    // only the client is used from outside, and it never changes
+  }, [client, announce]);
 
   const check = async () => {
     const asked = sessionNo.current;
@@ -263,8 +382,10 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
   };
 
   return {
-    live: { accept: () => start(), restore, clock, check, renew, startOver },
+    live: { accept: () => start(), restore, clock, check, renew, startOver, typePing },
     messages,
+    /** the team is writing right now: the dots under the conversation */
+    teamTyping,
     brief,
     confirmed,
     busy,
@@ -285,6 +406,8 @@ export function useLiveConsultation(announce: (text: string) => void, onContact:
       announce("Project brief confirmed");
     },
     open,
+    say,
+    resetForm,
     session: () => simulation.current,
   };
 }

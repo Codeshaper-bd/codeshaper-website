@@ -50,6 +50,8 @@ export type AssistantResponse = {
   components: Component[];
   error: ResponseError | null;
   session: SessionInfo | null;
+  /** a member of the team holds this conversation; no model was asked */
+  team?: boolean;
 };
 
 /** Problems the browser can meet by itself, outside an answer. */
@@ -137,11 +139,12 @@ const sessionInfo = (v: unknown): v is SessionInfo => isRec(v) && only(v, ["expi
 /** Null when the answer is not this contract. A single bad source, action or component is dropped. */
 export function parseResponse(input: unknown): AssistantResponse | null {
   if (!isRec(input) || input.contract !== "codeshaper.ai.response" || input.version !== 1) return null;
-  const { request_id, message_id, status, replayed, text, sources, actions, components, error, session } = input;
+  const { request_id, message_id, status, replayed, text, sources, actions, components, error, session, team } = input;
   if (!str(request_id, 36, 1) || !(message_id === null || str(message_id, 40))) return null;
   if (status !== "completed" && status !== "truncated" && status !== "refused" && status !== "error") return null;
   if (typeof replayed !== "boolean" || !str(text, 16000) || !Array.isArray(sources) || !Array.isArray(actions) || !Array.isArray(components)) return null;
   if (!(session === null || sessionInfo(session))) return null;
+  if (team !== undefined && typeof team !== "boolean") return null;
   const problem = status === "error" ? problemOf(error) : null;
   if (status === "error" ? !problem : error !== null) return null;
   return {
@@ -157,5 +160,6 @@ export function parseResponse(input: unknown): AssistantResponse | null {
     components: components.filter(component).slice(0, 3),
     error: problem,
     session: session === null ? null : { expires_at: session.expires_at, turns_left: session.turns_left },
+    ...(team === true ? { team: true } : {}),
   };
 }
