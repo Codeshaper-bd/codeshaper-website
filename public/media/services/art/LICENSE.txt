@@ -1,0 +1,5 @@
+Illustrations from Liniqo (https://liniqo.com), free set, recoloured with the site's violet.
+Fetched 13 Dec 2026 through Liniqo's public MCP connector (no account or key).
+License: https://liniqo.com/license/ — commercial use allowed, no credit needed;
+do not resell or redistribute the files on their own.
+Motion added inside the drawings (CSS in each SVG, off under reduced motion).

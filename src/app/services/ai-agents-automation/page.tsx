@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/system/SiteShell";
 import { ServicesHero, JsonLd, breadcrumbJsonLd } from "@/components/services/ServicePageParts";
+import { serviceArt } from "@/components/services/serviceArt";
 import ServiceStory from "@/components/services/ServiceStory";
 import { serviceDetail } from "@/lib/details";
 import { getGroup, servicesInGroup, servicePath } from "@/data/services";
@@ -32,12 +33,11 @@ export default function AiAgentsAutomationPage() {
         <ServicesHero
           id="ai-hero-heading"
           breadcrumbs={[CRUMBS[0], CRUMBS[1], { label: GROUP.name }]}
-          icon={GROUP.icon}
-          eyebrow="Services"
           title={GROUP.name}
-          intro={GROUP.focus}
+          intro={`${GROUP.focus} Agents and workflows connect to your tools, with human approval where it matters.`}
           primary={{ label: "Book a Call", href: "/contact" }}
           secondary={{ label: "See all services", href: "/services" }}
+          art={serviceArt(GROUP.slug)}
         />
 
         {/* the same sections as every service page */}

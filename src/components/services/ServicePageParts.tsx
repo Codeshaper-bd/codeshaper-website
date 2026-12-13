@@ -9,6 +9,7 @@ import { servicePath, type Service } from "@/data/services";
 import { SITE_URL } from "@/lib/site";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import JsonLd from "@/components/system/JsonLd";
+import type { ServiceArt } from "./serviceArt";
 
 /**
  * Building blocks shared by every page under /services/* — the AI Agents
@@ -43,56 +44,65 @@ type CtaLink = { label: string; href: string };
 export function ServicesHero({
   id,
   breadcrumbs,
-  icon,
-  eyebrow,
   title,
   intro,
   primary,
   secondary,
+  art,
 }: {
   id: string;
   breadcrumbs: Crumb[];
-  icon: string;
-  eyebrow: string;
   title: string;
   intro: string;
   primary: CtaLink;
   secondary?: CtaLink;
+  /** picture on the right, on wide screens */
+  art?: ServiceArt;
 }) {
   return (
     <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <Reveal distance={0}>
-        <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-10 lg:pb-20 lg:pt-36" aria-labelledby={id}>
+        <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-6 lg:pb-20 lg:pt-36" aria-labelledby={id}>
           <HeroBackdrop />
-          <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">
-            <div className="flex">
-              <Breadcrumbs items={breadcrumbs} />
-            </div>
-            <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-full border border-hairline-light text-ink-dim">
-              <Icon name={icon} size={20} />
-            </span>
-            <SectionEyebrow className="w-fit">{eyebrow}</SectionEyebrow>
-            <SectionTitle as="h1" size="lg" id={id}>
-              {title}
-            </SectionTitle>
-            <SectionDescription className="mt-5 max-w-2xl">{intro}</SectionDescription>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link
-                href={primary.href}
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
-              >
-                {primary.label}
-                <ArrowRight size={15} strokeWidth={1.75} />
-              </Link>
-              {secondary && (
+          <div className={`relative mx-auto max-w-[1200px] ${art ? "lg:grid lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-8" : ""}`}>
+            <div className="min-w-0 [&>*]:max-w-3xl">
+              <div className="flex">
+                <Breadcrumbs items={breadcrumbs} />
+              </div>
+              <SectionTitle as="h1" size="lg" id={id}>
+                {title}
+              </SectionTitle>
+              <SectionDescription className="mt-5 max-w-2xl">{intro}</SectionDescription>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link
-                  href={secondary.href}
-                  className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                  href={primary.href}
+                  className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
                 >
-                  {secondary.label}
+                  {primary.label}
+                  <ArrowRight size={15} strokeWidth={1.75} />
                 </Link>
-              )}
+                {secondary && (
+                  <Link
+                    href={secondary.href}
+                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                  >
+                    {secondary.label}
+                  </Link>
+                )}
+              </div>
             </div>
+            {art && (
+              // a square drawing with air around it: the negative margin keeps the hero its height
+              <div className="-my-14 hidden aspect-square w-full lg:block">
+                {(["light", "dark"] as const).map((theme) => (
+                  // the drawing moves by itself; visitors who ask for less motion get the still one
+                  <picture key={theme} className={theme === "light" ? "dark:hidden" : "hidden dark:block"}>
+                    <source media="(prefers-reduced-motion: reduce)" srcSet={`/media/services/art/${art.file}-${theme}-still.svg`} />
+                    <img src={`/media/services/art/${art.file}-${theme}.svg`} alt={art.alt} width={420} height={420} className="h-full w-full" />
+                  </picture>
+                ))}
+              </div>
+            )}
           </div>
         </section>
       </Reveal>

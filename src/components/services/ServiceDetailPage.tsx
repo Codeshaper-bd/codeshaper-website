@@ -3,6 +3,7 @@ import { serviceDetail, type Detail } from "@/lib/details";
 import { SERVICE_GROUPS, getGroup, getService, relatedServices, servicePath, type Service } from "@/data/services";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import { ServicesHero, JsonLd, breadcrumbJsonLd } from "./ServicePageParts";
+import { serviceArt } from "./serviceArt";
 import ServiceStory from "./ServiceStory";
 
 /** Every /services/<service-slug> page: the hero, then the shared story. */
@@ -37,12 +38,11 @@ export default function ServiceDetailPage({ service, detail = serviceDetail(serv
         <ServicesHero
           id="service-hero-heading"
           breadcrumbs={[crumbs[0], crumbs[1], crumbs[2], { label: service.menuLabel }]}
-          icon={service.icon}
-          eyebrow={group.name}
           title={detail.headline ?? service.title}
           intro={service.summary}
           primary={{ label: "Book a Call", href: "/contact" }}
           secondary={{ label: `All ${group.name} services`, href: servicePath(group.slug) }}
+          art={serviceArt(service.slug, group.slug)}
         />
 
         <ServiceStory

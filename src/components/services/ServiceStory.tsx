@@ -14,6 +14,8 @@ import type { Detail } from "@/lib/details";
 import type { Service, ServiceGroupSlug } from "@/data/services";
 import { BookCallCta, JsonLd, ServiceCardGrid, ServicesSection } from "./ServicePageParts";
 
+/** the header and footer width, so every section lines up with them */
+const WIDTH = "max-w-7xl";
 const CARD = "h-full rounded-2xl border border-hairline-light bg-light-raised p-6";
 const H3 = "font-urbanist text-[16px] font-bold text-ink";
 const TEXT = "mt-2 font-urbanist text-[14px] leading-relaxed text-ink-dim";
@@ -56,7 +58,7 @@ export default function ServiceStory({
 
   return (
     <>
-      <ServicesSection id="service-problems-heading" first label="Problems We Solve" title="Where teams usually get stuck.">
+      <ServicesSection width={WIDTH} id="service-problems-heading" first label="Problems We Solve" title="Where teams usually get stuck.">
         <div className="mt-10 grid gap-5 sm:grid-cols-2">
           {problems.map((p, i) => (
             <Reveal key={p.title} delay={(i % 2) * 70}>
@@ -70,7 +72,7 @@ export default function ServiceStory({
         </div>
       </ServicesSection>
 
-      <ServicesSection id="service-deliver-heading" label="What We Deliver" title={`What you get with ${name}.`}>
+      <ServicesSection width={WIDTH} id="service-deliver-heading" label="What We Deliver" title={`What you get with ${name}.`}>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {deliverables.map((d, i) => (
             <Reveal key={d.title} delay={(i % 4) * 60}>
@@ -91,7 +93,7 @@ export default function ServiceStory({
         )}
       </ServicesSection>
 
-      <ServicesSection id="service-process-heading" label="Our Process" title="How the work runs, step by step.">
+      <ServicesSection width={WIDTH} id="service-process-heading" label="Our Process" title="How the work runs, step by step.">
         <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {process.map((step, i) => (
             <li key={step.title}>
@@ -107,7 +109,7 @@ export default function ServiceStory({
         </ol>
       </ServicesSection>
 
-      <ServicesSection id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
+      <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {stack.map((cat, i) => (
             <Reveal key={cat.category} delay={(i % 4) * 60}>
@@ -126,7 +128,7 @@ export default function ServiceStory({
         </div>
       </ServicesSection>
 
-      <ServicesSection id="service-work-heading" label="Featured Work" title="Proof in real builds.">
+      <ServicesSection width={WIDTH} id="service-work-heading" label="Featured Work" title="Proof in real builds.">
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {work.slice(0, 3).map((c, i) => (
             <Reveal key={c.slug} delay={i * 70}>
@@ -136,7 +138,7 @@ export default function ServiceStory({
         </div>
       </ServicesSection>
 
-      <ServicesSection id="service-engage-heading" label="How To Work With Us" title="Pick the way that fits your stage.">
+      <ServicesSection width={WIDTH} id="service-engage-heading" label="How To Work With Us" title="Pick the way that fits your stage.">
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {MODEL_OVERVIEWS.map((m, i) => (
             <Reveal key={m.href} delay={(i % 3) * 70}>
@@ -155,7 +157,7 @@ export default function ServiceStory({
         </div>
       </ServicesSection>
 
-      <ServicesSection id="service-industries-heading" label="Industries We Serve" title="Built around how your industry works.">
+      <ServicesSection width={WIDTH} id="service-industries-heading" label="Industries We Serve" title="Built around how your industry works.">
         <ul className="mt-10 flex flex-wrap gap-2.5">
           {INDUSTRIES.map((ind) => (
             <li key={ind.href}>
@@ -169,7 +171,7 @@ export default function ServiceStory({
       </ServicesSection>
 
       {reviews.length > 0 && (
-        <ServicesSection id="service-reviews-heading" label="Testimonials" title="What our clients say.">
+        <ServicesSection width={WIDTH} id="service-reviews-heading" label="Testimonials" title="What our clients say.">
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
             {reviews.map((r, i) => (
               <Reveal key={r.name} delay={i * 70}>
@@ -191,9 +193,9 @@ export default function ServiceStory({
       {detail.faqs?.length ? (
         <JsonLd data={{ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: detail.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) }} />
       ) : null}
-      <FaqAccordion id="service-faq-heading" title={`${name} questions, answered`} items={faqs} />
+      <FaqAccordion wide id="service-faq-heading" title={`${name} questions, answered`} items={faqs} />
 
-      {detail.html && <RichContent html={detail.html} className="mx-auto max-w-4xl px-6 py-14 lg:px-10" />}
+      {detail.html && <RichContent html={detail.html} className={`mx-auto ${WIDTH} px-6 py-14 lg:px-10`} />}
 
       <BookCallCta title={detail.cta?.title ?? `Talk to us about ${name}.`} description="Tell us what you're working on. We'll scope it with you and suggest the next steps." />
     </>
