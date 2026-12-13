@@ -1,5 +1,6 @@
 "use client";
 
+import { industryCardPhoto } from "@/lib/industryPhotos";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -209,7 +210,7 @@ export default function IndustryAIShift() {
             <div key={s.slug} role="tabpanel" id={`shift-${s.slug}`} aria-labelledby={`shift-tab-${s.slug}`} hidden={i !== active} className="mt-4">
               <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
                 <Link href={`/industries/${s.slug}`} className="group relative block min-h-[180px] overflow-hidden rounded-[22px] bg-[#1b2030]">
-                  <Image src={`/media/industries/${s.slug}-hero.jpg`} alt="" fill sizes="(min-width: 1024px) 300px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
+                  <Image src={industryCardPhoto(s.slug)} alt="" fill sizes="(min-width: 1024px) 300px, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.05]" />
                   <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#080b14]/85 to-transparent" />
                   <span className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3 font-urbanist text-[16px] font-bold text-white">
                     AI for {s.name}

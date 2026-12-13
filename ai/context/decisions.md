@@ -223,6 +223,7 @@ Standing decisions from the owner. They override general best practice. Add new 
 | 2026-12-10 | /reviews is a single list page (no page per testimonial): all testimonials in a grid, no slider, using the same cards as the homepage. |
 | 2026-12-10 | Homepage client reviews section has an "All reviews" button (to /reviews) beside the arrows. |
 | 2026-12-10 | Review photo cards have a soft blur at the bottom, behind the text, for readability. |
+| 2026-12-10 | Homepage services cards: the service group name is the title (20px bold), with an arrow beside it that opens the details (replaces the "New" badge and the corner expand button). The long headline line is removed from the cards (it stays in the details pop-up). |
 - 2026-12-03 (Phase 07A): unverified or conflicting company claims stay out of AI knowledge until the owner confirms them; knowledge stays off in conversations; live voice mute and end sit inside the composer.
 - 2026-12-10: /reviews layout (owner delegated the choice): reviews with a photo, video or case study lead as the tall homepage cards; the rest are compact quote cards in a masonry grid. Cards and video player are shared with the homepage (`components/reviews/ReviewCards.tsx`). No filters, pagination or review-star schema.
 - 2026-12-10 (owner: make reviews help SEO/AEO/GEO): /reviews has review, FAQ and breadcrumb structured data (no star ratings), an FAQ built only from published reviews (`lib/reviewsFaq.ts`), reviews in llms.txt and llms-full.txt, and an "All reviews" link on the homepage section.

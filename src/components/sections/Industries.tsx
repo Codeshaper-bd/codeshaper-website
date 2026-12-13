@@ -16,8 +16,8 @@ type Tone = { solid: string; tint: string; text: string; deep: string };
  *
  *  · Every photo gets the same light grade and an ink scrim from the
  *    bottom (with a breath of the industry's tone), so the set reads as
- *    one family. Photos: Unsplash (free licence, no attribution required),
- *    in /public/media/industries/<slug>.jpg.
+ *    one family. Photos supplied by the owner (10 Dec 2026),
+ *    in /public/media/industries/<slug>-home.jpg.
  *  · A frosted glass bar holds the icon tile, name and outcome. On mouse
  *    hover or keyboard focus the card lifts, the photo zooms slightly and
  *    the bar grows to show the summary and three systems.
@@ -31,7 +31,7 @@ type Industry = {
   summary: string;
   systems: string[];
   href: string;
-  /** photo file in /public/media/industries (without .jpg) */
+  /** photo file in /public/media/industries (without -home.jpg) */
   image: string;
   tone: Tone;
 };
@@ -175,7 +175,7 @@ const INDUSTRIES: Industry[] = [
 ];
 
 
-const imageOf = (ind: Industry) => `/media/industries/${ind.image}.jpg`;
+const imageOf = (ind: Industry) => `/media/industries/${ind.image}-home.jpg`;
 
 function IndustryCard({
   ind,

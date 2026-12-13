@@ -243,8 +243,11 @@ export function BookingCard({ actions, calendar: scripted, brief }: { actions: A
   }, [live, loadAvailability, timeZone]);
   const [day, setDay] = useState(0);
   const [tried, setTried] = useState(false);
+  const [more, setMore] = useState(false);
   const heading = useStep(booking.state);
   const c = booking.contact;
+  // same as the contact form: only what is needed is asked; the rest opens on request
+  const extras = more || !!c.phone || !!c.message;
   const errors = { ...(tried ? contactErrors(c) : {}), ...booking.refusal.fields };
   const set = (field: ContactField) => (value: string) => book({ type: "CHANGE", field, value });
   const submit = (e: React.FormEvent) => {
@@ -260,7 +263,7 @@ export function BookingCard({ actions, calendar: scripted, brief }: { actions: A
   const attached = booking.prepared?.preview.brief;
   const shared = !booking.includeBrief ? "" : live ? (attached ? Object.entries(attached.fields).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join("; ") : v}`).join("\n") : "Nothing noted yet") : briefToText(brief);
   const meeting: [string, string][] = booking.slot
-    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call${simulated ? " (demonstration)" : ""}`], ["With your details", `${c.name} · ${c.email}`], ...(shared ? ([["Project brief", shared]] as [string, string][]) : [])]
+    ? [["When", `${when(booking.slot, timeZone)} (${timeZone.replace(/_/g, " ")})`], ["Meeting", `${calendar.duration_minutes} minutes · video call${simulated ? " (demonstration)" : ""}`], ["With your details", `${c.name} · ${c.email}`], ...(c.phone ? ([["Phone", c.phone]] as [string, string][]) : []), ...(c.message ? ([["Message", c.message]] as [string, string][]) : []), ...(shared ? ([["Project brief", shared]] as [string, string][]) : [])]
     : [];
 
   if (booking.state === "confirmed" && confirmations.booking && start) {
@@ -341,7 +344,18 @@ export function BookingCard({ actions, calendar: scripted, brief }: { actions: A
           <div className="mt-1.5 grid gap-2.5 sm:grid-cols-2">
             <Input id="ai-booking-name" label="Name" autoComplete="name" value={c.name} error={errors.name} onChange={set("name")} />
             <Input id="ai-booking-email" label="Email" type="email" autoComplete="email" value={c.email} error={errors.email} onChange={set("email")} />
+            {extras && (
+              <>
+                <Input id="ai-booking-phone" label="Phone" optional type="tel" autoComplete="tel" value={c.phone} error={errors.phone} onChange={set("phone")} />
+                <Input id="ai-booking-message" label="Message" optional area value={c.message} error={errors.message} onChange={set("message")} />
+              </>
+            )}
           </div>
+          {!extras && (
+            <button type="button" className={`${LINK} mt-1.5 -ml-1.5`} onClick={() => setMore(true)}>
+              Add phone or message
+            </button>
+          )}
           {(live || hasBrief(brief)) && (
             <label className="mt-1.5 flex min-h-9 items-center gap-2 text-[13.5px] text-content max-sm:min-h-11 pointer-coarse:min-h-11">
               <input type="checkbox" className="h-4 w-4 accent-[#0b0f19]" checked={booking.includeBrief} onChange={(e) => book({ type: "INCLUDE_BRIEF", value: e.target.checked })} />

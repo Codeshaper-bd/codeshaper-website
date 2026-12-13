@@ -38,18 +38,21 @@ export type Reply = {
   stopping?: boolean;
 };
 export type Said = { id: number; from: "visitor"; text: string; kept?: boolean };
-export type Message = Reply | Said;
+/** words a member of the team wrote in this conversation (live only) */
+export type StaffSaid = { id: number; from: "staff"; text: string; at: string; author?: string; avatar?: string | null };
+export type Message = Reply | Said | StaffSaid;
 
 const THINK_MS = 700;
 const WORD_MS = 28;
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function useConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void) {
+export function useConsultation(announce: (text: string) => void, onContact: (details: Partial<Contact>) => void, _page?: () => string | undefined, onOpenForm?: (kind: "contact" | "booking") => void) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [brief, setBrief] = useState<BriefFields>(() => newSession().brief);
   const [confirmed, setConfirmed] = useState(false);
   const [scenario, setScenario] = useState<Scenario>("normal");
   const session = useRef<Session>(newSession());
+  const formsShown = useRef({ contact: false, booking: false });
   const timers = useRef<number[]>([]);
   const pending = useRef<number | null>(null); // the reply on its way; guards against a second send
   const nextId = useRef(1);
@@ -123,11 +126,26 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
 
   /** A button's own step, with no assistant involved: it works before the note is accepted and when AI is down. */
   const open = (kind: "contact" | "booking") => {
+    if (formsShown.current[kind]) return;
+    onOpenForm?.(kind);
+    formsShown.current[kind] = true;
     const id = nextId.current++;
     const proposal: Proposal =
       kind === "contact" ? { type: "contact_capture", include_brief: true } : { type: "booking_calendar", demo: true, duration_minutes: 30, days: demoDays(Date.now()) };
     const text = kind === "contact" ? "Here is a message to the team. This part does not use AI." : "Here are some demonstration times. This part does not use AI.";
     setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, proposals: [proposal], local: true }]);
+    announce(text);
+  };
+
+  /** A finished form may be asked for again: forget that it was shown, so the next ask reopens it. */
+  const resetForm = (kind: "contact" | "booking") => {
+    formsShown.current[kind] = false;
+  };
+
+  /** A system step's own words (e.g. once the team form is sent), with no assistant turn behind them. */
+  const say = (text: string) => {
+    const id = nextId.current++;
+    setMessages((all) => [...all, { id, from: "assistant", state: "done", asked: "", text, local: true }]);
     announce(text);
   };
 
@@ -174,6 +192,8 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
   return {
     live: undefined as Live | undefined,
     messages,
+    /** team typing exists only with the gateway connected (useLiveConsultation) */
+    teamTyping: null,
     brief,
     confirmed,
     busy,
@@ -186,6 +206,8 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
     editBrief,
     confirmBrief,
     open,
+    say,
+    resetForm,
     session: () => session.current,
   };
 }
@@ -198,6 +220,8 @@ export type Live = {
   clock: Clock | null;
   /** asks the server whether the session still lives, and returns its clock */
   check: () => Promise<boolean>;
+  /** the visitor is writing (throttled by the caller): the panel shows it briefly */
+  typePing: (text: string) => void;
   renew: () => Promise<boolean>;
   startOver: () => Promise<boolean>;
 };

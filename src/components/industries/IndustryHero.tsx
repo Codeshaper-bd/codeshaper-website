@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { industryBannerPhoto } from "@/lib/industryPhotos";
 import { join } from "node:path";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +22,11 @@ import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/s
 const CLIENTS_COPY = (mainPage("home").sections as { key: string; copy?: CopyOf<"trustStrip"> }[] | undefined)?.find((x) => x.key === "trustStrip")?.copy;
 
 // where each photo's subject sits, so it survives the crop
-const FOCUS: Record<string, string> = { travel: "50% 55%", "real-estate": "60% 50%", luxury: "60% 55%", rmg: "70% 55%" };
+const FOCUS: Record<string, string> = {
+  ai: "90% 35%", healthcare: "90% 0%", fintech: "90% 70%", crypto: "90% 50%",
+  travel: "90% 20%", "real-estate": "90% 70%", ecommerce: "90% 45%", saas: "90% 68%",
+  luxury: "60% 55%", rmg: "70% 55%",
+};
 
 const MASK_CSS = `
   .industry-mask { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 330px), transparent calc(100% - 150px)); }
@@ -30,10 +35,10 @@ const MASK_CSS = `
   }
 `;
 
-/** A cover picked in the CMS, else public/media/industries/<slug>-hero.jpg. */
+/** A cover picked in the CMS, else the industry's banner in public/media/industries. */
 function photoFor(slug: string, cover?: string) {
   if (cover) return cover;
-  const file = `/media/industries/${slug}-hero.jpg`;
+  const file = industryBannerPhoto(slug);
   return existsSync(join(process.cwd(), "public", file)) ? file : undefined;
 }
 

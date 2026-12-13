@@ -1,5 +1,6 @@
 "use client";
 
+import { industryCardPhoto } from "@/lib/industryPhotos";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -58,7 +59,7 @@ export default function IndustryDirectory({ industries }: { industries: Industry
     ...NO_PAGE.map(([slug, label, icon, desc]) => [slug, { label, icon, desc, href: "/contact", photo: `/media/industries/${slug}-card.jpg` }] as const),
     ...industries.map((i) => {
       const slug = i.href.split("/").pop()!;
-      return [slug, { ...i, photo: `/media/industries/${slug}-hero.jpg` }] as const;
+      return [slug, { ...i, photo: industryCardPhoto(slug) }] as const;
     }),
   ]);
   // anything added in the CMS later still shows up, in the last sector

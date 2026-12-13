@@ -333,6 +333,10 @@
           "minimum": 0
         }
       }
+    },
+    "team": {
+      "type": "boolean",
+      "description": "true when a member of the team, not the assistant, holds this conversation: the text says so and no model was asked"
     }
   },
   "allOf": [

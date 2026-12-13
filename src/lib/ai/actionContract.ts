@@ -20,6 +20,8 @@ export type ActionView = {
   reference?: string;
   simulated?: boolean;
   meeting?: Meeting;
+  /** inquiry sent to the team: the words the visitor reads while waiting for a person */
+  handoff?: { message: string };
   error?: string;
 };
 export type Availability = { simulated: boolean; timezone: string; meeting_type: { id: string; label: string; minutes: number }; days: { date: string; slots: string[] }[] };
@@ -93,6 +95,7 @@ export function parseAction(v: unknown): ActionView | null {
       out.meeting = { start: m.start, end: m.end, minutes: m.minutes as number, type: m.type, reference: m.reference };
     }
     if (v.kind === "booking" && !out.meeting) return null;
+    if (isRec(v.handoff) && str(v.handoff.message, 600)) out.handoff = { message: v.handoff.message };
   }
   if (v.status === "prepared" && v.preview !== undefined) {
     const p = preview(v.preview);

@@ -95,6 +95,38 @@ export function createAiClient(deps: Deps = {}) {
       return r.ok ? { ...(await r.json()), serverNow: serverTime(r) } : null;
     },
     end: () => call("/api/ai/session", { method: "DELETE", credentials: "same-origin" }),
+    /** Team words newer than the identifier this window already has (it polls while open). */
+    async staffMessages(after: number) {
+      const r = await call(`/api/ai/session/staff-messages/${after}`, { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) return null;
+      const data = await r.json().catch(() => null);
+      if (!data || typeof data.taken_over !== "boolean" || !Array.isArray(data.messages)) return null;
+      const messages = data.messages.flatMap((m: { id?: unknown; text?: unknown; at?: unknown; author?: unknown; avatar?: unknown }) =>
+        m && Number.isInteger(m.id) && typeof m.text === "string" && typeof m.at === "string"
+          ? [
+              {
+                id: m.id as number,
+                text: m.text,
+                at: m.at,
+                author: typeof m.author === "string" && m.author.length <= 120 ? m.author : "CodeShaper team",
+                avatar: typeof m.avatar === "string" && m.avatar.length <= 500 ? m.avatar : null,
+              },
+            ]
+          : [],
+      );
+      return {
+        messages,
+        taken_over: data.taken_over as boolean,
+        staff_typing: data.staff_typing === true,
+        staff_author: typeof data.staff_author === "string" && data.staff_author.length <= 120 ? data.staff_author : null,
+        staff_avatar: typeof data.staff_avatar === "string" && data.staff_avatar.length <= 500 ? data.staff_avatar : null,
+      };
+    },
+    /** The visitor is writing (or stopped, with stop=true): the panel shows it briefly. */
+    async typing(stop = false) {
+      const r = await call("/api/ai/session/typing", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ stop }) });
+      return r.ok;
+    },
     send: (text: string, onText: (t: string) => void = () => {}, options: { signal?: AbortSignal; requestId?: string; page?: string } = {}) =>
       deliver({ request_id: options.requestId ?? uuid(), text, stream: true, ...(options.page ? { page: options.page } : {}) }, onText, options.signal),
     /** The visitor asked for another try at a request that failed. It may be charged. */
