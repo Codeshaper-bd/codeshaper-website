@@ -14,6 +14,7 @@ const TEN_MINUTES = 10 * 60_000;
 export const POLICIES = {
   contact: { perVisitor: 6, overall: 100, windowMs: TEN_MINUTES },
   newsletter: { perVisitor: 6, overall: 100, windowMs: TEN_MINUTES },
+  partner: { perVisitor: 6, overall: 100, windowMs: TEN_MINUTES },
   blog: { perVisitor: 300, overall: 6000, windowMs: TEN_MINUTES },
   // counted only after the publish secret has been checked
   publish: { perVisitor: 20, overall: 20, windowMs: TEN_MINUTES },

@@ -94,6 +94,7 @@ const COMPANY_LINKS = [
   { label: "About us", href: "/company/about" },
   { label: "Case studies", href: "/case-studies" },
   { label: "Client reviews", href: "/reviews" },
+  { label: "Partner program", href: "/partner-program" },
   { label: "Industries", href: "/industries" },
   { label: "Blog", href: "/blog" },
   { label: "Contact", href: "/contact" },

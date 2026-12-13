@@ -1607,3 +1607,15 @@ a.svc-card:hover .mega-icon-tile {
 [data-offscreen] *::after {
   animation-play-state: paused !important;
 }
+
+/* /partner-program hero illustration (components/partners/PartnerIllustration.tsx) */
+.pi-layer { animation: pi-float 4.2s ease-in-out infinite; }
+.pi-lock { animation: pi-float 3.2s ease-in-out infinite; }
+.pi-flag { transform-box: fill-box; transform-origin: left center; animation: pi-wave 2.6s ease-in-out infinite; }
+.pi-dash { animation: pi-flow 1.6s linear infinite; }
+@keyframes pi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pi-wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.78); } }
+@keyframes pi-flow { to { stroke-dashoffset: -13; } }
+/* the step labels are too small to read on phones; the page text says the same */
+@media (max-width: 639px) { .pi-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pi-layer, .pi-lock, .pi-flag, .pi-dash { animation: none; } .pi-packet { display: none; } }

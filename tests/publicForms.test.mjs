@@ -23,7 +23,7 @@ test("another site cannot send a lead from a visitor's browser", () => {
   assert.equal(refuseJsonPost(json({ "content-type": "application/json", "sec-fetch-site": "same-site" }))?.status, 403);
 });
 
-for (const route of ["contact", "newsletter"]) {
+for (const route of ["contact", "newsletter", "partner"]) {
   test(`the ${route} route uses that guard before anything else`, () => {
     const source = readFileSync(`src/app/api/${route}/route.ts`, "utf8");
     assert.ok(source.indexOf("refuseJsonPost(request)") > 0 && source.indexOf("refuseJsonPost(request)") < source.indexOf("tooMany(request"));
@@ -91,7 +91,7 @@ const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => 
 const forms = files("src").flatMap((f) => (readFileSync(f, "utf8").match(/<form\b(?:[^>{}"]|"[^"]*"|\{(?:[^{}]|\{[^{}]*\})*\})*>/g) ?? []).map((tag) => ({ f, tag })));
 
 test("the scan finds every form (update the number when one is added, and give it a safe action)", () => {
-  assert.equal(forms.length, 9, forms.map((x) => x.f).join(", "));
+  assert.equal(forms.length, 10, forms.map((x) => x.f).join(", "));
 });
 
 test("every form posts to a plain-form address, so nothing typed can reach a web address", () => {
@@ -107,4 +107,13 @@ test("a custom dropdown does not block the plain form before its script runs", (
   const source = readFileSync("src/components/system/ListSelect.tsx", "utf8");
   assert.ok(source.includes("required={required && ready}"));
   assert.match(source, /useEffect\(\(\) => setReady\(true\), \[\]\)/);
+});
+
+test("the partner route has its own allowance and keeps the CMS-down answer", async () => {
+  const { POLICIES } = await import("../src/lib/rateLimit.ts");
+  assert.deepEqual(Object.keys(POLICIES.partner ?? {}).sort(), ["overall", "perVisitor", "windowMs"]);
+  const source = readFileSync("src/app/api/partner/route.ts", "utf8");
+  assert.ok(source.includes('tooMany(request, "partner")'));
+  assert.ok(source.includes("parsePartnerApplication("));
+  assert.ok(source.includes('"We could not receive that just now. Please try again in a few minutes.", 503'));
 });

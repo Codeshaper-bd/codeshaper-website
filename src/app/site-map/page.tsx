@@ -64,6 +64,7 @@ export default function SiteMapPage() {
                 items={[
                   { label: "Home", href: "/" },
                   { label: "About", href: "/company/about" },
+                  { label: "Partner program", href: "/partner-program" },
                   { label: "Contact", href: "/contact" },
                   { label: "Privacy policy", href: "/legal/privacy" },
                   { label: "Terms of service", href: "/legal/terms" },

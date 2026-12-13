@@ -18,6 +18,7 @@ const MAIN: Record<string, OgCard> = {
   "/products": { eyebrow: "Products", title: "Software we build and run ourselves" },
   "/company/about": { eyebrow: "About", title: "An AI-native software engineering company" },
   "/contact": { eyebrow: "Contact", title: "Tell us your goal. Book a call." },
+  "/partner-program": { eyebrow: "Partners", title: "Bring the client. We'll build the software." },
 };
 
 function build(): Map<string, OgCard> {
