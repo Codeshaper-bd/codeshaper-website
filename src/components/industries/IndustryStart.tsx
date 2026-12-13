@@ -20,6 +20,10 @@ const STEPS = [
  * and step 1, then 2, then 3 lights up; then the page moves on. Phones and
  * reduced motion: no hold, every step shown lit.
  */
+/** How long the section holds, in screen heights of scrolling, and where it holds (px from the top). */
+const HOLD = 1.2;
+const PIN_TOP = 96;
+
 export default function IndustryStart({ card = false }: { card?: boolean }) {
   const reduced = usePrefersReducedMotion();
   const [desktop, setDesktop] = useState(false);
@@ -67,9 +71,10 @@ export default function IndustryStart({ card = false }: { card?: boolean }) {
       const el = outer.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const room = r.height - window.innerHeight;
+      // the section holds 96px from the top (under the navbar) for the extra scroll room below it
+      const room = window.innerHeight * HOLD;
       // the last stretch keeps step 3 lit for a moment before the page moves on
-      const p = room > 0 ? -r.top / (room * 0.85) : 1;
+      const p = (PIN_TOP - r.top) / (room * 0.85);
       setProgress(Math.max(0, Math.min(1, p)));
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
@@ -93,11 +98,11 @@ export default function IndustryStart({ card = false }: { card?: boolean }) {
 
   return (
     <div className={`bg-light-surface ${card ? "p-3 sm:p-4" : ""}`}>
-      {/* desktop: three screens tall, so the held section has room to play out */}
-      <div ref={outer} className={pinned ? "h-[300vh]" : ""}>
+      {/* desktop: extra scroll room under the section (a spacer, not padding: sticky ignores padding), so it can hold while the steps light up */}
+      <div ref={outer} data-hold={pinned ? "" : undefined}>
         <section
           aria-labelledby="start-heading"
-          className={`theme-light ${pinned ? "sticky top-0 flex h-screen items-center" : "py-16 lg:py-24"} ${card ? "rounded-[32px] bg-canvas" : ""}`}
+          className={`theme-light ${pinned ? "sticky top-24" : ""} py-14 lg:py-20 ${card ? "rounded-[32px] bg-canvas" : ""}`}
         >
           <div className="mx-auto grid w-full max-w-[1200px] items-start gap-14 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:px-10">
             <div>
@@ -149,6 +154,7 @@ export default function IndustryStart({ card = false }: { card?: boolean }) {
             </ol>
           </div>
         </section>
+        {pinned && <div aria-hidden style={{ height: `${HOLD * 100}vh` }} />}
       </div>
     </div>
   );
