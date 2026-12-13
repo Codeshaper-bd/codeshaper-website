@@ -88,7 +88,7 @@ const ANNOUNCEMENT = getAnnouncement();
 
 // UX01 prototype (development only): the contact form takes the "Book a call" line's place
 const ContactLink =
-  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1"
+  process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway")
     ? dynamic(() => import("./HeroContactLink"))
     : null;
 

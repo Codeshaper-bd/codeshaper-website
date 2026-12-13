@@ -8,7 +8,7 @@ import { hideAi, returnDraft, takenDraft, useAi } from "./store";
 
 // written out here so a production build can drop the window and its code altogether
 const Workspace =
-  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1"
+  process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway")
     ? dynamic(() => import("@/components/ai-prototype/Workspace"), { ssr: false })
     : null;
 

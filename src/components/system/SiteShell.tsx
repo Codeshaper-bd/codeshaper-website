@@ -15,7 +15,7 @@ import dynamic from "next/dynamic";
 
 // development only: written out so a production build drops the code, not just the markup
 const AiEntry =
-  process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" ? dynamic(() => import("@/components/ai-host/AiEntry")) : null;
+  process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway") ? dynamic(() => import("@/components/ai-host/AiEntry")) : null;
 
 /**
  * Shared page frame — Lenis smooth scroll, Navbar, Newsletter + Footer.

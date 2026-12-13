@@ -91,9 +91,9 @@ test("the prototype never records, calls out or stores", () => {
   for (const f of files) assert.doesNotMatch(readFileSync(f, "utf8"), /getUserMedia|MediaRecorder|SpeechRecognition|speechSynthesis|AudioContext|fetch\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage|document\.cookie|dangerouslySetInnerHTML|gtag|dataLayer|\/api\//, f);
 });
 
-test("the entry point exists only in development with the flag set", () => {
+test("the entry point needs the flag, and in production the real backend too", () => {
   const hero = readFileSync("src/components/hero/HeroAsk.tsx", "utf8");
-  assert.match(hero, /process\.env\.NODE_ENV !== "production" && process\.env\.NEXT_PUBLIC_AI_PROTOTYPE === "1"/);
+  assert.match(hero, /process\.env\.NEXT_PUBLIC_AI_PROTOTYPE === "1" && \(process\.env\.NODE_ENV !== "production" \|\| process\.env\.NEXT_PUBLIC_AI_BACKEND === "gateway"\)/);
   assert.match(hero, /action="\/contact\/continue"/);
 });
 
