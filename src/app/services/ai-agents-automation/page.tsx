@@ -40,8 +40,18 @@ export default function AiAgentsAutomationPage() {
           art={serviceArt(GROUP.slug)}
         />
 
-        {/* the same sections as every service page */}
-        <ServiceStory name={GROUP.name} groupSlug={GROUP.slug} detail={serviceDetail(GROUP.slug)} services={servicesInGroup(GROUP.slug)} servicesTitle={`${GROUP.name} services`} />
+        {/* the same sections as every service page; the flagship's deliverables
+            sit in one section (no separate service list), over a muted photo
+            (Unsplash photo-1519389950473-47ba0277781c, free Unsplash licence) */}
+        <ServiceStory
+          name={GROUP.name}
+          groupSlug={GROUP.slug}
+          detail={serviceDetail(GROUP.slug)}
+          services={servicesInGroup(GROUP.slug)}
+          servicesTitle={`${GROUP.name} services`}
+          showServices={false}
+          deliverablesImage="/media/services/what-we-deliver-bg.jpg"
+        />
       </div>
     </SiteShell>
   );

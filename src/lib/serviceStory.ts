@@ -1,4 +1,5 @@
 import type { ServiceGroupSlug } from "@/data/services";
+import type { ProblemArtName } from "@/components/services/ProblemArt";
 
 /**
  * Words for the sections of every /services/<slug> page, one set per service
@@ -8,9 +9,13 @@ import type { ServiceGroupSlug } from "@/data/services";
  * how the work is done and claim no numbers, clients or results; a person must
  * check them before launch.
  */
-export type Item = { title: string; description: string };
+export type Item = { title: string; description: string; art?: ProblemArtName };
 export type Story = {
+  problemsTitle?: string;
+  problemsIntro?: string;
   problems: Item[];
+  /** Optional line under the "What We Deliver" title. */
+  deliverablesIntro?: string;
   deliverables: Item[];
   process: Item[];
   stack: { category: string; tools: string[] }[];
@@ -26,17 +31,25 @@ const faqs = (first: { q: string; a: string }) => [
 
 export const SERVICE_STORIES: Record<string, Story> = {
   "ai-agents-automation": {
+    // the owner's words (13 Dec 2026), cards 01 to 04
+    problemsTitle: "Where businesses lose time, leads and opportunities.",
+    problemsIntro: "Running a business shouldn't mean spending hours on repetitive tasks. We help eliminate everyday bottlenecks with intelligent AI agents and automation.",
     problems: [
-      { title: "Manual work that repeats all day", description: "People copy data between tools, answer the same questions and chase approvals by hand." },
-      { title: "Demos that never reach production", description: "A prototype works in a meeting, then breaks on real data, permissions and edge cases." },
-      { title: "No control over what AI does", description: "Actions happen with no approval step, no log and no way to tell why something went wrong." },
-      { title: "Tools that do not talk to each other", description: "The CRM, helpdesk and documents each hold part of the answer." },
+      { art: "leads", title: "Finding new customers takes too much effort", description: "Finding prospects, collecting contact details and qualifying leads manually slows down your sales pipeline." },
+      { art: "content", title: "Marketing content is difficult to keep up with", description: "Creating social posts, writing campaigns, designing creatives and producing videos takes time and resources." },
+      { art: "inbox", title: "Customer messages and follow-ups get missed", description: "Managing inquiries across channels and following up with every potential customer becomes difficult as your business grows." },
+      { art: "tasks", title: "Repetitive work slows down your team", description: "Manual data entry, reporting, scheduling and routine operations take valuable time away from important business decisions." },
+      // REVIEW: 05 and 06 were drafted to make six; the owner has not written them
+      { art: "sync", title: "Your tools do not talk to each other", description: "Customer, order and support details sit in separate apps, so people move them across by hand." },
+      { art: "answers", title: "Answers are buried in files and chats", description: "Your team spends time hunting for the right document before they can reply or decide." },
     ],
+    // the owner's words (13 Dec 2026), one section: no separate service list
+    deliverablesIntro: "Practical AI solutions that help your business find customers, create more, respond faster and operate efficiently.",
     deliverables: [
-      { title: "Workflow map", description: "The steps worth automating, and the ones that should stay with a person." },
-      { title: "Agents inside your tools", description: "Connected to the systems your team already uses." },
-      { title: "Human approval steps", description: "Anything consequential waits for a person." },
-      { title: "Logs, tests and monitoring", description: "So you can see what ran, and catch it when quality slips." },
+      { title: "More qualified leads", description: "Discover prospects, enrich lead data and identify potential customers automatically." },
+      { title: "Faster marketing production", description: "Generate marketing copy, social media posts, campaigns and promotional videos with AI." },
+      { title: "Always-on customer support", description: "Answer common questions, manage inquiries and support customers with AI agents." },
+      { title: "Less manual work", description: "Connect your tools, automate workflows and reduce repetitive administrative tasks." },
     ],
     process: [
       { title: "Map the use case", description: "Find where automation saves real time." },

@@ -1,0 +1,14 @@
+/* the rows arrive one after another, stay, then start over */
+.in { animation: arrive 7s ease-out infinite backwards; }
+@keyframes arrive {
+  0% { opacity: 0; transform: translateY(8px); }
+  8%, 92% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+.wait { animation: wait 2.4s ease-in-out infinite; }
+@keyframes wait { 50% { opacity: 0.45; } }
+.tick { animation: turn 4s linear infinite; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .in, .wait, .tick { animation: none; }
+}

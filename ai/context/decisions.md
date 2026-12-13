@@ -14,6 +14,7 @@ Standing decisions from the owner. They override general best practice. Add new 
 
 | Date | Decision |
 |---|---|
+| 2026-12-13 | **AI Agents & Automation "What We Deliver"** is one section: the owner's four outcomes (More qualified leads, Faster marketing production, Always-on customer support, Less manual work) with their exact words and intro, over a muted full-width photo; the separate "AI Agents & Automation services" card grid is removed there. Other service pages keep their service list. |
 | 2026-12-13 | **/services shows the owner's reference bento** ("One team to build, secure and run your AI product": AI Agents, Secure & Rescue, Custom & Enterprise Software, Product SaaS & Mobile, Agentic Ecommerce, Run & Govern) in place of the five "Service Groups" cards; animated mockups; white cards in light, the reference's deep cards in dark. Code: `components/sections/services-grid/`. |
 | 2026-12-13 | **The reference is for the homepage "Our services" section** (clarified later the same day). It now shows the same bento with the CMS words; the old `services-bento/` (with its detail pop-ups) is unmounted, not deleted. |
 | 2026-12-13 | **Services bento motion:** cards never move on hover. Inside, each card is a looping demo of the product in use (ticket approved, review run, order landing in a table, form filled, purchase made); it pauses off screen and shows the finished screen under reduced motion. Supersedes 10 Dec "build once and stay" for this section. |

@@ -9,9 +9,10 @@ import { CASE_STUDIES } from "@/lib/caseStudies";
 import { REAL_REVIEWS } from "@/data/reviews";
 import { MODEL_OVERVIEWS } from "@/lib/engagementContent";
 import { INDUSTRIES } from "@/lib/navigation";
-import { serviceStory } from "@/lib/serviceStory";
+import { serviceStory, type Item } from "@/lib/serviceStory";
 import type { Detail } from "@/lib/details";
 import type { Service, ServiceGroupSlug } from "@/data/services";
+import ProblemArt from "./ProblemArt";
 import { BookCallCta, JsonLd, ServiceCardGrid, ServicesSection } from "./ServicePageParts";
 
 /** the header and footer width, so every section lines up with them */
@@ -31,6 +32,8 @@ export default function ServiceStory({
   detail,
   services,
   servicesTitle,
+  showServices = true,
+  deliverablesImage,
 }: {
   name: string;
   groupSlug: ServiceGroupSlug;
@@ -38,9 +41,13 @@ export default function ServiceStory({
   /** group pages: the group's services; service pages: related ones */
   services: Service[];
   servicesTitle: string;
+  /** The flagship AI page keeps everything in one section, with no service list. */
+  showServices?: boolean;
+  /** Optional muted photo behind the "What We Deliver" section. */
+  deliverablesImage?: string;
 }) {
   const story = serviceStory(groupSlug);
-  const problems = detail.problems?.length ? detail.problems.map((p) => ({ title: p, description: "" })) : story.problems;
+  const problems: Item[] = detail.problems?.length ? detail.problems.map((p) => ({ title: p, description: "" })) : story.problems;
   const deliverables = detail.deliverables?.length ? detail.deliverables : story.deliverables;
   const process = detail.process?.length ? detail.process : story.process;
   const stack = detail.stack?.length ? detail.stack : story.stack;
@@ -58,21 +65,32 @@ export default function ServiceStory({
 
   return (
     <>
-      <ServicesSection width={WIDTH} id="service-problems-heading" first label="Problems We Solve" title="Where teams usually get stuck.">
-        <div className="mt-10 grid gap-5 sm:grid-cols-2">
+      <ServicesSection width={WIDTH} id="service-problems-heading" first label="Problems We Solve" title={story.problemsTitle ?? "Where teams usually get stuck."} description={story.problemsIntro}>
+        {/* six make square cards, three to a row */}
+        <div className={`mt-10 grid gap-5 md:grid-cols-2 ${problems.length % 3 === 0 ? "xl:grid-cols-3" : ""}`}>
           {problems.map((p, i) => (
-            <Reveal key={p.title} delay={(i % 2) * 70}>
-              <div className={CARD}>
-                <span className="font-urbanist text-[13px] font-bold text-brand-text">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className={`mt-2 ${H3}`}>{p.title}</h3>
-                {p.description && <p className={TEXT}>{p.description}</p>}
-              </div>
+            <Reveal key={p.title} delay={(i % 3) * 70} className="h-full">
+              <article className={`${CARD} flex flex-col !p-3 transition-colors hover:border-brand/40 ${p.art ? "xl:aspect-square" : ""}`}>
+                {p.art && <ProblemArt name={p.art} />}
+                <div className="px-3 pb-2 pt-4">
+                  <span className="font-urbanist text-[13px] font-bold text-brand-text">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-1 font-urbanist text-[18px] font-bold leading-snug text-ink">{p.title}</h3>
+                  {p.description && <p className="mt-1.5 font-urbanist text-[14px] leading-relaxed text-ink-dim">{p.description}</p>}
+                </div>
+              </article>
             </Reveal>
           ))}
         </div>
       </ServicesSection>
 
-      <ServicesSection width={WIDTH} id="service-deliver-heading" label="What We Deliver" title={`What you get with ${name}.`}>
+      <ServicesSection
+        width={WIDTH}
+        id="service-deliver-heading"
+        label="What We Deliver"
+        title={`What you get with ${name}.`}
+        description={story.deliverablesIntro}
+        backgroundImage={deliverablesImage}
+      >
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {deliverables.map((d, i) => (
             <Reveal key={d.title} delay={(i % 4) * 60}>
@@ -83,7 +101,7 @@ export default function ServiceStory({
             </Reveal>
           ))}
         </div>
-        {services.length > 0 && (
+        {showServices && services.length > 0 && (
           <>
             <h3 className={`mt-14 ${H3}`}>{servicesTitle}</h3>
             <div className="-mt-4">

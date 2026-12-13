@@ -118,6 +118,7 @@ export function ServicesSection({
   description,
   width = "max-w-6xl",
   first = false,
+  backgroundImage,
   children,
 }: {
   id: string;
@@ -127,13 +128,25 @@ export function ServicesSection({
   width?: string;
   /** The first section after the hero has no top border. */
   first?: boolean;
+  /** Optional muted, full-bleed photo behind the section (both themes). */
+  backgroundImage?: string;
   children: ReactNode;
 }) {
   return (
     <section
-      className={`${first ? "" : "border-t border-hairline-light "}bg-light-surface py-14 lg:py-20`}
+      className={`${first ? "" : "border-t border-hairline-light "}${backgroundImage ? "relative isolate overflow-hidden " : ""}bg-light-surface py-14 lg:py-20`}
       aria-labelledby={id}
     >
+      {backgroundImage && (
+        <>
+          <div
+            aria-hidden
+            className="-z-10 absolute inset-0 scale-105 bg-cover bg-center blur-[3px] dark:brightness-[0.55] dark:saturate-50"
+            style={{ backgroundImage: `url(${backgroundImage})` }}
+          />
+          <div aria-hidden className="-z-10 absolute inset-0 bg-page/82" />
+        </>
+      )}
       <div className={`mx-auto ${width} px-6 lg:px-10`}>
         <Reveal>
           <SectionLabel>{label}</SectionLabel>
