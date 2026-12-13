@@ -1,8 +1,10 @@
 import { Compass, PhoneCall, Rocket } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
 import Reveal from "@/components/system/Reveal";
 import BookingForm from "@/components/sections/BookingForm";
 import { homeCopy, type CopyOf } from "@/lib/homeCopy";
+import { contactChannels } from "@/lib/publishedContact";
 
 /**
  * Homepage › let's talk: the page's closing move, on a white card
@@ -19,6 +21,8 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
   const c = homeCopy("letsTalk", copy);
   const base = homeCopy("letsTalk").steps;
   const steps = base.map((s, i) => ({ ...s, ...Object.fromEntries(Object.entries(c.steps[i] ?? {}).filter(([, v]) => v)) }));
+
+  const whatsapp = contactChannels().whatsapp.replace(/\D/g, "");
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
@@ -40,7 +44,7 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
                 <li key={i} className="relative pb-8 last:pb-0">
                   <Reveal delay={80 + i * 90} className="flex gap-5">
                     {!last && <span aria-hidden className="absolute bottom-1 left-[21px] top-12 w-px bg-gradient-to-b from-[#0b0f19]/15 to-[#0b0f19]/[0.03]" />}
-                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
+                    <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-fg/[0.08] bg-card text-ink shadow-[0_1px_2px_rgba(11,15,25,0.05)]">
                       <Icon size={18} strokeWidth={1.75} aria-hidden />
                     </span>
                     <div className="pt-1.5">
@@ -54,11 +58,16 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
             })}
           </ol>
 
-          <Reveal delay={360}>
-            <p className="mt-10 inline-flex items-center gap-2 rounded-full border border-[#0b0f19]/[0.08] bg-white px-4 py-2 font-urbanist text-[13px] text-ink-dim">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" />
-              {c.note}
-            </p>
+          <Reveal delay={360} className="mt-10">
+            <a
+              href={`https://wa.me/${whatsapp}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 font-urbanist text-[13px] font-bold text-fg transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
+            >
+              <SiWhatsapp size={16} aria-hidden />
+              Chat on WhatsApp
+            </a>
           </Reveal>
         </div>
 

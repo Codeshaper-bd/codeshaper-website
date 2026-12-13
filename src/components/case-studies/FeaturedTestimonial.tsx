@@ -38,7 +38,7 @@ export default function FeaturedTestimonial() {
             <div className="relative aspect-[4/3] overflow-hidden rounded-[28px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={story.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-              <span className="absolute bottom-4 left-4 rounded-full bg-white/90 px-3.5 py-1.5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-mid backdrop-blur-sm">
+              <span className="absolute bottom-4 left-4 rounded-full bg-card/90 px-3.5 py-1.5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-mid backdrop-blur-sm">
                 {story.industry} · {story.project}
               </span>
             </div>

@@ -31,7 +31,7 @@ export default function ReviewsPage() {
   return (
     <SiteShell>
       <div className="theme-light">
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas px-6 pb-16 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-20 lg:pt-36">
             <HeroBackdrop />
             {/* inside the page container, like every other page hero */}
@@ -47,7 +47,7 @@ export default function ReviewsPage() {
         <div className="bg-light-surface">
           <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-16">
             {/* on white, as on the homepage, so the cream text cards stand out */}
-            <div className="rounded-[32px] bg-white p-3 sm:p-6">
+            <div className="rounded-[32px] bg-card p-3 sm:p-6">
               <TestimonialsGrid />
             </div>
 
@@ -57,7 +57,7 @@ export default function ReviewsPage() {
                 <ul className="mt-6 flex flex-wrap gap-3">
                   {PROFILES.map((b) => (
                     <li key={b.href}>
-                      <a href={b.href} target="_blank" rel="noopener" className="inline-flex items-center gap-2.5 rounded-full border border-hairline-light bg-white px-5 py-3 font-urbanist text-[14px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]">
+                      <a href={b.href} target="_blank" rel="noopener" className="inline-flex items-center gap-2.5 rounded-full border border-hairline-light bg-card px-5 py-3 font-urbanist text-[14px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft">
                         {b.title}
                         {b.subtitle && <span className="font-medium text-ink-dim">{b.subtitle}</span>}
                         <ArrowUpRight size={14} aria-hidden />

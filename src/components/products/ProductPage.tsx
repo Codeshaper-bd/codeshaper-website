@@ -23,7 +23,7 @@ export default function ProductPage({ product: p }: { product: Product }) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "SoftwareApplication", name: p.title, description: p.summary, url: `${SITE_URL}/products/${p.slug}`, applicationCategory: p.category ?? "BusinessApplication", operatingSystem: p.platforms?.join(", ") ?? "Web", publisher: { "@type": "Organization", name: SITE_NAME } }} />
       <div className="theme-light">
         {/* like every page hero: white at the top so the frame blends with the header, rounded only at the bottom */}
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="relative overflow-hidden rounded-b-[28px] bg-canvas sm:rounded-b-[32px] px-6 pb-14 pt-32 lg:px-10 lg:pb-16 lg:pt-32">
             <div aria-hidden className="absolute left-1/2 top-0 h-[460px] w-[760px] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-40 blur-3xl" style={{ background: `radial-gradient(closest-side, ${p.accent ?? "#7c6cff"}33, transparent)` }} />
             <div className="relative mx-auto max-w-3xl text-center">

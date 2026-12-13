@@ -13,7 +13,7 @@ const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 
 
 function Tag({ r }: { r: Review }) {
   if (r.real) return null;
-  return <span className="rounded-full bg-[#fdf2d8] px-2 py-0.5 font-urbanist text-[10px] font-semibold text-[#8a5a0b]">Placeholder</span>;
+  return <span className="rounded-full bg-[#fdf2d8] dark:bg-[#fdf2d8]/12 px-2 py-0.5 font-urbanist text-[10px] font-semibold text-[#8a5a0b] dark:text-[#e3b66a]">Placeholder</span>;
 }
 
 function Company({ r, dark }: { r: Review; dark?: boolean }) {
@@ -22,7 +22,7 @@ function Company({ r, dark }: { r: Review; dark?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-urbanist text-[11.5px] font-semibold backdrop-blur-md ${
-        dark ? "border-white/25 bg-black/20 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
+        dark ? "border-white/25 bg-black/20 text-white" : "border-fg/[0.08] bg-card/70 text-ink"
       }`}
     >
       {r.company}
@@ -55,7 +55,7 @@ export function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay
 
       <span className="absolute inset-x-0 bottom-0 p-5">
         <span className="line-clamp-4 block font-urbanist text-[16px] font-medium leading-snug text-white">&ldquo;{r.quote}&rdquo;</span>
-        <span className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3.5">
+        <span className="mt-4 flex items-center justify-between gap-3 border-t border-card/15 pt-3.5">
           <span className="min-w-0 leading-tight">
             <span className="block font-urbanist text-[14px] font-semibold text-white">{r.name}</span>
             <span className="mt-0.5 block truncate font-urbanist text-[12.5px] text-white/70">
@@ -65,8 +65,8 @@ export function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay
           {r.video && (
             <span aria-hidden className="flex shrink-0 items-center gap-2">
               <span className="font-urbanist text-[11.5px] font-semibold tabular-nums text-white/80">{r.video.duration}</span>
-              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-[transform,background-color,color] duration-300 group-hover/c:scale-110 group-hover/c:bg-white group-hover/c:text-ink">
-                <span className="absolute inset-0 rounded-full bg-white/25 motion-safe:animate-ping [animation-duration:2.6s]" />
+              <span className="relative grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl transition-[transform,background-color,color] duration-300 group-hover/c:scale-110 group-hover/c:bg-card group-hover/c:text-ink">
+                <span className="absolute inset-0 rounded-full bg-card/25 motion-safe:animate-ping [animation-duration:2.6s]" />
                 <Play size={16} className="relative translate-x-[1.5px] fill-current" />
               </span>
             </span>
@@ -89,10 +89,10 @@ export function PhotoCard({ r, onPlay }: { r: Review & { photo: string }; onPlay
 
 export function QuoteCard({ r }: { r: Review }) {
   return (
-    <figure className="group/c relative flex h-full flex-col overflow-hidden rounded-[24px] border border-[#0b0f19]/[0.06] bg-[#f7f5f2] p-6 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_50px_-30px_rgba(11,15,25,0.4)]">
+    <figure className="group/c relative flex h-full flex-col overflow-hidden rounded-[24px] border border-fg/[0.06] bg-[#f7f5f2] dark:bg-surface p-6 transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1 hover:shadow-[0_30px_50px_-30px_rgba(11,15,25,0.4)]">
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 dark:opacity-30"
         style={{ background: "radial-gradient(90% 70% at 100% 100%, rgba(255,162,108,0.45) 0%, rgba(255,201,112,0.2) 40%, rgba(255,255,255,0) 75%)" }}
       />
       <span className="relative flex items-start justify-between gap-2">
@@ -103,9 +103,9 @@ export function QuoteCard({ r }: { r: Review }) {
         <path fill="currentColor" d="M0 24V14.4C0 6.6 4.1 1.8 12.3 0l1.5 3.2C9.6 4.6 7.6 7.2 7.3 11H13v13H0zm18.6 0V14.4C18.6 6.6 22.7 1.8 30.9 0l1.1 3.2c-4.2 1.4-6.2 4-6.5 7.8h5.9v13H18.6z" />
       </svg>
       <blockquote className="relative mt-4 flex-1 font-urbanist text-[19px] font-medium leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
-      <figcaption className="relative mt-6 flex items-center justify-between gap-3 border-t border-[#0b0f19]/[0.08] pt-4">
+      <figcaption className="relative mt-6 flex items-center justify-between gap-3 border-t border-fg/[0.08] pt-4">
         <span className="flex items-center gap-3">
-          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
+          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-card font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
             {initials(r.name)}
           </span>
           <span className="leading-tight">
@@ -119,7 +119,7 @@ export function QuoteCard({ r }: { r: Review }) {
           <Link
             href={`/case-studies/${r.caseSlug}`}
             aria-label={`Read the ${r.company} case study`}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:rotate-45"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fg text-on-fg transition-transform duration-300 hover:rotate-45"
           >
             <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
           </Link>

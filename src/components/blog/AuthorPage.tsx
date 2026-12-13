@@ -50,7 +50,7 @@ export default function AuthorPage({ author, posts }: { author: Author; posts: B
       <div className="theme-light">
         <JsonLd data={PROFILE_JSON_LD} />
 
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] bg-canvas px-6 pb-14 pt-32 sm:rounded-b-[32px] lg:px-10 lg:pb-16 lg:pt-36">
             <HeroBackdrop />
             <div className="relative mx-auto max-w-[1200px]">
@@ -59,7 +59,7 @@ export default function AuthorPage({ author, posts }: { author: Author; posts: B
               </div>
               <Reveal>
                 <div className="flex flex-col gap-7 sm:flex-row sm:items-center sm:gap-8">
-                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full bg-white shadow-[0_18px_40px_-20px_rgba(79,70,229,0.55)] ring-4 ring-white sm:h-32 sm:w-32">
+                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full bg-card shadow-[0_18px_40px_-20px_rgba(79,70,229,0.55)] ring-4 ring-card sm:h-32 sm:w-32">
                     <Image
                       src={author.photo || "/brand/favicon.png"}
                       alt={author.title}
@@ -93,7 +93,7 @@ export default function AuthorPage({ author, posts }: { author: Author; posts: B
                   <AuthorReads slugs={posts.map((p) => p.slug)} />
                   {author.linkedin && (
                     <li>
-                      <a href={author.linkedin} target="_blank" rel="noopener noreferrer me" className="inline-flex items-center gap-2 font-semibold text-ink transition-colors hover:text-[#0a66c2]">
+                      <a href={author.linkedin} target="_blank" rel="noopener noreferrer me" className="inline-flex items-center gap-2 font-semibold text-ink transition-colors hover:text-[#0a66c2] dark:hover:text-[#478cd1]">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
                           <path d={LINKEDIN_PATH} />
                         </svg>
@@ -103,7 +103,7 @@ export default function AuthorPage({ author, posts }: { author: Author; posts: B
                   )}
                   {author.website && (
                     <li>
-                      <a href={author.website} target="_blank" rel="noopener noreferrer me" className="inline-flex items-center gap-2 font-semibold text-ink transition-colors hover:text-[#4f46e5]">
+                      <a href={author.website} target="_blank" rel="noopener noreferrer me" className="inline-flex items-center gap-2 font-semibold text-ink transition-colors hover:text-brand-text">
                         <Globe size={15} strokeWidth={1.9} aria-hidden />
                         Website
                       </a>

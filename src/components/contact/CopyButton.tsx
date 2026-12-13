@@ -20,7 +20,7 @@ export default function CopyButton({ value, label }: { value: string; label: str
           /* clipboard blocked: the link still works */
         }
       }}
-      className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-[#0b0f19]/[0.08] bg-white text-ink-dim transition-colors hover:border-[#0b0f19]/[0.16] hover:text-ink"
+      className="relative z-10 grid h-9 w-9 place-items-center rounded-full border border-fg/[0.08] bg-card text-ink-dim transition-colors hover:border-fg/[0.16] hover:text-ink"
     >
       {done ? <Check size={15} className="text-[#16a34a]" aria-hidden /> : <Copy size={15} aria-hidden />}
     </button>

@@ -44,7 +44,7 @@ export default function SiteMapPage() {
   const posts = [...BLOG_POSTS].sort((a, b) => b.date.localeCompare(a.date));
   return (
     <SiteShell>
-      <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+      <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
         <section className="page-hero theme-light relative isolate overflow-hidden rounded-b-[28px] sm:rounded-b-[32px] bg-canvas pb-16 pt-32 lg:pb-24 lg:pt-36">
           <HeroBackdrop />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">

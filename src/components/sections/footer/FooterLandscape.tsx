@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import FooterWordmark from "../FooterWordmark";
-import { useFooterScene, type Scene } from "./scene";
+import { isNight, useFooterScene, type Scene } from "./scene";
 import { Bug as BugIcon, Moon, Play, RotateCcw, Snowflake, Sun, Trophy, X } from "lucide-react";
 
 /**
@@ -31,7 +31,7 @@ const JUMP = 760; // about 110 px high
 const WORD_BASE = 170;
 const WORD_BASE_SM = 128;
 const HINT_MS = 2600;
-/** the strip controls sit on white pills, so they keep dark text in every scene (night turns the footer text light) */
+/** the strip controls sit on white pills, so they keep dark text in every scene and theme (literal white/ink here, not theme tokens) */
 const LIGHT_UI = "[--color-ink:#0b0f19] [--color-ink-dim:#626873] [--color-ink-mid:#374151]"; // the controls hint shows when a game starts, then fades
 type Bug = { x: number; el: HTMLSpanElement; passed: boolean };
 
@@ -64,7 +64,7 @@ type Palette = {
   /** dims the white house on the build site at night */
   site?: string;
 };
-const SCENES: Record<Scene, Palette> = {
+const SCENES: Record<Exclude<Scene, "nightSnow">, Palette> = {
   day: {
     far: "#dcd7fb", hills: "#cbc4f6", land: "#e5e0fd", trunk: "#8a84b8", treeA: "#a5cfb6", treeB: "#b9dcc6",
     wall: "#ffffff", roofs: ["#f3b69c", "#8f8cff", "#c9a0f0"], win: "#c9c2f6", door: "#8f8cff",
@@ -85,8 +85,12 @@ const SCENES: Record<Scene, Palette> = {
     snowRoofs: true,
   },
 };
-const SCENE_ICONS = { day: Sun, night: Moon, snow: Snowflake } as const;
-const SCENE_NAMES = { day: "Day", night: "Night", snow: "Snowfall" } as const;
+/** night with snowfall (owner, 12 Dec 2026: snow works in both themes): the night landscape, snow on the roofs */
+const PALETTES: Record<Scene, Palette> = { ...SCENES, nightSnow: { ...SCENES.night, snowRoofs: true, grass: "#4b5f8a" } };
+const THEMES = [
+  { v: "light", Icon: Sun, name: "Day (light theme)" },
+  { v: "dark", Icon: Moon, name: "Night (dark theme)" },
+] as const;
 // fixed positions, so server and client render the same snow
 const FLAKES = Array.from({ length: 46 }, (_, i) => ({ x: (i * 41.7) % 100, s: 2 + (i % 3), dur: 7 + (i % 5) * 1.6, d: -((i * 1.37) % 9), drift: ((i % 5) - 2) * 9 }));
 
@@ -103,8 +107,8 @@ export default function FooterLandscape() {
   const [reduced, setReduced] = useState(false);
   const [touch, setTouch] = useState(false);
   const [hint, setHint] = useState(false);
-  const { scene, setScene: pickScene } = useFooterScene();
-  const pal = SCENES[scene];
+  const { scene, theme, snow, setTheme, setSnow } = useFooterScene();
+  const pal = PALETTES[scene];
   const hintTimer = useRef(0);
 
   const s = useRef({
@@ -306,7 +310,7 @@ export default function FooterLandscape() {
     <div className="relative flex w-full flex-col justify-end" style={{ minHeight: SHOWN }}>
       {/* the scene's sky: behind the wordmark, fading in from the footer above */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-12 bottom-0 transition-opacity duration-700" style={{ background: pal.sky ?? "none", opacity: pal.sky ? 1 : 0 }}>
-        {scene === "night" && (
+        {isNight(scene) && (
           <>
             <span className="absolute left-[5%] top-[14%] h-7 w-7 rounded-full bg-[#fff4d0] shadow-[0_0_24px_6px_rgba(255,244,208,0.35)] sm:left-[3%] sm:h-9 sm:w-9" />
           </>
@@ -352,7 +356,7 @@ export default function FooterLandscape() {
       </div>
 
       <div ref={fx} aria-hidden className="pointer-events-none absolute inset-0 z-[3]" />
-      {scene === "snow" && (
+      {snow && (
         <div aria-hidden className="pointer-events-none absolute inset-0 z-[4]">
           {FLAKES.map((f, i) => (
             <span key={i} className="scene-flake absolute top-0 rounded-full bg-white" style={{ left: `${f.x}%`, width: f.s, height: f.s, animationDuration: `${f.dur}s`, animationDelay: `${f.d}s`, ["--drift" as string]: `${f.drift}px` }} />
@@ -394,22 +398,31 @@ export default function FooterLandscape() {
 
       {mode === "idle" && (
         <div role="group" aria-label="Scene" className={`${LIGHT_UI} pointer-events-auto absolute right-4 top-4 z-10 flex items-center gap-0.5 rounded-full bg-white/70 p-0.5 shadow-[0_2px_8px_-4px_rgba(11,15,25,0.25)] backdrop-blur-md sm:right-8`}>
-          {(Object.keys(SCENES) as Scene[]).map((v) => {
-            const Icon = SCENE_ICONS[v];
-            return (
-              <button
-                key={v}
-                type="button"
-                onClick={() => pickScene(v)}
-                aria-pressed={scene === v}
-                aria-label={`${SCENE_NAMES[v]} scene`}
-                title={SCENE_NAMES[v]}
-                className={`grid h-7 w-7 place-items-center rounded-full transition-colors ${scene === v ? "bg-[#0b0f19] text-white" : "text-ink-dim hover:bg-white hover:text-ink"}`}
-              >
-                <Icon size={13} aria-hidden />
-              </button>
-            );
-          })}
+          {/* Day / Night = the site theme; Snowfall is an extra that works in both */}
+          {THEMES.map(({ v, Icon, name }) => (
+            <button
+              key={v}
+              type="button"
+              onClick={() => setTheme(v)}
+              aria-pressed={theme === v}
+              aria-label={name}
+              title={name}
+              className={`grid h-7 w-7 place-items-center rounded-full transition-colors ${theme === v ? "bg-[#0b0f19] text-white" : "text-ink-dim hover:bg-white hover:text-ink"}`}
+            >
+              <Icon size={13} aria-hidden />
+            </button>
+          ))}
+          <span aria-hidden className="mx-0.5 h-4 w-px bg-[#0b0f19]/15" />
+          <button
+            type="button"
+            onClick={() => setSnow(!snow)}
+            aria-pressed={snow}
+            aria-label="Snowfall"
+            title={snow ? "Snowfall: on" : "Snowfall: off"}
+            className={`grid h-7 w-7 place-items-center rounded-full transition-colors ${snow ? "bg-[#4f46e5] text-white" : "text-ink-dim hover:bg-white hover:text-ink"}`}
+          >
+            <Snowflake size={13} aria-hidden />
+          </button>
         </div>
       )}
 

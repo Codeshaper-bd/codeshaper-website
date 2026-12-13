@@ -9,7 +9,7 @@ import type { BrandEntry } from "@/lib/products";
 type Screen = Pick<BrandEntry, "title" | "kind" | "site" | "image" | "mark" | "accent">;
 
 const EVERY = 4000; // ms before the next product comes forward
-const ARROW = "grid h-8 w-8 place-items-center rounded-full border border-[#0b0f19]/10 text-ink transition-colors hover:bg-[#0b0f19] hover:text-white";
+const ARROW = "grid h-8 w-8 place-items-center rounded-full border border-fg/10 text-ink transition-colors hover:bg-fg hover:text-on-fg";
 
 /** Front, second, third; everything else waits, unseen, behind the third. */
 const PLACES = [
@@ -57,8 +57,8 @@ export default function HeroDeck({ screens }: { screens: Screen[] }) {
               aria-hidden={!front}
               className={`group absolute left-0 top-0 w-[320px] origin-top-right transition-[translate,scale,opacity] duration-700 ease-[cubic-bezier(0.22,1.2,0.36,1)] motion-reduce:transition-none ${PLACES[rank] ?? AWAY}`}
             >
-              <div className={`overflow-hidden rounded-xl border border-white bg-white shadow-[0_28px_50px_-26px_rgba(35,26,94,0.5)] transition-[translate] duration-300 ${front ? "group-hover:-translate-y-1.5" : rank < 3 ? "group-hover:-translate-y-2" : ""}`}>
-                <div className="flex h-9 items-center gap-2 border-b border-[#0b0f19]/[0.07] px-3 font-urbanist">
+              <div className={`overflow-hidden rounded-xl border border-card bg-card shadow-[0_28px_50px_-26px_rgba(35,26,94,0.5)] transition-[translate] duration-300 ${front ? "group-hover:-translate-y-1.5" : rank < 3 ? "group-hover:-translate-y-2" : ""}`}>
+                <div className="flex h-9 items-center gap-2 border-b border-fg/[0.07] px-3 font-urbanist">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {s.mark ? <img src={s.mark} alt="" width={18} height={18} className="h-[18px] w-[18px] rounded object-contain" /> : <span aria-hidden className="h-3 w-3 rounded-full" style={{ background: s.accent }} />}
                   <span className="text-[13px] font-bold text-ink">{s.title}</span>
@@ -89,14 +89,14 @@ export default function HeroDeck({ screens }: { screens: Screen[] }) {
             const on = i === active;
             return (
               <button key={s.title} type="button" onClick={() => setActive(i)} aria-label={`Show ${s.title}`} aria-current={on} className="group/dot grid h-6 place-items-center px-[3px]">
-                <span className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-300 ${on ? "w-6 bg-[#0b0f19]/20" : "w-1.5 bg-[#0b0f19]/20 group-hover/dot:bg-[#0b0f19]/45"}`}>
+                <span className={`relative block h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-300 ${on ? "w-6 bg-fg/20" : "w-1.5 bg-fg/20 group-hover/dot:bg-fg/45"}`}>
                   {on && (
                     <span
                       key={`${active}-${playing}`}
                       ref={(el) => {
                         if (playing) el?.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: EVERY, fill: "forwards" });
                       }}
-                      className="absolute inset-0 origin-left rounded-full bg-[#0b0f19]"
+                      className="absolute inset-0 origin-left rounded-full bg-fg"
                     />
                   )}
                 </span>

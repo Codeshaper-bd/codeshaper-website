@@ -74,7 +74,9 @@
   "servicesBento": {
     "eyebrow": "Our Services",
     "title": "One team to design, build, and automate your product.",
-    "button": "Explore all"
+    "button": "Explore all",
+    "helpText": "Not sure which one you need?",
+    "helpButton": "Book a free call"
   },
   "products": {
     "eyebrow": "Our products",

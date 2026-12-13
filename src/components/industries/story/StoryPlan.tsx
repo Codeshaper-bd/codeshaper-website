@@ -50,7 +50,7 @@ export default function StoryPlan({ section, shared, card = true }: { section: E
 
           <ol className="mt-14 grid gap-10 font-urbanist lg:grid-cols-3 lg:gap-0">
             {phases.map((p, i) => (
-              <li key={p.title} className={`flex flex-col border-t-2 pt-6 lg:pr-10 ${i === 0 ? "border-[#0b0f19]" : "border-[#0b0f19]/12"} ${i > 0 ? "lg:pl-10" : ""}`}>
+              <li key={p.title} className={`flex flex-col border-t-2 pt-6 lg:pr-10 ${i === 0 ? "border-fg" : "border-fg/12"} ${i > 0 ? "lg:pl-10" : ""}`}>
                 <p className="flex items-baseline gap-3 text-[13px] font-bold text-ink-dim">
                   <span className="tabular-nums text-ink">{String(i + 1).padStart(2, "0")}</span>
                   {p.when}

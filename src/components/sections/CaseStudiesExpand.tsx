@@ -156,8 +156,8 @@ function StoryPanel({
       onClick={onActivate}
       data-story-index={index}
       style={{ width, minWidth: width, "--card-glow": `${story.accent}35` } as CSSProperties}
-      className={`group relative h-[410px] shrink-0 cursor-pointer select-none overflow-hidden rounded-[28px] bg-[#141316] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] transition-[width,transform,box-shadow] duration-500 ease-out-expo sm:h-[460px] ${
-        isActive ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_30px_70px_var(--card-glow)]" : "hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_20px_50px_rgba(9,9,11,0.35)]"
+      className={`group relative h-[410px] shrink-0 cursor-pointer select-none overflow-hidden rounded-[28px] bg-[#141316] shadow-[inset_0_1px_0_rgba(255,255,255,0.09)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] transition-[width,transform,box-shadow] duration-500 ease-out-expo sm:h-[460px] ${
+        isActive ? "shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_30px_70px_var(--card-glow)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]" : "hover:-translate-y-1 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.09),0_20px_50px_rgba(9,9,11,0.35)]"
       }`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -370,7 +370,7 @@ export default function CaseStudiesExpand() {
                   </button>
                   <Link
                     href="/case-studies"
-                    className="ml-1 inline-flex items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                    className="ml-1 inline-flex items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-sm font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                   >
                     All Case Studies
                     <ArrowRight size={15} strokeWidth={1.75} />

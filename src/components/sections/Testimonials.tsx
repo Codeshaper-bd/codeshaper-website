@@ -109,14 +109,14 @@ const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 
 
 function Tag({ r }: { r: Review }) {
   if (r.real) return null;
-  return <span className="rounded-full bg-[#fdf2d8] px-2 py-0.5 font-urbanist text-[10px] font-semibold text-[#8a5a0b]">Placeholder</span>;
+  return <span className="rounded-full bg-[#fdf2d8] dark:bg-[#fdf2d8]/12 px-2 py-0.5 font-urbanist text-[10px] font-semibold text-[#8a5a0b] dark:text-[#e3b66a]">Placeholder</span>;
 }
 
 function Company({ r, dark }: { r: Review; dark?: boolean }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-urbanist text-[11.5px] font-semibold backdrop-blur-md ${
-        dark ? "border-white/25 bg-black/45 text-white" : "border-[#0b0f19]/[0.08] bg-white/70 text-ink"
+        dark ? "border-white/25 bg-black/45 text-white" : "border-fg/[0.08] bg-card/70 text-ink"
       }`}
     >
       {r.company}
@@ -143,7 +143,7 @@ function CursorHover({ label }: { label: "Play" | "Drag" }) {
     <>
       <span
         aria-hidden
-        className="pointer-events-none absolute left-[var(--x,50%)] top-[var(--y,50%)] z-20 grid h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 scale-50 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink opacity-0 transition-[opacity,scale] duration-300 group-hover/c:scale-100 group-hover/c:opacity-100 group-focus-visible/c:scale-100 group-focus-visible/c:opacity-100"
+        className="pointer-events-none absolute left-[var(--x,50%)] top-[var(--y,50%)] z-20 grid h-[76px] w-[76px] -translate-x-1/2 -translate-y-1/2 scale-50 place-items-center rounded-full bg-card font-urbanist text-[13px] font-semibold text-ink opacity-0 transition-[opacity,scale] duration-300 group-hover/c:scale-100 group-hover/c:opacity-100 group-focus-visible/c:scale-100 group-focus-visible/c:opacity-100"
       >
         {label}
       </span>
@@ -155,7 +155,7 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
   const cutout = r.photo.startsWith(CUTOUTS); // transparent: needs a backdrop
   const inner = (
     <>
-      {cutout && <span aria-hidden className="absolute inset-0 bg-[#f7f5f2]" style={{ backgroundImage: cutoutWash(tone) }} />}
+      {cutout && <span aria-hidden className="absolute inset-0 bg-[#f7f5f2] dark:opacity-40" style={{ backgroundImage: cutoutWash(tone) }} />}
       <Image
         src={r.photo}
         alt={[r.name, r.role, r.company].filter(Boolean).join(", ")}
@@ -174,7 +174,7 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
 
       <span className="absolute inset-x-0 bottom-0 p-5">
         <span className="line-clamp-4 block font-urbanist text-[16px] font-medium leading-snug text-white">&ldquo;{r.quote}&rdquo;</span>
-        <span className="mt-4 flex items-center justify-between gap-3 border-t border-white/15 pt-3.5">
+        <span className="mt-4 flex items-center justify-between gap-3 border-t border-card/15 pt-3.5">
           <span className="min-w-0 leading-tight">
             <span className="block font-urbanist text-[14px] font-semibold text-white">{r.name}</span>
             <span className="mt-0.5 block truncate font-urbanist text-[12.5px] text-white/70">
@@ -185,7 +185,7 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
             <Link
               href={`/case-studies/${r.caseSlug}`}
               aria-label={`Read the ${r.company} case study`}
-              className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-white text-ink transition-transform duration-300 hover:rotate-45"
+              className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-card text-ink transition-transform duration-300 hover:rotate-45"
             >
               <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
             </Link>
@@ -194,7 +194,7 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
             <span aria-hidden className="flex shrink-0 items-center gap-2 transition-opacity duration-300 group-hover/c:opacity-0">
               <span className="font-urbanist text-[11.5px] font-semibold tabular-nums text-white/80">{r.video.duration}</span>
               <span className="relative grid h-11 w-11 place-items-center rounded-full border border-white/40 bg-white/20 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl">
-                <span className="absolute inset-0 rounded-full bg-white/25 motion-safe:animate-ping [animation-duration:2.6s]" />
+                <span className="absolute inset-0 rounded-full bg-card/25 motion-safe:animate-ping [animation-duration:2.6s]" />
                 <Play size={16} className="relative translate-x-[1.5px] fill-current" />
               </span>
             </span>
@@ -219,10 +219,10 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
 
 function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
   return (
-    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] p-6`}>
+    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] dark:bg-surface p-6`}>
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0"
+        className="pointer-events-none absolute inset-0 dark:opacity-30"
         style={{ background: textWash(tone) }}
       />
       <span className="relative flex items-start justify-between gap-2">
@@ -233,9 +233,9 @@ function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; on
         <path fill="currentColor" d="M0 24V14.4C0 6.6 4.1 1.8 12.3 0l1.5 3.2C9.6 4.6 7.6 7.2 7.3 11H13v13H0zm18.6 0V14.4C18.6 6.6 22.7 1.8 30.9 0l1.1 3.2c-4.2 1.4-6.2 4-6.5 7.8h5.9v13H18.6z" />
       </svg>
       <blockquote className="relative mt-4 flex-1 font-urbanist text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
-      <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-[#0b0f19]/[0.08] pt-4">
+      <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-fg/[0.08] pt-4">
         <span className="flex items-center gap-3">
-          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-white font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
+          <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-card font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
             {initials(r.name)}
           </span>
           <span className="leading-tight">
@@ -250,7 +250,7 @@ function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; on
             type="button"
             onClick={(e) => onPlay(r, e.currentTarget)}
             aria-label={`Play video review from ${r.name} (${r.video.duration})`}
-            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:scale-110"
+            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fg text-on-fg transition-transform duration-300 hover:scale-110"
           >
             <Play size={14} className="translate-x-[1px] fill-current" aria-hidden />
           </button>
@@ -259,7 +259,7 @@ function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; on
           <Link
             href={`/case-studies/${r.caseSlug}`}
             aria-label={`Read the ${r.company} case study`}
-            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-[#0b0f19] text-white transition-transform duration-300 hover:rotate-45"
+            className="relative z-30 grid h-9 w-9 shrink-0 cursor-pointer place-items-center rounded-full bg-fg text-on-fg transition-transform duration-300 hover:rotate-45"
           >
             <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
           </Link>
@@ -553,7 +553,7 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                 {/* same pill as "All case studies" */}
                 <Link
                   href="/reviews"
-                  className="mr-2 inline-flex h-11 items-center gap-2 rounded-full border border-[#0b0f19]/10 bg-white px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                  className="mr-2 inline-flex h-11 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
                 >
                   All reviews
                   <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -567,7 +567,7 @@ export default function Testimonials({ copy }: { copy?: CopyOf<"testimonials"> }
                     type="button"
                     aria-label={label}
                     onClick={() => page(d)}
-                    className="group grid h-11 w-11 place-items-center rounded-full border border-[#0b0f19]/10 bg-white text-ink transition-[background-color,color,transform] duration-200 hover:bg-[#0b0f19] hover:text-white active:scale-95"
+                    className="group grid h-11 w-11 place-items-center rounded-full border border-fg/10 bg-card text-ink transition-[background-color,color,transform] duration-200 hover:bg-fg hover:text-on-fg active:scale-95"
                   >
                     <Icon size={16} strokeWidth={1.9} aria-hidden className={`transition-transform duration-200 ${d < 0 ? "group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"}`} />
                   </button>

@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import MeshGradient from "./MeshGradient";
-import { FooterSceneProvider, useFooterScene } from "./scene";
+import { FooterSceneProvider, isNight, useFooterScene } from "./scene";
 
 /**
  * The footer's frame: full width, no card. The mesh gradient fills it and
@@ -14,6 +14,9 @@ import { FooterSceneProvider, useFooterScene } from "./scene";
  * landscape. It fades in from the page over the first 80px (above the first
  * line of text), the mesh switches to night colours and a few stars come out.
  * `data-scene` drives the `night:` variant and the token overrides in globals.css.
+ * Night is the site's dark theme (owner, 12 Dec 2026), so the night background
+ * comes from CSS (.footer-stage in globals.css), keyed off <html data-theme>:
+ * right from the first paint, before this lazily hydrated footer wakes up.
  */
 export default function FooterStage({ children }: { children: ReactNode }) {
   return (
@@ -29,14 +32,13 @@ const STARS = Array.from({ length: 70 }, (_, i) => ({ x: (i * 37.3) % 100, y: 4 
 function Frame({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const { scene } = useFooterScene();
-  const night = scene === "night";
+  const night = isNight(scene);
   return (
     <footer
       ref={ref}
       aria-label="Site footer"
       data-scene={scene}
-      className="theme-light relative isolate overflow-hidden bg-light-surface"
-      style={night ? { background: "linear-gradient(to bottom, var(--color-light-surface) 0, #14122e 80px)" } : undefined}
+      className="footer-stage theme-light relative isolate overflow-hidden bg-light-surface"
     >
       <MeshGradient
         key={night ? "night" : "day"}

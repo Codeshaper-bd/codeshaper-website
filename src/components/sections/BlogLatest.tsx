@@ -55,7 +55,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
               </div>
               <Link
                 href="/blog"
-                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-white px-5 py-2.5 text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-aurora-indigo/30 hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.35)]"
+                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-card px-5 py-2.5 text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-aurora-indigo/30 hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.35)]"
               >
                 {c.button}
                 <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -68,7 +68,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
             <Reveal delay={60} className="lg:col-span-7">
               <Link
                 href={`/blog/${lead.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-hairline-light bg-white p-2.5 transition-colors duration-300 hover:border-[#0b0f19]/[0.12]"
+                className="group flex h-full flex-col overflow-hidden rounded-[12px] border border-hairline-light bg-card p-2.5 transition-colors duration-300 hover:border-fg/[0.12]"
               >
                 {/* the image sits in a thin white frame, like the product and case-study cards */}
                 <div className="relative aspect-[16/9] overflow-hidden rounded-[8px] bg-light-surface">
@@ -80,7 +80,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
                     decoding="async"
                     className="h-full w-full object-cover transition-transform duration-700 ease-out-expo group-hover:scale-[1.04]"
                   />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink shadow-[0_2px_8px_-2px_rgba(11,15,25,0.2)] backdrop-blur-sm">
+                  <span className="absolute left-4 top-4 rounded-full bg-card/90 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-ink shadow-[0_2px_8px_-2px_rgba(11,15,25,0.2)] backdrop-blur-sm">
                     Latest
                   </span>
                 </div>
@@ -92,7 +92,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
                   <p className="mt-3 line-clamp-2 max-w-[60ch] text-[14.5px] leading-relaxed text-ink-dim">{lead.excerpt}</p>
                   <span className="mt-auto flex items-center justify-between gap-4 pt-6 text-[13.5px] font-semibold text-ink">
                     Read the article
-                    <span className="grid h-9 w-9 place-items-center rounded-full border border-[#0b0f19]/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-[#0b0f19] group-hover:bg-[#0b0f19] group-hover:text-white">
+                    <span className="grid h-9 w-9 place-items-center rounded-full border border-fg/[0.1] transition-[background-color,border-color,color,transform] duration-300 group-hover:rotate-45 group-hover:border-fg group-hover:bg-fg group-hover:text-on-fg">
                       <ArrowUpRight size={15} strokeWidth={2} aria-hidden />
                     </span>
                   </span>
@@ -103,12 +103,12 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
             {/* reading list */}
             {rest.length > 0 && (
               <Reveal delay={140} className="lg:col-span-5">
-                <div className="flex h-full flex-col rounded-[12px] border border-hairline-light bg-white p-2.5">
+                <div className="flex h-full flex-col rounded-[12px] border border-hairline-light bg-card p-2.5">
                 <p className="px-4 pb-2 pt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint sm:px-5">More articles</p>
                 <ul className="flex flex-1 flex-col">
                   {rest.map((p, i) => (
                     <li key={p.slug} className={`flex-1 ${i > 0 ? "border-t border-hairline-light" : ""}`}>
-                      <Link href={`/blog/${p.slug}`} className="group flex h-full items-center gap-4 px-2.5 py-4 transition-colors duration-300 hover:bg-[#f7f6fb] sm:gap-5 sm:px-3">
+                      <Link href={`/blog/${p.slug}`} className="group flex h-full items-center gap-4 px-2.5 py-4 transition-colors duration-300 hover:bg-[#f7f6fb] dark:hover:bg-surface-soft sm:gap-5 sm:px-3">
                         <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-[8px] bg-light-surface sm:w-28">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img

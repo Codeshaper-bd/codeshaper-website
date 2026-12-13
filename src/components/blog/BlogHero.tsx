@@ -24,7 +24,7 @@ function facts() {
 
 export default function BlogHero() {
   return (
-    <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+    <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
       <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-14 pt-32 lg:px-10 lg:pb-16 lg:pt-36">
         <HeroBackdrop />
         <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">
@@ -52,7 +52,7 @@ export default function BlogHero() {
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full border border-hairline-light bg-white/60 px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim backdrop-blur-sm transition-colors hover:border-ink-faint hover:text-ink"
+                className="inline-flex items-center gap-2 rounded-full border border-hairline-light bg-card/60 px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim backdrop-blur-sm transition-colors hover:border-ink-faint hover:text-ink"
               >
                 Book a Call
                 <ArrowRight size={15} strokeWidth={1.75} aria-hidden />

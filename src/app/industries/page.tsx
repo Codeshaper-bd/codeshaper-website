@@ -46,7 +46,7 @@ export default function IndustriesIndexPage() {
 
       <div className="theme-light">
         {/* 1. Hero */}
-        <div className="bg-gradient-to-b from-white from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
+        <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
           <Reveal distance={0}>
             <section className="page-hero relative isolate overflow-hidden theme-light rounded-b-[28px] sm:rounded-b-[32px] bg-canvas px-6 pb-16 pt-32 lg:px-10 lg:pb-20 lg:pt-36" aria-labelledby="industries-hero-heading">
               <HeroBackdrop />

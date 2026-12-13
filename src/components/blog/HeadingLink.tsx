@@ -21,9 +21,9 @@ export default function HeadingLink({ id, label }: { id: string; label: string }
         }
       }}
       aria-label={`Copy link to “${label}”`}
-      className="ml-2 inline-grid h-8 w-8 translate-y-[-3px] place-items-center rounded-full align-middle text-ink-faint opacity-0 transition-[opacity,background-color,color] duration-200 hover:bg-white hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 max-lg:hidden"
+      className="ml-2 inline-grid h-8 w-8 translate-y-[-3px] place-items-center rounded-full align-middle text-ink-faint opacity-0 transition-[opacity,background-color,color] duration-200 hover:bg-card hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 max-lg:hidden"
     >
-      {done ? <Check size={15} strokeWidth={2.2} className="text-[#4f46e5]" aria-hidden /> : <Link2 size={15} strokeWidth={2} aria-hidden />}
+      {done ? <Check size={15} strokeWidth={2.2} className="text-brand-text" aria-hidden /> : <Link2 size={15} strokeWidth={2} aria-hidden />}
       {done && (
         <span role="status" className="sr-only">
           Link copied

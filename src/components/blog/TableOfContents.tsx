@@ -48,7 +48,7 @@ function useReading(headings: Heading[], articleId: string) {
 
 function Links({ headings, activeId, onPick }: { headings: Heading[]; activeId: string; onPick?: () => void }) {
   return (
-    <ol className="space-y-1 border-l border-[#0b0f19]/[0.08]">
+    <ol className="space-y-1 border-l border-fg/[0.08]">
       {headings.map((h) => {
         const id = idOf(h);
         const active = activeId === id;
@@ -100,7 +100,7 @@ export default function TableOfContents({
       <div aria-hidden className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-[3px] bg-transparent lg:hidden">
         <div className="h-full bg-[#4f46e5] transition-[width] duration-150" style={{ width: `${pct}%` }} />
       </div>
-      <nav aria-label="On this page" className="rounded-[20px] border border-hairline-light bg-white">
+      <nav aria-label="On this page" className="rounded-[20px] border border-hairline-light bg-card">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -166,7 +166,7 @@ function RailList({ headings, activeId, pct, status }: { headings: Heading[]; ac
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">On this page</p>
         <p aria-live="off" className="text-[12px] font-medium tabular-nums text-ink-faint">{status}</p>
       </div>
-      <div aria-hidden className="mb-5 h-[3px] shrink-0 overflow-hidden rounded-full bg-[#0b0f19]/[0.07]">
+      <div aria-hidden className="mb-5 h-[3px] shrink-0 overflow-hidden rounded-full bg-fg/[0.07]">
         <div className="h-full rounded-full bg-[#4f46e5] transition-[width] duration-150" style={{ width: `${pct}%` }} />
       </div>
       <div

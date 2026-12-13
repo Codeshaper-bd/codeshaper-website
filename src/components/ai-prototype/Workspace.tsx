@@ -331,17 +331,17 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
     </>
   );
 
-  const HEAD_LINK = `${GHOST} hover:!bg-white/70 max-lg:hidden`;
+  const HEAD_LINK = `${GHOST} hover:!bg-card/70 max-lg:hidden`;
 
   return createPortal(
     <div ref={root} data-lenis-prevent data-ai-workspace className={`theme-light fixed inset-x-0 top-0 z-[150] h-[100dvh] ${styles.canvas}`}>
       <div ref={dialog} role="dialog" aria-modal="true" aria-labelledby="ai-title" tabIndex={-1} className="relative flex h-full w-full flex-col text-content">
         {/* the homepage hero's own background, calmer, so words stay easy to read */}
-        <div ref={backdrop} aria-hidden data-canvas-background className="absolute inset-0 -z-10 overflow-hidden bg-white">
+        <div ref={backdrop} aria-hidden data-canvas-background className="absolute inset-0 -z-10 overflow-hidden bg-card">
           <div className={`absolute inset-0 isolate ${styles.calm}`}>
             <HeroBackdrop />
           </div>
-          <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/65 to-white/35" />
+          <div className="absolute inset-0 bg-gradient-to-b from-card/40 via-card/65 to-card/35" />
         </div>
 
         <header data-arrives className="shrink-0 pt-[env(safe-area-inset-top)]">
@@ -352,7 +352,7 @@ export default function Workspace({ open, handoff, founders, onClose, onTaken }:
                 <h2 id="ai-title" className="whitespace-nowrap font-urbanist text-[19px] font-extrabold leading-tight tracking-[-0.02em] text-content sm:text-[21px]">
                   CodeShaper<span className="sr-only"> AI</span>
                 </h2>
-                <p className="w-fit whitespace-nowrap text-[11.5px] leading-tight text-content-muted sm:rounded-full sm:bg-white/70 sm:px-2.5 sm:py-1 sm:ring-1 sm:ring-border">
+                <p className="w-fit whitespace-nowrap text-[11.5px] leading-tight text-content-muted sm:rounded-full sm:bg-card/70 sm:px-2.5 sm:py-1 sm:ring-1 sm:ring-border">
                   <span className="max-xl:hidden">AI consultant · prototype</span>
                   <span className="xl:hidden">AI · prototype</span>
                 </p>

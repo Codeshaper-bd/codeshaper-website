@@ -37,7 +37,7 @@ Everything is written once in `ai/` (map and how to extend: [`ai/README.md`](ai/
 ## Five rules that never bend
 
 1. **Real data only.** Never invent numbers, reviews, clients, people. Unknown → labelled placeholder or hidden.
-2. **Follow the design system** in `ai/knowledge/design/`: no new colours, sizes or patterns without a reason; no dark homepage sections; no AI-looking decoration.
+2. **Follow the design system** in `ai/knowledge/design/`: no new colours, sizes or patterns without a reason; no dark sections in the light theme (the site-wide **dark theme** is separate: every visual change must work in both, see `ai/knowledge/design/11-design-tokens.md`); no AI-looking decoration.
 3. **Look before you claim:** screenshots for visual work, type check for code, tests for the CMS.
 4. **Never commit, push, deploy or email** unless asked in this task. Never expose secrets or leads.
 5. **Record new owner decisions** in `ai/context/decisions.md`.

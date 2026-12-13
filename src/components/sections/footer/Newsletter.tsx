@@ -58,7 +58,7 @@ export default function Newsletter() {
         <Reveal delay={100}>
           <p className="max-w-[46ch] font-urbanist text-[15px] leading-relaxed text-ink-dim">{COPY.text}</p>
           {status === "done" ? (
-            <p role="status" className="mt-5 flex items-center gap-3 rounded-full border border-[#16a34a]/20 bg-white py-2 pl-2 pr-5 font-urbanist text-[14px] font-medium text-ink">
+            <p role="status" className="mt-5 flex items-center gap-3 rounded-full border border-[#16a34a]/20 bg-card py-2 pl-2 pr-5 font-urbanist text-[14px] font-medium text-ink">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#ecfdf5] text-[#16a34a]">
                 <Check size={17} strokeWidth={2.4} aria-hidden />
               </span>
@@ -67,7 +67,7 @@ export default function Newsletter() {
           ) : (
             <form action="/newsletter/subscribe" method="post" onSubmit={submit} className="mt-5" aria-label="Subscribe to the newsletter">
               <input name="company_website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
-              <div className="group/nl flex items-center gap-2 rounded-full border border-[#0b0f19]/[0.09] bg-white p-1.5 pl-5 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_18px_40px_-28px_rgba(11,15,25,0.35)] transition-[border-color,box-shadow] duration-200 hover:border-[#0b0f19]/[0.16] focus-within:border-[#615fff] focus-within:shadow-[0_0_0_4px_rgba(97,95,255,0.12),0_18px_40px_-28px_rgba(11,15,25,0.35)]">
+              <div className="group/nl flex items-center gap-2 rounded-full border border-fg/[0.09] bg-card p-1.5 pl-5 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_18px_40px_-28px_rgba(11,15,25,0.35)] transition-[border-color,box-shadow] duration-200 hover:border-fg/[0.16] focus-within:border-[#615fff] focus-within:shadow-[0_0_0_4px_rgba(97,95,255,0.12),0_18px_40px_-28px_rgba(11,15,25,0.35)]">
                 <label htmlFor="newsletter-email" className="sr-only">
                   Work email
                 </label>
@@ -83,7 +83,7 @@ export default function Newsletter() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="group/btn inline-flex shrink-0 items-center gap-2 rounded-full bg-[#0b0f19] py-2.5 pl-5 pr-3 font-urbanist text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1f2433] disabled:opacity-60"
+                  className="group/btn inline-flex shrink-0 items-center gap-2 rounded-full bg-fg py-2.5 pl-5 pr-3 font-urbanist text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
                 >
                   {status === "sending" ? "Subscribing…" : COPY.button}
                   <ArrowRight size={15} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-hover/btn:translate-x-0.5" />

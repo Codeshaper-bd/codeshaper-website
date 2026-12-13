@@ -45,7 +45,7 @@ export default function IndustryProof({ card = true, caseSlug, picked, title }: 
 
           {story && (
             <Reveal>
-              <Link href={`/case-studies/${story.slug}`} className={`group mt-10 grid overflow-hidden rounded-[22px] border border-[#0b0f19]/10 lg:grid-cols-[1.2fr_1fr] ${card ? "bg-light-surface" : "bg-white"}`}>
+              <Link href={`/case-studies/${story.slug}`} className={`group mt-10 grid overflow-hidden rounded-[22px] border border-fg/10 lg:grid-cols-[1.2fr_1fr] ${card ? "bg-light-surface" : "bg-card"}`}>
                 <div className="relative min-h-[220px] lg:min-h-[340px]">
                   <Image src={story.image} alt={story.imageAlt ?? `${story.project} screen`} fill sizes="(min-width: 1024px) 620px, 100vw" className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]" />
                 </div>
@@ -63,10 +63,10 @@ export default function IndustryProof({ card = true, caseSlug, picked, title }: 
 
           <div className="mt-5 grid gap-5 md:grid-cols-3">
             {quotes.map((q) => (
-              <figure key={q.name} className="flex flex-col rounded-[22px] border border-[#0b0f19]/10 bg-white p-7">
+              <figure key={q.name} className="flex flex-col rounded-[22px] border border-fg/10 bg-card p-7">
                 <blockquote className="flex-1 font-urbanist text-[15px] leading-relaxed text-ink">&ldquo;{q.quote}&rdquo;</blockquote>
-                <figcaption className="mt-6 flex items-center gap-3 border-t border-[#0b0f19]/10 pt-4 font-urbanist">
-                  <span aria-hidden className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-[#0b0f19]/10 bg-light-surface text-[13.5px] font-bold text-ink">
+                <figcaption className="mt-6 flex items-center gap-3 border-t border-fg/10 pt-4 font-urbanist">
+                  <span aria-hidden className="relative grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-fg/10 bg-light-surface text-[13.5px] font-bold text-ink">
                     {"photo" in q && typeof q.photo === "string" ? <Image src={q.photo} alt="" fill sizes="44px" className="object-cover" /> : initials(q.name)}
                   </span>
                   <span>

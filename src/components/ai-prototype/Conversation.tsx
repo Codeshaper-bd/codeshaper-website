@@ -58,7 +58,7 @@ export function AssistantTurn({ working = false, label = "CodeShaper AI", childr
   return (
     <div className="grid gap-x-3 sm:grid-cols-[20px_minmax(0,1fr)]">
       <div className="mb-1 flex items-center gap-1.5 sm:mb-0 sm:block sm:pt-1">
-        <span aria-hidden className={`block text-[#4f46e5] ${working ? styles.working : ""}`}>
+        <span aria-hidden className={`block text-brand-text ${working ? styles.working : ""}`}>
           <MarkSvg className="h-[18px] w-[18px]" id="ai-turn-mark" />
         </span>
         <span aria-hidden className="font-urbanist text-[12.5px] font-bold text-content sm:hidden">{label}</span>

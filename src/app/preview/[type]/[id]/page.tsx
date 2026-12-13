@@ -57,8 +57,8 @@ export default async function PreviewPage({ params, searchParams }: Props) {
     <>
       <div className="fixed bottom-4 left-1/2 z-[90] -translate-x-1/2 rounded-full bg-[#17142e] px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)]">Preview: visitors cannot see this yet</div>
       {view || (
-        <main className="grid min-h-svh place-items-center bg-white p-8 text-center font-urbanist text-[#1d1b33]">
-          <div className="max-w-md"><h1 className="text-2xl font-bold">Not enough to preview yet</h1><p className="mt-3 text-[#5d5a75]">Fill in what is listed under “Before publishing” in the CMS, then try again.</p>{missing.filter((m) => m.includes("not complete") || m.includes("no ")).slice(0, 3).map((m) => <p key={m} className="mt-2 text-sm text-[#8a87a3]">{m}</p>)}</div>
+        <main className="grid min-h-svh place-items-center bg-card p-8 text-center font-urbanist text-[#1d1b33] dark:text-fg">
+          <div className="max-w-md"><h1 className="text-2xl font-bold">Not enough to preview yet</h1><p className="mt-3 text-[#5d5a75] dark:text-content-muted">Fill in what is listed under “Before publishing” in the CMS, then try again.</p>{missing.filter((m) => m.includes("not complete") || m.includes("no ")).slice(0, 3).map((m) => <p key={m} className="mt-2 text-sm text-[#8a87a3]">{m}</p>)}</div>
         </main>
       )}
     </>

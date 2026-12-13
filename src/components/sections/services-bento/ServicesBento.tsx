@@ -1,7 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
-import Image from "next/image";
+import { useCallback, useEffect, useRef, useState, type ComponentType, type MouseEvent } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
@@ -22,36 +21,34 @@ import {
   SiHuggingface,
 } from "react-icons/si";
 import { SERVICE_GROUPS, servicesInGroup, type ServiceGroupSlug } from "@/data/services";
-import { SectionDescription, SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
+import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
+import ExpandIcon from "@/components/system/ExpandIcon";
 import ServiceDialogBody, { type Tool } from "./ServiceDialogBody";
 import { AgentsVisual, SoftwareVisual, IntegrationVisual, DesignVisual, WebVisual } from "./visuals";
 import { homeCopy, type CopyOf } from "@/lib/homeCopy";
 
 /**
- * Services as a simple checkerboard (owner reference, 10 Dec 2026): each of the
- * five service groups is a plain text cell (drawing, name, one line), with a photo
- * between them. Photos: Unsplash (free licence), in public/media/services.
- * Drawings: Liniqo free illustrations (liniqo.com/license: commercial use, no
- * credit), lines thickened for small size, in public/media/services/icons.
+ * Services as a bento of product cards (Stripe "Payments" pattern).
  *
- *  · Clicking a text cell opens a detail dialog: headline, focus line, every
- *    service in the group as a link, the tools we use and a mockup. Native
- *    <dialog> + showModal, so Esc, focus trapping and focus return are the
- *    browser's.
- *  · Layout: lg 3 columns (3 × 3), sm 2 columns, mobile one column.
+ *  · Each of the five service groups is a card: its name as the title and a
+ *    small, realistic mockup of what we ship in that group, on a soft
+ *    corner wash taken from the hero palettes.
+ *  · Clicking a card (or its + button) opens a detail dialog: headline,
+ *    focus line, every service in the group as a link, the tools we use,
+ *    and the same mockup at full size. Native <dialog> + showModal, so Esc,
+ *    focus trapping and focus return are the browser's.
+ *  · Layout: lg 3 columns (agents spans 2 → 2 + 1, then 1 + 1 + 1);
+ *    md 2 columns (agents full width, then pairs); mobile one column.
  *
  * Names, routes and service lists come from data/services.ts; only the
- * headline and the dialog's visual live here.
+ * headline (shown in the dialog) and the visual live here.
  */
 
 type Palette = { wash: string; dot: string };
 
-/** the photo that follows each service cell; the last service has none (5 + 4 fills 3 × 3) */
-const PHOTOS = ["developer", "code-review", "planning", "wireframes"].map((n) => `/media/services/${n}.jpg`);
-
 const CARDS: Record<
   ServiceGroupSlug,
-  { headline: string; palette: Palette; visual: ComponentType; tools: Tool[] }
+  { headline: string; palette: Palette; visual: ComponentType; span?: string; tools: Tool[] }
 > = {
   "ai-agents-automation": {
     headline: "AI agents that finish real work inside the tools you already use",
@@ -60,6 +57,7 @@ const CARDS: Record<
       dot: "#7c6cff",
     },
     visual: AgentsVisual,
+    span: "md:col-span-2",
     tools: [{ icon: SiPython, name: "Python", bg: "#3776AB" }, { icon: SiLangchain, name: "LangChain", bg: "#1C3C3C" }, { icon: SiHuggingface, name: "Hugging Face", bg: "#FFD21E", fg: "#1d2130" }],
   },
   "ai-software-development": {
@@ -107,7 +105,11 @@ const ITEMS = SERVICE_GROUPS.filter((g) => CARDS[g.slug]).map((g) => ({
   services: servicesInGroup(g.slug),
 }));
 
-/** The coloured corner behind the mockup in the details pop-up. */
+/**
+ * The card's corner wash. Plain gradient only: the old feTurbulence grain on
+ * mix-blend-overlay made the browser re-blend the whole card on every frame
+ * of the looping mockups (the main source of scroll lag in this section).
+ */
 function Wash({ palette }: { palette: Palette }) {
   return <div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: palette.wash }} />;
 }
@@ -116,6 +118,18 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
   const c = homeCopy("servicesBento", copy);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // The mockups loop forever in CSS; pause every one of them while the
+  // section is off screen so they cost nothing when nobody is looking.
+  const sectionRef = useRef<HTMLElement>(null);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setPlaying(e.isIntersecting), { rootMargin: "100px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   useEffect(() => {
     const d = dialogRef.current;
     if (!d) return;
@@ -143,6 +157,8 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <section
+        ref={sectionRef}
+        data-anim={playing ? "on" : "off"}
         className="svc-bento theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24"
         aria-labelledby="services-heading"
       >
@@ -157,7 +173,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <Link
                   href="/services"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-aurora-violet px-5 py-2.5 font-urbanist text-[13px] font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                 >
                   {c.button}
                   <ArrowRight size={14} strokeWidth={1.75} />
@@ -165,39 +181,80 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
               </div>
           </div>
 
-          {/* a checkerboard: service, photo, service… */}
-          <ul className="mt-10 grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-y-12">
+          <ul className="mt-10 grid gap-3 md:grid-cols-2 lg:mt-14 lg:grid-cols-3 lg:gap-4">
             {ITEMS.map((item, i) => {
-              const photo = PHOTOS[i];
+              const Visual = item.visual;
               return (
-                <Fragment key={item.group.slug}>
-                  <li className="group relative flex flex-col justify-center py-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={`/media/services/icons/${item.group.slug}.svg`} alt="" width={96} height={96} loading="lazy" className="-ml-2 h-24 w-24" />
-                    <h3 className="mt-3 font-urbanist text-[20px] font-bold leading-tight tracking-tight text-ink">{item.group.name}</h3>
-                    <SectionDescription className="mt-2.5 max-w-[40ch] text-pretty">{item.headline}.</SectionDescription>
-                    {/* the whole cell is this button's hit area (after:inset-0) */}
-                    <button
-                      type="button"
-                      onClick={() => setOpenIdx(i)}
-                      aria-haspopup="dialog"
-                      aria-label={`${item.group.name}: see details`}
-                      className="mt-4 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded font-urbanist text-[13px] font-semibold text-ink outline-none after:absolute after:inset-0 after:content-[''] focus-visible:ring-2 focus-visible:ring-aurora-violet/50"
-                    >
-                      {/* underlines when anywhere on the cell is hovered, since all of it is clickable */}
-                      <span className="underline-offset-4 group-hover:underline">See details</span>
-                      <ArrowRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
-                    </button>
-                  </li>
-                  {photo && (
-                    <li aria-hidden className="relative aspect-[5/3] overflow-hidden rounded-[10px] bg-[#f2f2f0] sm:aspect-auto sm:min-h-[230px]">
-                      <Image src={photo} alt="" fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
-                    </li>
-                  )}
-                </Fragment>
+                <li key={item.group.slug} className={item.span ?? ""}>
+                  {/* a click anywhere opens the details; keyboard users get the button inside */}
+                  <article
+                    onClick={() => setOpenIdx(i)}
+                    className="group relative flex h-[460px] cursor-pointer flex-col overflow-hidden rounded-[20px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.04)] transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-fg/[0.14] hover:shadow-[0_24px_44px_-28px_rgba(11,15,25,0.35)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:h-[480px]"
+                  >
+                    <Wash palette={item.palette} />
+
+                    <div className="relative z-10 p-6 sm:p-7">
+                      <div className="flex items-center justify-between gap-4">
+                        {/* the service's own name is the card's title (owner, 10 Dec 2026: no second headline) */}
+                        <h3 className="flex flex-wrap items-center gap-2 font-urbanist text-[20px] font-semibold leading-tight tracking-[-0.01em] text-ink">
+                          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: item.palette.dot }} />
+                          {item.group.name}
+                          {item.group.flagship && (
+                            <span className="rounded-full bg-fg px-1.5 py-px text-[9px] font-bold uppercase tracking-wide text-on-fg">
+                              New
+                            </span>
+                          )}
+                        </h3>
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`${item.group.name}: see details`}
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-fg/[0.08] bg-card text-[#5b4fd6] dark:text-[#847be0] outline-none after:absolute after:inset-0 after:rounded-[20px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-aurora-violet/50"
+                        >
+                          <ExpandIcon />
+                        </button>
+                      </div>
+                      <div className="mt-4 flex items-center gap-3">
+                        <span className="flex -space-x-1.5">
+                          {item.tools.map((t) => (
+                            <span
+                              key={t.name}
+                              title={t.name}
+                              className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-card"
+                              style={{ background: t.bg, color: t.fg ?? "#fff" }}
+                            >
+                              <t.icon aria-hidden size={11} />
+                            </span>
+                          ))}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-urbanist text-[13px] font-semibold text-ink underline-offset-4 group-hover:underline">
+                          See {item.services.length} services
+                          <ArrowRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover:translate-x-1" />
+                        </span>
+                      </div>
+                    </div>
+
+                    <div aria-hidden className="pointer-events-none relative min-h-0 flex-1 select-none">
+                      <Visual />
+                    </div>
+                  </article>
+                </li>
               );
             })}
           </ul>
+
+          {/* for the visitor who has read the cards and still cannot choose */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4 lg:mt-10">
+            <p className="font-urbanist text-[15px] font-semibold text-ink">{c.helpText}</p>
+            <Link
+              href="/contact"
+              data-booking
+              className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
+            >
+              {c.helpButton}
+              <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
 

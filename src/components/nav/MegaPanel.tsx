@@ -93,7 +93,7 @@ export default function MegaPanel() {
                       <span className="flex items-center gap-2">
                         <span className="mega-row-name font-urbanist text-base font-semibold leading-snug text-ink">{group.name}</span>
                         {group.flagship && (
-                          <span className="shrink-0 rounded-full bg-[#615fff]/10 px-1.5 py-px font-urbanist text-[10px] font-semibold leading-tight text-[#4f46e5]">
+                          <span className="shrink-0 rounded-full bg-[#615fff]/10 px-1.5 py-px font-urbanist text-[10px] font-semibold leading-tight text-brand-text">
                             New
                           </span>
                         )}

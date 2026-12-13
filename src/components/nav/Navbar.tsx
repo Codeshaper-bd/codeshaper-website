@@ -33,6 +33,7 @@ const preloadMenus = () => {
 };
 import MobileTabBar from "./MobileTabBar";
 import Magnetic from "@/components/system/Magnetic";
+import ThemeToggle from "@/components/nav/ThemeToggle";
 
 /**
  * Header.
@@ -70,9 +71,9 @@ const DOCK_MIN_SCROLL = 160; // never dock while the top bar could still be on s
 const DOCK_AT = 0.35; // dock once the hero's bottom passes 35% of the viewport
 
 const triggerCls =
-  "group relative z-[1] flex select-none items-center gap-1 rounded-full px-3.5 py-[7px] font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-colors hover:text-ink focus-visible:bg-white/70 focus-visible:text-ink data-[state=open]:text-ink data-[current]:bg-white/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
+  "group relative z-[1] flex select-none items-center gap-1 rounded-full px-3.5 py-[7px] font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-colors hover:text-ink focus-visible:bg-card/70 focus-visible:text-ink data-[state=open]:text-ink data-[current]:bg-card/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
 const dockTriggerCls =
-  "group flex select-none items-center gap-1 rounded-full px-3.5 py-2 font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-[background-color,box-shadow,color] duration-200 hover:bg-white/75 hover:text-ink hover:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] focus-visible:bg-white/75 focus-visible:text-ink data-[state=open]:bg-white/80 data-[state=open]:text-ink data-[state=open]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] data-[current]:bg-white/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
+  "group flex select-none items-center gap-1 rounded-full px-3.5 py-2 font-urbanist text-[15px] font-semibold text-ink-dim outline-none transition-[background-color,box-shadow,color] duration-200 hover:bg-card/75 hover:text-ink hover:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] focus-visible:bg-card/75 focus-visible:text-ink data-[state=open]:bg-card/80 data-[state=open]:text-ink data-[state=open]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)] data-[current]:bg-card/80 data-[current]:text-ink data-[current]:shadow-[inset_0_1px_0_#fff,0_1px_3px_rgba(11,15,25,0.08)]";
 
 type Mode = "top" | "dock";
 type Phase = "idle" | "entering" | "leaving";
@@ -273,7 +274,7 @@ export default function Navbar() {
               href="/"
               aria-label="CodeShaper home"
               {...item(0)}
-              className={`group/logo relative flex shrink-0 items-center ${docked ? "dock-item mr-1 rounded-full p-1.5 transition-colors duration-200 hover:bg-white/70" : ""}`}
+              className={`group/logo relative flex shrink-0 items-center ${docked ? "dock-item mr-1 rounded-full p-1.5 transition-colors duration-200 hover:bg-card/70" : ""}`}
             >
               {docked ? (
                 <MarkSvg premium pearls className="h-8 w-8 drop-shadow-[0_3px_8px_rgba(97,95,255,0.35)]" id="dock-mark-mask" />
@@ -291,14 +292,14 @@ export default function Navbar() {
                     />
                     <MarkSvg premium pearls className="relative h-full w-full drop-shadow-[0_4px_10px_rgba(97,95,255,0.35)] transition-[filter,transform] duration-300 ease-out group-hover/logo:-translate-y-px group-hover/logo:drop-shadow-[0_6px_14px_rgba(97,95,255,0.5)]" id="header-mark-mask" />
                   </span>
-                  <span className="font-display text-[23px] font-extrabold leading-none tracking-[-0.02em] text-[#0b0f19]" data-nav-wordmark>
+                  <span className="font-display text-[23px] font-extrabold leading-none tracking-[-0.02em] text-fg" data-nav-wordmark>
                     CodeShaper
                   </span>
                 </span>
               )}
             </Link>
 
-            {docked && <span aria-hidden className="dock-item mx-1 h-6 w-px bg-[#0b0f19]/[0.09] shadow-[1px_0_0_rgba(255,255,255,0.75)]" style={{ "--i": 1 } as CSSProperties} />}
+            {docked && <span aria-hidden className="dock-item mx-1 h-6 w-px bg-fg/[0.09] shadow-[1px_0_0_rgba(255,255,255,0.75)]" style={{ "--i": 1 } as CSSProperties} />}
 
             {/* Top: the links sit in one floating glass capsule (a strong blur
                 with boosted colour, a light top edge, a soft shadow; at least
@@ -324,7 +325,7 @@ export default function Navbar() {
                 <span
                   ref={pillRef}
                   aria-hidden
-                  className="pointer-events-none absolute left-0 top-1 h-[calc(100%-8px)] rounded-full border border-white/90 bg-white/75 opacity-0 shadow-[inset_0_1px_0_#fff,0_2px_8px_-2px_rgba(50,40,120,0.18)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                  className="pointer-events-none absolute left-0 top-1 h-[calc(100%-8px)] rounded-full border border-card/90 bg-card/75 opacity-0 shadow-[inset_0_1px_0_#fff,0_2px_8px_-2px_rgba(50,40,120,0.18)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] transition-[transform,width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
                 />
               )}
               <Nav.Root value={openValue} onValueChange={setOpenValue} onPointerEnter={preloadMenus} onFocus={preloadMenus}>
@@ -364,9 +365,11 @@ export default function Navbar() {
               </Nav.Root>
             </div>
 
-            {docked && <span aria-hidden className="dock-item mx-1.5 h-6 w-px bg-[#0b0f19]/[0.09] shadow-[1px_0_0_rgba(255,255,255,0.75)]" style={{ "--i": 2 + HEADER_ITEMS.length } as CSSProperties} />}
+            {docked && <span aria-hidden className="dock-item mx-1.5 h-6 w-px bg-fg/[0.09] shadow-[1px_0_0_rgba(255,255,255,0.75)]" style={{ "--i": 2 + HEADER_ITEMS.length } as CSSProperties} />}
 
-            <div {...item(3 + HEADER_ITEMS.length)} className={`relative flex items-center gap-3 ${docked ? "dock-item" : ""}`} data-nav-cta={docked ? undefined : ""}>
+            <div {...item(3 + HEADER_ITEMS.length)} className={`relative flex items-center gap-2 sm:gap-3 ${docked ? "dock-item" : ""}`} data-nav-cta={docked ? undefined : ""}>
+              {/* phones: in the Menu sheet instead (MobileMenu), no room here */}
+              <ThemeToggle className={docked ? "lg:h-10! lg:w-10!" : "max-sm:hidden"} />
               {docked ? (
                 <Link
                   href={HEADER_BUTTON.href}
@@ -378,7 +381,7 @@ export default function Navbar() {
                 <Magnetic>
                   <Link
                     href={HEADER_BUTTON.href}
-                    className="cta-glossy group inline-flex h-10 items-center gap-1.5 rounded-full px-4 font-urbanist text-[15px] font-semibold text-white sm:px-5 sm:text-base lg:h-11 lg:pl-5 lg:pr-4"
+                    className="cta-glossy group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-urbanist text-[15px] font-semibold text-white sm:px-5 sm:text-base lg:h-11 lg:pl-5 lg:pr-4"
                   >
                     {HEADER_BUTTON.label}
                     <ArrowRight

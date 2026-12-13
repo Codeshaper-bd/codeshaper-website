@@ -50,7 +50,7 @@ if (typeof window !== "undefined") {
  * Round 6: removed the floating white card entirely per direct request
  * (same change Testimonials got) — this section is now a flat
  * bg-light-surface (#f5f4f2) section with no inner rounded/bg-canvas
- * wrapper. The stat/feature cards' own bg-[#fafafa] still reads as a
+ * wrapper. The stat/feature cards' own bg-[#fafafa] dark:bg-surface-soft still reads as a
  * lighter card against that grey backdrop, same relationship
  * EngagementModels' cards already have with their own flat section.
  *
@@ -168,7 +168,7 @@ function CountUpStat({
   return (
     <div
       ref={wrapRef}
-      className="group relative flex items-center gap-3 overflow-hidden rounded-[18px] border border-hairline bg-[#fafafa] p-3.5 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-aurora-violet/15 hover:shadow-[0_16px_34px_var(--stat-glow)]"
+      className="group relative flex items-center gap-3 overflow-hidden rounded-[18px] border border-hairline bg-[#fafafa] dark:bg-surface-soft p-3.5 transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-aurora-violet/15 hover:shadow-[0_16px_34px_var(--stat-glow)]"
       style={{ "--stat-glow": `${accent}26` } as CSSProperties}
     >
       <div
@@ -198,7 +198,7 @@ function FeatureCard({ feature, index }: { feature: (typeof FEATURES)[number]; i
   const n = String(index + 1).padStart(2, "0");
   return (
     <div
-      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border border-hairline bg-[#fafafa] p-6 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-aurora-violet/20 hover:shadow-[0_24px_50px_var(--feat-glow)]"
+      className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[22px] border border-hairline bg-[#fafafa] dark:bg-surface-soft p-6 transition-[transform,box-shadow,border-color] duration-300 ease-out hover:-translate-y-1.5 hover:border-aurora-violet/20 hover:shadow-[0_24px_50px_var(--feat-glow)]"
       style={{ "--feat-glow": `${feature.accent}22` } as CSSProperties}
     >
       <div
@@ -435,7 +435,7 @@ export default function AboutStudio({ copy }: { copy?: CopyOf<"aboutStudio"> }) 
               <div className="mt-7">
                 <Link
                   href="/company/about"
-                  className="inline-flex items-center gap-2 rounded-full bg-aurora-violet px-7 py-3.5 font-urbanist text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                  className="inline-flex items-center gap-2 rounded-full bg-aurora-violet px-7 py-3.5 font-urbanist text-sm font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                 >
                   About CodeShaper
                   <ArrowRight size={15} strokeWidth={1.75} />
@@ -472,7 +472,7 @@ export default function AboutStudio({ copy }: { copy?: CopyOf<"aboutStudio"> }) 
                     type="button"
                     aria-label="Scroll right"
                     onClick={() => scrollStrip(1)}
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white transition-transform duration-200 hover:scale-[1.05]"
+                    className="flex h-9 w-9 items-center justify-center rounded-full bg-ink text-white dark:text-on-fg transition-transform duration-200 hover:scale-[1.05]"
                   >
                     <ArrowRight size={14} strokeWidth={1.75} />
                   </button>
