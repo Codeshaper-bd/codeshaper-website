@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, ArrowRight } from "lucide-react";
@@ -77,6 +78,7 @@ export default function FaqAccordion({
   stats,
   cta,
   spaced = false,
+  rabbit = false,
 }: {
   id: string;
   title: string;
@@ -86,6 +88,8 @@ export default function FaqAccordion({
   cta?: FaqCta;
   /** Homepage sections: the intro under the title, and room before the list. */
   spaced?: boolean;
+  /** The homepage FAQ's rabbit, running on the top edge of the dark card (needs `cta`). */
+  rabbit?: boolean;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
 
@@ -127,7 +131,10 @@ export default function FaqAccordion({
 
               {cta && (
                 <Reveal delay={160}>
-                  <div className="mt-8 overflow-hidden rounded-[24px] bg-ink p-6 text-white dark:text-on-fg">
+                  <div className={rabbit ? "relative mt-28" : ""}>
+                  {/* the owner's artwork, same as the homepage FAQ card */}
+                  {rabbit && <Image src="/media/rabbit-running.svg" alt="" width={156} height={167} unoptimized className="rabbit-run pointer-events-none absolute -top-[80px] left-0 z-10" />}
+                  <div className={`overflow-hidden rounded-[24px] bg-ink p-6 text-white dark:text-on-fg ${rabbit ? "pt-[100px]" : "mt-8"}`}>
                     <p className="font-urbanist text-base font-bold leading-snug">{cta.title}</p>
                     <p className="mt-1.5 font-urbanist text-[13px] leading-relaxed text-white/55">{cta.description}</p>
                     <Link
@@ -137,6 +144,7 @@ export default function FaqAccordion({
                       {cta.label}
                       <ArrowRight size={14} strokeWidth={1.75} />
                     </Link>
+                  </div>
                   </div>
                 </Reveal>
               )}
