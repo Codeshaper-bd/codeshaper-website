@@ -14,7 +14,7 @@ import { bothFounders } from "@/lib/founders";
 import { THEME_SCRIPT } from "@/lib/themeScript";
 
 // development only: a production build renders nothing here
-const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1";
+const AI = process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway");
 
 /**
  * Typography — Urbanist, self-hosted through next/font/local so Next emits
