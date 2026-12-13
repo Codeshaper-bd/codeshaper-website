@@ -193,7 +193,7 @@ export function useConsultation(announce: (text: string) => void, onContact: (de
     live: undefined as Live | undefined,
     messages,
     /** team typing exists only with the gateway connected (useLiveConsultation) */
-    teamTyping: null,
+    teamTyping: null as { author?: string; avatar?: string | null } | null,
     brief,
     confirmed,
     busy,
