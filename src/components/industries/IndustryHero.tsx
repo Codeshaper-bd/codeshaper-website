@@ -6,9 +6,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
-import TrustStrip from "@/components/sections/TrustStrip";
-import { mainPage } from "@/lib/mainPages";
-import type { CopyOf } from "@/lib/homeCopy";
+import ClientLogos from "@/components/sections/ClientLogos";
 import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
 
 /**
@@ -17,9 +15,6 @@ import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/s
  * right (downwards on phones). The main button opens the booking window on its
  * message form. The homepage's client logos follow right under it.
  */
-
-// the same words as the homepage's client strip (CMS › Home)
-const CLIENTS_COPY = (mainPage("home").sections as { key: string; copy?: CopyOf<"trustStrip"> }[] | undefined)?.find((x) => x.key === "trustStrip")?.copy;
 
 // where each photo's subject sits, so it survives the crop
 const FOCUS: Record<string, string> = {
@@ -115,7 +110,7 @@ export default function IndustryHero({
         </div>
       </section>
     </div>
-    <TrustStrip copy={CLIENTS_COPY} compact />
+    <ClientLogos />
     </>
   );
 }

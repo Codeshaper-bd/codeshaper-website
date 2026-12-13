@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import SiteShell from "@/components/system/SiteShell";
-import { ServicesHero, JsonLd, breadcrumbJsonLd } from "@/components/services/ServicePageParts";
+import { ServicesHero, ServicesSection, ServiceCardGrid, JsonLd, breadcrumbJsonLd } from "@/components/services/ServicePageParts";
+import ClientLogos from "@/components/sections/ClientLogos";
 import { serviceArt } from "@/components/services/serviceArt";
 import ServiceStory from "@/components/services/ServiceStory";
 import { serviceDetail } from "@/lib/details";
@@ -57,6 +58,21 @@ export default function AiAgentsAutomationPage() {
           secondary={{ label: "See all services", href: "/services" }}
           art={serviceArt(GROUP.slug)}
         />
+
+        {/* client logos, the same strip as under the industry heroes */}
+        <ClientLogos noCountries noTitle marquee />
+
+        {/* the group's services, as cards, right after the logos */}
+        <ServicesSection
+          white
+          width="max-w-7xl"
+          id="ai-services-heading"
+          label="Our Services"
+          title="AI agents and automation for the work that slows you down."
+          description="From the first roadmap to agents running in production, we build AI that plugs into the tools your team already uses, with a person in the loop where it matters."
+        >
+          <ServiceCardGrid services={servicesInGroup(GROUP.slug)} />
+        </ServicesSection>
 
         {/* the same sections as every service page; the flagship's deliverables
             sit in one section (no separate service list), over a muted photo

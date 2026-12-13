@@ -2,6 +2,7 @@ import SiteShell from "@/components/system/SiteShell";
 import { serviceDetail, type Detail } from "@/lib/details";
 import { servicesInGroup, servicePath, type ServiceGroup } from "@/data/services";
 import { ServicesHero, JsonLd, breadcrumbJsonLd } from "./ServicePageParts";
+import ClientLogos from "@/components/sections/ClientLogos";
 import { serviceArt } from "./serviceArt";
 import ServiceStory from "./ServiceStory";
 
@@ -30,6 +31,9 @@ export default function ServiceGroupPage({ group, detail = serviceDetail(group.s
           secondary={{ label: "See all services", href: "/services" }}
           art={serviceArt(group.slug)}
         />
+
+        {/* client logos, the same strip as under the industry heroes */}
+        <ClientLogos noCountries marquee />
 
         <ServiceStory name={group.name} groupSlug={group.slug} detail={detail} services={servicesInGroup(group.slug)} servicesTitle={`${group.name} services`} />
       </div>

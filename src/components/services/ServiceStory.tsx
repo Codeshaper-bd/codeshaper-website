@@ -13,6 +13,7 @@ import { serviceStory, type Item } from "@/lib/serviceStory";
 import type { Detail } from "@/lib/details";
 import type { Service, ServiceGroupSlug } from "@/data/services";
 import ProblemArt from "./ProblemArt";
+import ProcessScroll from "./ProcessScroll";
 import { BookCallCta, JsonLd, ServiceCardGrid, ServicesSection } from "./ServicePageParts";
 
 /** the header and footer width, so every section lines up with them */
@@ -66,6 +67,67 @@ export default function ServiceStory({
     .sort((a, b) => Number(!!b.caseSlug && shown.has(b.caseSlug)) - Number(!!a.caseSlug && shown.has(a.caseSlug)))
     .slice(0, 3);
 
+  // the flagship (a page with its own process) shows the tools first, then the process on white
+  const processBlock = (
+    <ServicesSection width={WIDTH} id="service-process-heading" white={!!processSection} label="Our Process" title={processSection?.title ?? "How the work runs, step by step."}>
+      {/* a page's own process reads as a scroll story; the others stay as cards */}
+      {processSection ? (
+        <ProcessScroll steps={processSection.steps} />
+      ) : (
+        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {process.map((step, i) => (
+            <li key={step.title}>
+              <Reveal delay={i * 60} className="h-full">
+                <div className={CARD}>
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-fg font-urbanist text-[13px] font-bold text-on-fg">{i + 1}</span>
+                  <h3 className={`mt-4 ${H3}`}>{step.title}</h3>
+                  <p className={TEXT}>{step.description}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      )}
+      {processSection && (
+        <Reveal>
+          <dl className="mt-14 grid divide-y divide-hairline-light rounded-2xl border border-hairline-light bg-light-raised lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+            {processSection.notes.map((note) => (
+              <div key={note.title} className="flex items-start gap-3.5 p-6">
+                <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-text">
+                  <Icon name={note.icon} size={18} />
+                </span>
+                <div>
+                  <dt className={H3}>{note.title}</dt>
+                  <dd className={TEXT}>{note.description}</dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      )}
+    </ServicesSection>
+  );
+  const techSection = (
+    <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {stack.map((cat, i) => (
+          <Reveal key={cat.category} delay={(i % 4) * 60}>
+            <div className={CARD}>
+              <h3 className={H3}>{cat.category}</h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {cat.tools.map((t) => (
+                  <li key={t} className="rounded-full border border-hairline-light bg-light-surface px-3 py-1.5 font-urbanist text-[13px] text-ink-dim">
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </ServicesSection>
+  );
+
   return (
     <>
       <ServicesSection width={WIDTH} id="service-problems-heading" first label="Problems We Solve" title={story.problemsTitle ?? "Where teams usually get stuck."} description={story.problemsIntro}>
@@ -114,57 +176,17 @@ export default function ServiceStory({
         )}
       </ServicesSection>
 
-      <ServicesSection width={WIDTH} id="service-process-heading" label="Our Process" title={processSection?.title ?? "How the work runs, step by step."}>
-        <ol className={`mt-10 grid gap-5 sm:grid-cols-2 ${processSection ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
-          {process.map((step, i) => (
-            <li key={step.title}>
-              <Reveal delay={i * 60} className="h-full">
-                <div className={CARD}>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-fg font-urbanist text-[13px] font-bold text-on-fg">{i + 1}</span>
-                  <h3 className={`mt-4 ${H3}`}>{step.title}</h3>
-                  <p className={TEXT}>{step.description}</p>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-        {processSection && (
-          <Reveal>
-            <dl className="mt-5 grid divide-y divide-hairline-light rounded-2xl border border-hairline-light bg-light-raised lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-              {processSection.notes.map((note) => (
-                <div key={note.title} className="flex items-start gap-3.5 p-6">
-                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand/10 text-brand-text">
-                    <Icon name={note.icon} size={18} />
-                  </span>
-                  <div>
-                    <dt className={H3}>{note.title}</dt>
-                    <dd className={TEXT}>{note.description}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-          </Reveal>
-        )}
-      </ServicesSection>
-
-      <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {stack.map((cat, i) => (
-            <Reveal key={cat.category} delay={(i % 4) * 60}>
-              <div className={CARD}>
-                <h3 className={H3}>{cat.category}</h3>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {cat.tools.map((t) => (
-                    <li key={t} className="rounded-full border border-hairline-light bg-light-surface px-3 py-1.5 font-urbanist text-[13px] text-ink-dim">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-      </ServicesSection>
+      {processSection ? (
+        <>
+          {techSection}
+          {processBlock}
+        </>
+      ) : (
+        <>
+          {processBlock}
+          {techSection}
+        </>
+      )}
 
       <ServicesSection width={WIDTH} id="service-work-heading" label="Featured Work" title="Proof in real builds.">
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

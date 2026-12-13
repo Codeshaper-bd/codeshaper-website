@@ -136,6 +136,7 @@ export function ServicesSection({
   width = "max-w-6xl",
   first = false,
   backgroundImage,
+  white = false,
   children,
 }: {
   id: string;
@@ -147,11 +148,13 @@ export function ServicesSection({
   first?: boolean;
   /** Optional muted, full-bleed photo behind the section (both themes). */
   backgroundImage?: string;
+  /** White (card) surface instead of the light page surface. */
+  white?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
-      className={`${first ? "" : "border-t border-hairline-light "}${backgroundImage ? "relative isolate overflow-hidden " : ""}bg-light-surface py-14 lg:py-20`}
+      className={`${first ? "" : "border-t border-hairline-light "}${backgroundImage ? "relative isolate overflow-hidden " : ""}${white ? "bg-card" : "bg-light-surface"} py-14 lg:py-20`}
       aria-labelledby={id}
     >
       {backgroundImage && (
@@ -194,7 +197,7 @@ export function ServiceCardGrid({ services, columns = "sm:grid-cols-2 lg:grid-co
               </span>
               <ArrowUpRight size={15} strokeWidth={1.75} className="text-ink-faint transition-colors group-hover:text-aurora-violet" />
             </div>
-            <h3 className="mt-4 font-urbanist text-[15.5px] font-bold text-ink">{svc.title}</h3>
+            <h3 className="mt-4 font-urbanist text-[18px] font-bold leading-snug text-ink">{svc.title}</h3>
             <p className="mt-2 flex-1 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{svc.summary}</p>
           </Link>
         </Reveal>
