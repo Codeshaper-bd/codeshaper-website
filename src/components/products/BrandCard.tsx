@@ -9,6 +9,8 @@ import type { BrandEntry } from "@/lib/products";
  * background and fills the squircle as it is.
  */
 const TILE_MARKS = new Set(["viteerp", "dashcode", "cs size chart"]);
+/** Marks on white with soft corners: the colour behind them would show at the corners, so they sit on white. */
+const WHITE_TILES = new Set(["dashcode"]);
 /** A product without a mark gets a glyph for what it is, never a letter tile. */
 const FALLBACK_GLYPH: Record<string, LucideIcon> = { clientbees: UsersRound };
 
@@ -44,15 +46,15 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
       target="_blank"
       rel="noopener"
       aria-label={`${b.title}: visit ${host} (opens in a new tab)`}
-      className={`relative flex h-full flex-col overflow-hidden rounded-[28px] border border-fg/[0.08] bg-card p-2.5 shadow-[0_24px_60px_-36px_rgba(11,15,25,0.16),0_2px_6px_-2px_rgba(11,15,25,0.03)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg ${wide ? "lg:grid lg:grid-cols-[5fr_7fr] lg:gap-2.5" : ""}`}
+      className={`relative flex h-full flex-col overflow-hidden rounded-[16px] border border-fg/[0.08] bg-card p-2.5 shadow-[0_24px_60px_-36px_rgba(11,15,25,0.16),0_2px_6px_-2px_rgba(11,15,25,0.03)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg ${wide ? "lg:grid lg:grid-cols-[5fr_7fr] lg:gap-2.5" : ""}`}
     >
       <div className="flex flex-1 flex-col px-4 pb-7 pt-5 sm:px-6 sm:pb-8 sm:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-4">
             {/* the app icon */}
             <span
-              className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[18px] shadow-[0_12px_24px_-10px_color-mix(in_srgb,var(--a)_60%,transparent)] ${wide ? "h-[68px] w-[68px]" : "h-16 w-16"}`}
-              style={{ "--a": b.accent, background: `linear-gradient(145deg, color-mix(in srgb, ${b.accent} 78%, white), ${b.accent} 55%, color-mix(in srgb, ${b.accent} 80%, black))` } as React.CSSProperties}
+              className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[18px] ${wide ? "h-[68px] w-[68px]" : "h-16 w-16"}`}
+              style={{ "--a": b.accent, background: WHITE_TILES.has(key) ? "#ffffff" : `linear-gradient(145deg, color-mix(in srgb, ${b.accent} 78%, white), ${b.accent} 55%, color-mix(in srgb, ${b.accent} 80%, black))` } as React.CSSProperties}
             >
               {b.mark ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -67,7 +69,6 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
               ) : Glyph ? (
                 <Glyph aria-hidden size={30} strokeWidth={2} className="text-white" />
               ) : null}
-              <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-white/25" />
             </span>
 
             <div className="min-w-0">
@@ -84,11 +85,6 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
             </div>
           </div>
 
-          {/* the site, as a pill */}
-          <span className="flex max-w-full items-center gap-2 rounded-full border border-fg/[0.08] bg-card px-4 py-2 font-urbanist text-[14px] font-semibold text-ink shadow-[0_6px_16px_-10px_rgba(11,15,25,0.15)]">
-            <span className="truncate">{host}</span>
-            <ArrowUpRight aria-hidden size={16} strokeWidth={2.2} className="shrink-0" style={{ color: accentText }} />
-          </span>
         </div>
 
         {b.line && <p className={`mt-5 max-w-[46ch] text-pretty font-urbanist leading-relaxed text-fg-2 ${wide ? "text-[17px] sm:text-[18px]" : "text-[16px] sm:text-[17px]"}`}>{b.line}</p>}
@@ -119,12 +115,21 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
             </ul>
           )
         )}
+
+        {/* "Visit website" at the foot of the words, on the same line in neighbouring cards */}
+        <div className="mt-auto pt-6">
+          {/* a filled button, so it never reads as one more tag */}
+          <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[14px] font-semibold text-on-fg">
+            <span className="truncate">Visit website</span>
+            <ArrowUpRight aria-hidden size={16} strokeWidth={2.2} className="shrink-0" />
+          </span>
+        </div>
       </div>
 
       {/* the real screen, framed, on an inset panel washed in the product's colour */}
       {b.image && (
         <div
-          className={`relative overflow-hidden rounded-[22px] px-[9%] pt-8 sm:pt-10 ${wide ? "h-[280px] sm:h-[340px] lg:h-auto lg:min-h-[400px] lg:px-[7%] lg:pt-12" : "h-[260px] sm:h-[300px]"}`}
+          className={`relative overflow-hidden rounded-[10px] px-[9%] pt-8 sm:pt-10 ${wide ? "h-[280px] sm:h-[340px] lg:h-auto lg:min-h-[400px] lg:px-[7%] lg:pt-12" : "h-[260px] sm:h-[300px]"}`}
           style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${b.accent} 16%, var(--color-card)), color-mix(in srgb, ${b.accent} 7%, var(--color-card)))` }}
         >
           {/* a faint grid, like a design canvas */}

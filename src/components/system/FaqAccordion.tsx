@@ -79,6 +79,7 @@ export default function FaqAccordion({
   cta,
   spaced = false,
   rabbit = false,
+  sticky = false,
 }: {
   id: string;
   title: string;
@@ -90,6 +91,8 @@ export default function FaqAccordion({
   spaced?: boolean;
   /** The homepage FAQ's rabbit, running on the top edge of the dark card (needs `cta`). */
   rabbit?: boolean;
+  /** Desktop: the left column (title, stats, card) stays in view while the questions scroll, like the homepage FAQ. */
+  sticky?: boolean;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
 
@@ -104,10 +107,11 @@ export default function FaqAccordion({
 
   if (stats || cta) {
     return (
-      <section className="relative overflow-hidden bg-light-surface py-14 lg:py-20" aria-labelledby={id}>
+      // overflow-clip, not overflow-hidden: hidden would stop the sticky column from sticking
+      <section className={`relative ${sticky ? "overflow-clip" : "overflow-hidden"} bg-light-surface py-14 lg:py-20`} aria-labelledby={id}>
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-[340px_1fr] lg:gap-14">
-            <div>
+            <div className={sticky ? "lg:sticky lg:top-28 lg:self-start" : undefined}>
               <Reveal>
                 <SectionEyebrow>FAQ</SectionEyebrow>
                 <SectionTitle id={id}>{title}</SectionTitle>

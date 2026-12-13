@@ -124,6 +124,7 @@ export default function IndustriesIndexPage() {
           items={HUB_FAQS}
           cta={HUB_FAQ_CTA}
           rabbit
+          sticky
         />
       </div>
 
