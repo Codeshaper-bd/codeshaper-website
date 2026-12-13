@@ -101,7 +101,7 @@ export function createAiClient(deps: Deps = {}) {
       if (!r.ok) return null;
       const data = await r.json().catch(() => null);
       if (!data || typeof data.taken_over !== "boolean" || !Array.isArray(data.messages)) return null;
-      const messages = data.messages.flatMap((m: { id?: unknown; text?: unknown; at?: unknown; author?: unknown; avatar?: unknown }) =>
+      const messages: { id: number; text: string; at: string; author: string; avatar: string | null }[] = data.messages.flatMap((m: { id?: unknown; text?: unknown; at?: unknown; author?: unknown; avatar?: unknown }) =>
         m && Number.isInteger(m.id) && typeof m.text === "string" && typeof m.at === "string"
           ? [
               {
