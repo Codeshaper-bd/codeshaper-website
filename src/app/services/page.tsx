@@ -12,7 +12,7 @@ import ContactForm from "@/components/sections/ContactForm";
 import FaqAccordion from "@/components/system/FaqAccordion";
 import CaseStudyCard from "@/components/case-studies/CaseStudyCard";
 import { INDUSTRIES } from "@/lib/navigation";
-import { SERVICE_GROUPS, groupDescriptor, groupSections, servicePath } from "@/data/services";
+import { SERVICE_GROUPS, groupSections, servicePath } from "@/data/services";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { CASE_STUDIES } from "@/lib/caseStudies";
 import { WHAT_YOU_GET, MODEL_OVERVIEWS } from "@/lib/engagementContent";
@@ -21,6 +21,7 @@ import { TRUST_STATS, TRUST_QUOTE, STARTER_PATHS, PILLAR_OUTCOMES, SERVICES_FAQS
 import { SITE_URL } from "@/lib/site";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import JsonLd from "@/components/system/JsonLd";
+import ServicesGrid from "@/components/sections/services-grid/ServicesGrid";
 
 export const metadata: Metadata = mainMeta("services", pageMetadata({
   title: "AI Engineering & Software Development Services | CodeShaper",
@@ -139,38 +140,8 @@ export default function ServicesIndexPage() {
           </div>
         </section>
 
-        {/* 3. Service pillars */}
-        <section className="border-t border-hairline-light bg-light-surface py-14 lg:py-20" aria-labelledby="pillars-heading">
-          <div className="mx-auto max-w-7xl px-6 lg:px-10">
-            <Reveal>
-              <SectionLabel>Service Groups</SectionLabel>
-              <SectionTitle as="h2" id="pillars-heading" className="max-w-xl">
-                Five service groups, one delivery system.
-              </SectionTitle>
-              <SectionDescription className="mt-4 max-w-2xl">
-                Pick a group based on your goal — automate a workflow, ship a new product, connect AI to your
-                systems, improve the experience, or grow your website and store.
-              </SectionDescription>
-            </Reveal>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {SERVICE_GROUPS.map((group, i) => (
-                <Reveal key={group.slug} delay={i * 60}>
-                  <Link
-                    href={`#pillar-${group.slug}`}
-                    className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-light-raised p-6 transition-[transform,box-shadow,border-color] duration-300 ease-out-expo hover:-translate-y-1 hover:border-aurora-violet/40 hover:shadow-[0_20px_44px_rgba(11,15,25,0.08)]"
-                  >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors duration-300 group-hover:border-aurora-violet/50 group-hover:text-aurora-violet">
-                      <Icon name={group.icon} size={18} />
-                    </span>
-                    <h3 className="mt-5 font-urbanist text-lg font-bold tracking-tight text-ink">{group.name}</h3>
-                    <p className="mt-2 flex-1 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{group.focus}</p>
-                    <p className="mt-4 font-urbanist text-[12px] text-ink-faint">{groupDescriptor(group)}</p>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* 3. Service bento */}
+        <ServicesGrid exploreHref={`#pillar-${SERVICE_GROUPS[0].slug}`} />
 
         {/* 4. Help me choose */}
         <section className="border-t border-hairline-light bg-light-surface py-14 lg:py-20" aria-labelledby="help-heading">

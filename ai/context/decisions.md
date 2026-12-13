@@ -10,6 +10,17 @@ Standing decisions from the owner. They override general best practice. Add new 
 | 2026-12-12 | **Snowfall works in both themes** (owner): footer controls are Sun / Moon (= site theme) + a separate Snowfall on/off toggle; night + snow = night landscape with snow on the roofs and falling flakes. Still footer-only. |
 | 2026-12-12 | **Dark theme, round 2:** no logo pearls at night (light keeps them); menus have no white top sheen, depth comes from layered dark surfaces + hairlines; white inset top-edge highlights become a faint 6% edge in dark (they read as white bars). |
 
+## Services page bento (owner, 13 Dec 2026)
+
+| Date | Decision |
+|---|---|
+| 2026-12-13 | **/services shows the owner's reference bento** ("One team to build, secure and run your AI product": AI Agents, Secure & Rescue, Custom & Enterprise Software, Product SaaS & Mobile, Agentic Ecommerce, Run & Govern) in place of the five "Service Groups" cards; animated mockups; white cards in light, the reference's deep cards in dark. Code: `components/sections/services-grid/`. |
+| 2026-12-13 | **The reference is for the homepage "Our services" section** (clarified later the same day). It now shows the same bento with the CMS words; the old `services-bento/` (with its detail pop-ups) is unmounted, not deleted. |
+| 2026-12-13 | **Services bento motion:** cards never move on hover. Inside, each card is a looping demo of the product in use (ticket approved, review run, order landing in a table, form filled, purchase made); it pauses off screen and shows the finished screen under reduced motion. Supersedes 10 Dec "build once and stay" for this section. |
+| 2026-12-13 | **Services cards open a pop-up again:** expand icon top right is the **only** way to open it; a click on the card or its "See services" line goes to the service page. Card titles 22px, the line under the title 13px (first 16px, lowered the same day). The six cards' service lists are in `services-grid/details.ts`. |
+| 2026-12-13 | **Every service details page** (`/services/<slug>`, groups and services) has, in order: Hero, Problems We Solve, What We Deliver, Our Process, Tech We Use, Featured Work, How To Work With Us, Industries We Serve, Testimonials, FAQs, CTA, Footer. Words per group in `lib/serviceStory.ts` (drafts, need review); CMS fields win. |
+| 2026-12-13 | **The reference image has priority on this section:** match its sizes, layout, copy (incl. "See 6 services") and colours, with Space Grotesk + Inter here only. Light theme stays the white version of it. |
+
 ## Integration checkpoint (owner's brief)
 
 | Date | Decision |

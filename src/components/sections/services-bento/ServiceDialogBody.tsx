@@ -32,9 +32,11 @@ type Props = {
   Visual: ComponentType;
   wash: React.ReactNode;
   onClose: () => void;
+  /** height of the picture beside the header */
+  visualClass?: string;
 };
 
-export default function ServiceDialogBody({ group, headline, services, tools, dot, Visual, wash, onClose }: Props) {
+export default function ServiceDialogBody({ group, headline, services, tools, dot, Visual, wash, onClose, visualClass = "h-[300px] sm:h-[330px]" }: Props) {
   const names = new Set(services.flatMap((s) => [s.title, s.menuLabel]));
   const projects = CASE_STUDIES.filter((c) => c.services.some((s) => names.has(s)));
   const review = REAL_REVIEWS.find((r) => r.caseSlug && projects.some((p) => p.slug === r.caseSlug));
@@ -100,7 +102,7 @@ export default function ServiceDialogBody({ group, headline, services, tools, do
             </div>
           )}
         </div>
-        <div aria-hidden className="pointer-events-none relative h-[300px] select-none overflow-hidden rounded-[18px] border border-card/80 sm:h-[330px]">
+        <div aria-hidden className={`pointer-events-none relative select-none overflow-hidden rounded-[18px] border border-card/80 ${visualClass}`}>
           {wash}
           <div className="relative h-full pt-8">
             <Visual />

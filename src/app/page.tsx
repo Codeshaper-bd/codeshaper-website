@@ -3,6 +3,9 @@
 import type { Metadata } from "next";
 import { mainMeta, mainPage } from "@/lib/mainPages";
 import HomeView, { type HomeData } from "@/components/home/HomeView";
+// the services section's code loads lazily, but its server HTML is on screen
+// before that: its styles must ship with the page (else borders paint black)
+import "@/components/sections/services-grid/services-grid.module.css";
 // ServicePillars is the previous card-grid Services section — kept but
 // unmounted below, pending a side-by-side decision against ServicesShowcase.
 // import ServicePillars from "@/components/sections/ServicePillars";

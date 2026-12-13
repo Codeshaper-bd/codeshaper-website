@@ -1,22 +1,12 @@
 import SiteShell from "@/components/system/SiteShell";
-import DetailSections from "@/components/cms/DetailSections";
 import { serviceDetail, type Detail } from "@/lib/details";
-import { groupSections, servicePath, type ServiceGroup } from "@/data/services";
-import {
-  ServicesHero,
-  ServicesSection,
-  ServiceCardGrid,
-  BookCallCta,
-  JsonLd,
-  breadcrumbJsonLd,
-} from "./ServicePageParts";
+import { servicesInGroup, servicePath, type ServiceGroup } from "@/data/services";
+import { ServicesHero, JsonLd, breadcrumbJsonLd } from "./ServicePageParts";
+import ServiceStory from "./ServiceStory";
 
 /**
- * Group page template (/services/<group-slug>): hero with the group name
- * and focus line, a grid of the group's services, and a Book a Call CTA.
- * Groups with subgroups (Websites & Commerce) get one section per
- * subgroup. The flagship AI Agents & Automation group has its own richer
- * page (app/services/ai-agents-automation) built from the same parts.
+ * Group page (/services/<group-slug>): the hero with the group name and focus
+ * line, then the shared story with every service of the group.
  */
 export default function ServiceGroupPage({ group, detail = serviceDetail(group.slug) }: { group: ServiceGroup; detail?: Detail }) {
   const crumbs = [
@@ -41,27 +31,7 @@ export default function ServiceGroupPage({ group, detail = serviceDetail(group.s
           secondary={{ label: "See all services", href: "/services" }}
         />
 
-        {groupSections(group).map((section, i) => {
-          const id = `group-section-${i}-heading`;
-          return (
-            <ServicesSection
-              key={id}
-              id={id}
-              first={i === 0}
-              label={section.name ?? "What's included"}
-              title={`${section.name ?? group.name} services`}
-            >
-              <ServiceCardGrid services={section.services} />
-            </ServicesSection>
-          );
-        })}
-
-        <DetailSections detail={detail} name={group.name} />
-
-        <BookCallCta
-          title={`Ready to talk about ${group.name}?`}
-          description="Tell us what you're building. We'll recommend the right services and engagement model, and the next steps."
-        />
+        <ServiceStory name={group.name} groupSlug={group.slug} detail={detail} services={servicesInGroup(group.slug)} servicesTitle={`${group.name} services`} />
       </div>
     </SiteShell>
   );
