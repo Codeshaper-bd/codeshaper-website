@@ -46,14 +46,14 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
       target="_blank"
       rel="noopener"
       aria-label={`${b.title}: visit ${host} (opens in a new tab)`}
-      className={`relative flex h-full flex-col overflow-hidden rounded-[16px] border border-fg/[0.08] bg-card p-2.5 shadow-[0_24px_60px_-36px_rgba(11,15,25,0.16),0_2px_6px_-2px_rgba(11,15,25,0.03)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg ${wide ? "lg:grid lg:grid-cols-[5fr_7fr] lg:gap-2.5" : ""}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-[16px] border border-fg/[0.08] bg-card p-2.5 shadow-[0_24px_60px_-36px_rgba(11,15,25,0.16),0_2px_6px_-2px_rgba(11,15,25,0.03)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg ${wide ? "lg:grid lg:grid-cols-[5fr_7fr] lg:gap-2.5" : ""}`}
     >
-      <div className="flex flex-1 flex-col px-4 pb-7 pt-5 sm:px-6 sm:pb-8 sm:pt-6">
+      <div className="flex flex-1 flex-col px-4 pb-6 pt-5 sm:px-6 sm:pt-6">
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="flex min-w-0 items-center gap-4">
             {/* the app icon */}
             <span
-              className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[18px] ${wide ? "h-[68px] w-[68px]" : "h-16 w-16"}`}
+              className={`relative grid shrink-0 place-items-center overflow-hidden rounded-[18px] h-[60px] w-[60px]`}
               style={{ "--a": b.accent, background: WHITE_TILES.has(key) ? "#ffffff" : `linear-gradient(145deg, color-mix(in srgb, ${b.accent} 78%, white), ${b.accent} 55%, color-mix(in srgb, ${b.accent} 80%, black))` } as React.CSSProperties}
             >
               {b.mark ? (
@@ -79,15 +79,23 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
                 >
                   {b.kind}
                 </span>
-                {b.stage && <span className="rounded-full border border-[#8a5a0b]/20 bg-[#fdf6e6] px-2.5 py-[3px] font-urbanist text-[11px] font-semibold text-[#8a5a0b] dark:bg-[#fdf6e6]/12 dark:text-[#d1ab6c]">{b.stage}</span>}
               </div>
-              <h2 className={`mt-1.5 truncate font-urbanist font-bold leading-tight tracking-[-0.03em] text-ink ${wide ? "text-[30px] sm:text-[34px]" : "text-[26px] sm:text-[28px]"}`}>{b.title}</h2>
+              <h2 className={`mt-1.5 truncate font-urbanist font-semibold leading-tight tracking-[-0.03em] text-ink text-[28px] sm:text-[32px]`}>{b.title}</h2>
             </div>
           </div>
 
+          {/* the site, as plain text top right (on the large card it sits on the screen panel) */}
+          {!wide && (
+          <span className="flex shrink-0 items-center gap-1.5 font-urbanist text-[14px] font-medium text-ink group/site transition-colors duration-300 hover:text-brand-text">
+            Visit now
+            <ArrowUpRight aria-hidden size={16} strokeWidth={2} className="shrink-0 transition-transform duration-300 group-hover/site:-translate-y-0.5 group-hover/site:translate-x-0.5" />
+          </span>
+          )}
         </div>
 
-        {b.line && <p className={`mt-5 max-w-[46ch] text-pretty font-urbanist leading-relaxed text-fg-2 ${wide ? "text-[17px] sm:text-[18px]" : "text-[16px] sm:text-[17px]"}`}>{b.line}</p>}
+        {/* the line and tags sit at the foot of the words, just above the screen */}
+        <div className="mt-auto pt-10">
+        {b.line && <p className="max-w-[46ch] text-pretty font-urbanist text-[18px] leading-relaxed text-fg-2">{b.line}</p>}
 
         {/* its real figures where there are any, otherwise what it is made of */}
         {b.stats.length > 0 ? (
@@ -116,13 +124,6 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
           )
         )}
 
-        {/* "Visit website" at the foot of the words, on the same line in neighbouring cards */}
-        <div className="mt-auto pt-6">
-          {/* a filled button, so it never reads as one more tag */}
-          <span className="inline-flex max-w-full items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[14px] font-semibold text-on-fg">
-            <span className="truncate">Visit website</span>
-            <ArrowUpRight aria-hidden size={16} strokeWidth={2.2} className="shrink-0" />
-          </span>
         </div>
       </div>
 
@@ -132,6 +133,12 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
           className={`relative overflow-hidden rounded-[10px] px-[9%] pt-8 sm:pt-10 ${wide ? "h-[280px] sm:h-[340px] lg:h-auto lg:min-h-[400px] lg:px-[7%] lg:pt-12" : "h-[260px] sm:h-[300px]"}`}
           style={{ background: `linear-gradient(160deg, color-mix(in srgb, ${b.accent} 16%, var(--color-card)), color-mix(in srgb, ${b.accent} 7%, var(--color-card)))` }}
         >
+          {wide && (
+            <span className="absolute right-4 top-3.5 z-10 flex items-center gap-1.5 font-urbanist text-[14px] font-medium text-ink group/site transition-colors duration-300 hover:text-brand-text sm:right-5">
+              Visit now
+              <ArrowUpRight aria-hidden size={16} strokeWidth={2} className="shrink-0 transition-transform duration-300 group-hover/site:-translate-y-0.5 group-hover/site:translate-x-0.5" />
+            </span>
+          )}
           {/* a faint grid, like a design canvas */}
           <span
             aria-hidden
@@ -149,7 +156,7 @@ export default function BrandCard({ brand: b, wide = false }: { brand: BrandEntr
                 src={b.image}
                 alt={`The ${b.title} website`}
                 loading={wide ? "eager" : "lazy"}
-                className="absolute inset-0 h-full w-full object-cover object-left-top"
+                className="absolute inset-0 h-full w-full origin-top object-cover object-left-top transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
               />
             </div>
           </div>
