@@ -25,7 +25,7 @@ import { holdBox, openAi, resumeAi, useAi } from "@/components/ai-host/store";
  *  · tray ideas are real links to /contact; with JS they fill the box
  *  · the button reads as inactive (grey) until there's text
  *
- * UX01 prototype (development only, NEXT_PUBLIC_AI_PROTOTYPE=1): submitting opens a scripted AI
+ * UX01 prototype (NEXT_PUBLIC_AI_PROTOTYPE=1; a production build also needs the gateway backend): submitting opens a scripted AI
  * consultation window instead, with a voice entry; the contact form is the link under the proof line. A production
  * build contains none of it, whatever the variable says.
  */
@@ -45,7 +45,7 @@ const EXAMPLES = [
 const MAX_LINES = 5;
 
 // written out here so a production build can drop the way into the window altogether
-const AI = process.env.NODE_ENV !== "production" && process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1";
+const AI = process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV !== "production" || process.env.NEXT_PUBLIC_AI_BACKEND === "gateway");
 
 export default function HeroAsk() {
   const [value, setValue] = useState("");
