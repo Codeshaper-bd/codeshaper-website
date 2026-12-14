@@ -53,11 +53,14 @@ export default function ServiceStory({
   detail,
   services,
   servicesTitle,
-  showServices = true,
-  deliverablesImage,
+  // every service page follows the flagship AI page's design (owner, 14 Dec 2026)
+  showServices = false,
+  // Unsplash photo-1519389950473-47ba0277781c (free Unsplash licence)
+  deliverablesImage = "/media/services/what-we-deliver-bg.jpg",
   processSection,
-  flatSections,
-  ctaImage,
+  flatSections = true,
+  // Unsplash photo-1600880292203-757bb62b4baf (free Unsplash licence)
+  ctaImage = "/media/services/talk-to-us.jpg",
 }: {
   name: string;
   groupSlug: ServiceGroupSlug;
@@ -80,6 +83,8 @@ export default function ServiceStory({
   const problems: Item[] = detail.problems?.length ? detail.problems.map((p) => ({ title: p, description: "" })) : story.problems;
   const deliverables = detail.deliverables?.length ? detail.deliverables : story.deliverables;
   const process = processSection?.steps ?? (detail.process?.length ? detail.process : story.process);
+  // the process as a scroll story with notes; a page can pass its own (the flagship does)
+  const proc = processSection ?? { title: story.processTitle ?? "How the work runs, step by step.", steps: process, notes: story.processNotes ?? [] };
   const stack = detail.stack?.length ? detail.stack : story.stack;
 
   // every product in the line-up, with the CMS features where there are any
@@ -90,28 +95,11 @@ export default function ServiceStory({
   });
 
 
-  // the flagship (a page with its own process) shows the tools first, then the process on white
+  // the tools first, then the process on white (the flagship's order)
   const processBlock = (
-    <ServicesSection width={WIDTH} id="service-process-heading" white={!!processSection} label="Our Process" title={processSection?.title ?? "How the work runs, step by step."}>
-      {/* a page's own process reads as a scroll story; the others stay as cards */}
-      {processSection ? (
-        <ProcessScroll steps={processSection.steps} />
-      ) : (
-        <ol className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {process.map((step, i) => (
-            <li key={step.title}>
-              <Reveal delay={i * 60} className="h-full">
-                <div className={CARD}>
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-fg font-urbanist text-[13px] font-bold text-on-fg">{i + 1}</span>
-                  <h3 className={`mt-4 ${H3}`}>{step.title}</h3>
-                  <p className={TEXT}>{step.description}</p>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-      )}
-      {processSection && (
+    <ServicesSection width={WIDTH} id="service-process-heading" white label="Our Process" title={proc.title}>
+      <ProcessScroll steps={proc.steps} />
+      {proc.notes.length > 0 && (
         // owner, 13 Dec 2026: a soft lavender-to-peach banner (owner's reference), photo on the left
         <Reveal>
           <div className="mt-14 grid gap-6 rounded-[24px] border border-hairline-light bg-[linear-gradient(100deg,#e6e2ff_0%,#efe8fb_45%,#fbe6ee_75%,#ffe1d6_100%)] p-3 sm:p-4 lg:grid-cols-[minmax(0,380px)_1fr] lg:gap-10 dark:bg-[linear-gradient(100deg,#1e1b3a_0%,#1b1828_55%,#2a1b24_100%)]">
@@ -119,7 +107,7 @@ export default function ServiceStory({
               <Image src="/media/services/planning.jpg" alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover opacity-90" />
             </div>
             <dl className="grid content-center divide-y divide-fg/[0.08] px-2 pb-3 sm:px-3 lg:py-4 lg:pl-0 lg:pr-8">
-              {processSection.notes.map((note) => (
+              {proc.notes.map((note) => (
                 <div key={note.title} className="flex items-start gap-4 py-5 first:pt-2 last:pb-2">
                   <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-fg/[0.06] bg-light-raised/80 text-brand-text shadow-[0_1px_2px_rgba(16,15,26,0.06)]">
                     <Icon name={note.icon} size={19} />
@@ -199,20 +187,11 @@ export default function ServiceStory({
         )}
       </ServicesSection>
 
-      {processSection ? (
-        <>
-          {techSection}
-          {processBlock}
-        </>
-      ) : (
-        <>
-          {processBlock}
-          {techSection}
-        </>
-      )}
+      {techSection}
+      {processBlock}
 
       {/* our products, in the homepage case studies design (owner, 13 Dec 2026) */}
-      <ProductStack eyebrow="Featured Work" title={`${PROJECTS_DELIVERED} projects delivered globally.`} products={products} afterCard={!!processSection} />
+      <ProductStack eyebrow="Featured Work" title={`${PROJECTS_DELIVERED} projects delivered globally.`} products={products} afterCard />
 
       <ServicesSection white width={WIDTH} id="service-engage-heading" label="How To Work With Us" title="Pick the way that fits your stage.">
         {/* bento (owner, 13 Dec 2026): three across, then 5 + 7 columns; hover shows a photo under a dark wash and the words turn white */}

@@ -157,7 +157,7 @@ export function ServicesSection({
 }) {
   const section = (
     <section
-      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-hidden " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
+      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
       aria-labelledby={id}
     >
       {backgroundImage && (
@@ -285,7 +285,7 @@ function SplitCta({ title, description, secondary, image }: { title: string; des
             className="absolute inset-0 opacity-[0.03]"
             style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
           />
-          {/* the words and photo sit in the page's content container, lined up with the sections above (owner, 13 Dec 2026) */}
+          {/* the card runs full width (owner, 14 Dec 2026: "as it was before"); the words and photo sit in the page's content container, lined up with the sections above */}
           <div className="relative mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-10">
             <div className="relative px-6 py-12 sm:px-12 lg:px-0 lg:py-16 lg:pr-10">
             <SectionEyebrow>Next step</SectionEyebrow>
