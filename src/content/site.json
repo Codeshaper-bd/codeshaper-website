@@ -137,12 +137,12 @@
     "industry": "Trading"
    },
    {
-    "name": "Regray Stone",
-    "industry": "Real estate"
+    "name": "GoPosly",
+    "industry": "SaaS"
    },
    {
-    "name": "Banizo",
-    "industry": "SaaS"
+    "name": "Regray Stone",
+    "industry": "Real estate"
    }
   ],
   "countries": [
@@ -248,20 +248,7 @@
    }
   ]
  },
- "contact": {
-  "email": "info@codeshaper.net",
-  "support": "support@codeshaper.net",
-  "phone": "+880-1754218741",
-  "whatsapp": "+8801787662759",
-  "booking": "https://cal.com/codeshaper/30min",
-  "social": {
-   "x": "https://twitter.com/codeshaperbd",
-   "behance": "https://www.behance.net/codeshaper",
-   "facebook": "https://www.facebook.com/Codeshaperbd/",
-   "linkedin": "https://www.linkedin.com/company/codeshaper",
-   "pinterest": "https://www.pinterest.com/codeshaperbd/"
-  }
- },
+ "contact": {},
  "footer": {
   "tagline": "AI engineering & software development company. Reliable, production-ready AI and software that works with the tools you already use.",
   "button": {
@@ -276,10 +263,6 @@
    {
     "label": "Blog",
     "href": "/blog"
-   },
-   {
-    "label": "Products",
-    "href": "/products"
    }
   ],
   "products": [
@@ -320,38 +303,11 @@
    "Australia",
    "New Zealand"
   ],
-  "badges": [
-   {
-    "title": "dsfsdf",
-    "subtitle": "sdf",
-    "href": "http://localhost:8090/admin/settings/footer",
-    "color": "#eb1a1a"
-   }
-  ],
   "copyright": "CodeShaper. All rights reserved."
  },
- "seo": {
-  "title": "AI Engineering & Software Development Company | CodeShaper",
-  "description": "CodeShaper builds AI agents, SaaS products, MVPs and websites for startups and global brands in 60+ countries. Production-ready, from prototype to scale.",
-  "image": "/cms/27fb46b9702e-og-default.png",
-  "favicon": "/cms/c094b39dbaad-icon-512.png",
-  "xHandle": "codeshaperbd",
-  "founded": 2017
- },
+ "seo": {},
  "tracking": {},
  "crawlers": {
-  "indexnow": "92454afdb3c9586dab27e377942fa30e",
-  "llmsSummary": "CodeShaper is an AI-native software engineering company. From its delivery hub in Dhaka, Bangladesh, it builds AI agents and automation, custom software, SaaS products and MVPs, product design, and websites and commerce for startups and global brands in 60+ countries.",
-  "llmsFacts": [
-   "Operations HQ and delivery hub: Dhaka, Bangladesh",
-   "Global HQ: Auckland, New Zealand",
-   "Offices also in Japan, the USA, the UK and Australia",
-   "Clients in 60+ countries; 350+ brands served",
-   "500+ projects delivered",
-   "Member of BASIS (Bangladesh Association of Software and Information Services)",
-   "Services: AI agents and automation, AI and software development, AI integration and infrastructure, UI/UX and product design, websites and commerce",
-   "Ways to work together: MVP Sprint (6–10 weeks), end-to-end delivery, dedicated developers, staff augmentation, offshore development center",
-   "Contact: info@codeshaper.net, https://codeshaper.net/contact"
-  ]
+  "indexnow": "05d03e1bde642cd00b4ee8671ecf8e6d"
  }
 }

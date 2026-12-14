@@ -321,6 +321,8 @@ export function toSite(raw, warn = () => {}) {
   const authorList = Object.values(authors)
     .map((a) => strip({ slug: a.slug, title: a.title, role: a.data?.role, bio: a.data?.bio, photo: a.photo?.url, linkedin: safeHref(a.data?.linkedin), website: safeHref(a.data?.website), seo: seo(a), count: posts.filter((p) => p.authorSlug === a.slug).length }))
     .filter((a) => a.count);
+  // CMS › Team: the people on the About page, in the order dragged in the list (name, designation, photo)
+  const team = (raw.team_members ?? []).flatMap((t) => (words(t.title) ? [strip({ name: words(t.title), designation: words(t.data?.designation) ?? "", photo: t.photo?.url, alt: words(t.photo?.alt) })] : []));
   const blog = { categories: taxonomy(cats, (p, s) => p.topicSlug === s || cats[p.topicSlug]?.parent === s), tags: taxonomy(tags, (p, s) => p.tagSlugs?.includes(s)), authors: authorList };
 
   // ── long content for detail pages ────────────────────────────────────────
@@ -447,7 +449,7 @@ export function toSite(raw, warn = () => {}) {
 
   return {
     services: { groups, services, models }, engagement: { comparison, oneLiners, mvp }, industries, industryServices, saas, ai, outcomes,
-    posts, blog, caseStudies, reviews, details, products, pages, mainPages, header, site, announcement, redirects,
+    posts, blog, caseStudies, reviews, details, products, pages, mainPages, header, site, announcement, redirects, team,
   };
 }
 
