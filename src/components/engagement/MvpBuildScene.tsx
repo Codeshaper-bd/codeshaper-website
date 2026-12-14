@@ -67,7 +67,10 @@ function Label({ p, children, on, anchor = "start" }: { p: Pt; children: ReactNo
   );
 }
 
-export default function MvpBuildScene({ active }: { active: number }) {
+/** The five parts' captions, in accordion order (people, screen, blueprint, QA badge, crane). */
+export const MVP_SCENE_LABELS = ["Prototype & user testing", "UI/UX design", "MVP design: must-haves first", "Product testing", "Product management"];
+
+export default function MvpBuildScene({ active, labels = MVP_SCENE_LABELS }: { active: number; labels?: string[] }) {
   const show = (part: Part) => `transition-opacity duration-500 ${active === part ? "opacity-100" : "opacity-45"}`;
 
   // the crane: mast on the left, its jib running along x over the blocks, the hook over the second one
@@ -185,11 +188,11 @@ export default function MvpBuildScene({ active }: { active: number }) {
         </g>
 
         {/* what each part is, outside the drawing */}
-        <Label p={[apex[0], apex[1] - 6]} on={active === 4} anchor="middle">Product management</Label>
-        <Label p={[82, -44]} on={active === 1} anchor="middle">UI/UX design</Label>
-        <Label p={[badge[0] + 19, badge[1] + 2]} on={active === 3}>Product testing</Label>
-        <Label p={[-58, 97]} on={active === 0} anchor="middle">Prototype &amp; user testing</Label>
-        <Label p={[14, 113]} on={active === 2}>MVP design: must-haves first</Label>
+        <Label p={[apex[0], apex[1] - 6]} on={active === 4} anchor="middle">{labels[4]}</Label>
+        <Label p={[82, -44]} on={active === 1} anchor="middle">{labels[1]}</Label>
+        <Label p={[badge[0] + 19, badge[1] + 2]} on={active === 3}>{labels[3]}</Label>
+        <Label p={[-58, 97]} on={active === 0} anchor="middle">{labels[0]}</Label>
+        <Label p={[14, 113]} on={active === 2}>{labels[2]}</Label>
       </svg>
     </div>
   );

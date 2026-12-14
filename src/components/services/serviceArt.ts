@@ -12,6 +12,11 @@ export const CASE_STUDIES_ART: ServiceArt = { file: "case-studies", alt: "A ship
 
 /** /engagement/mvp-sprint: our own drawing (scripts/ai/art-mvp-sprint.mjs). */
 export const MVP_SPRINT_ART: ServiceArt = { file: "mvp-sprint", alt: "A sprint board moving work week by week to done, with weekly demos and a launch flag" };
+/** The other engagement models' heroes (14 Dec 2026, scripts/ai/art-engagement.mjs). */
+export const END_TO_END_ART: ServiceArt = { file: "end-to-end-delivery", alt: "One delivery pipeline from design to build, testing and launch, with design and launch cards linked to it" };
+export const DEDICATED_TEAM_ART: ServiceArt = { file: "dedicated-team", alt: "A dedicated team of six working one roadmap, with a roadmap card and a stand-up chat" };
+export const STAFF_AUG_ART: ServiceArt = { file: "staff-augmentation", alt: "An existing team grid with a new engineer moving into the open seat, a skills profile card and a calendar" };
+export const OFFSHORE_ART: ServiceArt = { file: "offshore-development-center", alt: "Two clocks with their working hours overlapping, an offshore team card and a quality gate shield" };
 
 const BY_SLUG: Record<string, ServiceArt> = {
   "ai-agents-automation": AGENTS,

@@ -12,7 +12,9 @@ import ServiceIllustration from "@/components/services/ServiceIllustration";
  * Below xl the circle and its words would not fit side by side, so the steps
  * become a list with a line down it.
  */
-const STEPS = [
+export type CycleStep = { art: string; when: string; title: string; body: string };
+
+const STEPS: CycleStep[] = [
   {
     art: "ux-research",
     when: "Before we start",
@@ -62,7 +64,7 @@ function Node({ art }: { art: string }) {
   );
 }
 
-function Words({ step, i, align = "left" }: { step: (typeof STEPS)[number]; i: number; align?: "left" | "right" }) {
+function Words({ step, i, align = "left" }: { step: CycleStep; i: number; align?: "left" | "right" }) {
   return (
     <>
       <p className={`flex items-center gap-2 font-urbanist text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint ${align === "right" ? "justify-end" : ""}`}>
@@ -76,7 +78,14 @@ function Words({ step, i, align = "left" }: { step: (typeof STEPS)[number]; i: n
   );
 }
 
-export default function MvpProcessCycle() {
+type CycleProps = { steps?: CycleStep[]; title?: string; description?: string; centre?: [string, string] };
+
+export default function MvpProcessCycle({
+  steps = STEPS,
+  title = "From first call to a live product, in six clear steps.",
+  description = "One accountable lead and a demo every week, so you always know where your MVP stands and what happens next.",
+  centre = ["6 steps", "idea to launch, then v2"],
+}: CycleProps = {}) {
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <section className="rounded-[32px] bg-canvas px-6 py-16 lg:py-24" aria-labelledby="process-heading">
@@ -85,10 +94,10 @@ export default function MvpProcessCycle() {
           <Reveal className="mx-auto max-w-3xl text-center">
             <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">Our Process</p>
             <SectionTitle as="h2" id="process-heading" className="text-balance">
-              From first call to a live product, in six clear steps.
+              {title}
             </SectionTitle>
             <SectionDescription className="mx-auto mt-5 max-w-xl">
-              One accountable lead and a demo every week, so you always know where your MVP stands and what happens next.
+              {description}
             </SectionDescription>
           </Reveal>
 
@@ -97,11 +106,11 @@ export default function MvpProcessCycle() {
             <div aria-hidden className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-hairline-light" style={{ width: R * 2, height: R * 2 }} />
             <div aria-hidden className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-hairline-light" style={{ width: R * 2 - 70, height: R * 2 - 70 }} />
             <div aria-hidden className="absolute left-1/2 top-1/2 w-44 -translate-x-1/2 -translate-y-1/2 text-center">
-              <p className="font-urbanist text-[34px] font-bold leading-none tracking-tight text-ink">6 steps</p>
-              <p className="mt-2 font-urbanist text-[13px] font-medium text-ink-faint">idea to launch, then v2</p>
+              <p className="font-urbanist text-[34px] font-bold leading-none tracking-tight text-ink">{centre[0]}</p>
+              <p className="mt-2 font-urbanist text-[13px] font-medium text-ink-faint">{centre[1]}</p>
             </div>
             <ol>
-              {STEPS.map((s, i) => {
+              {steps.map((s, i) => {
                 const a = (ANGLES[i] * Math.PI) / 180;
                 const x = Math.round(R * Math.cos(a));
                 const y = Math.round(R * Math.sin(a));
@@ -124,7 +133,7 @@ export default function MvpProcessCycle() {
           {/* phones, tablets and laptops: a list */}
           <ol className="relative mx-auto mt-14 max-w-xl xl:hidden">
             <span aria-hidden className="absolute bottom-12 left-[46px] top-12 w-px bg-hairline-light" />
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <li key={s.title} className="relative">
                 <Reveal delay={i * 60} className="flex items-start gap-6 pb-10">
                   <span className="relative shrink-0">

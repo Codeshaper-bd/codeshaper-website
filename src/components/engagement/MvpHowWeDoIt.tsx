@@ -12,7 +12,9 @@ import { SectionTitle } from "@/components/system/SectionHeading";
  * owner: artistic, no card, in place of the photo; below lg it comes first; one open at a time, hairlines between, no cards). Uses the FAQ's open/close animation
  * (`.faq-panel` in globals.css).
  */
-const STEPS = [
+export type HowStep = { title: string; body: string };
+
+const STEPS: HowStep[] = [
   {
     title: "Prototyping & user testing",
     body: "We turn the core idea into a clickable prototype and walk you through it. Then we put it in front of potential users, collect what they say, and refine it before any code is written.",
@@ -35,14 +37,14 @@ const STEPS = [
   },
 ];
 
-export default function MvpHowWeDoIt() {
+export default function MvpHowWeDoIt({ steps = STEPS, labels }: { steps?: HowStep[]; labels?: string[] } = {}) {
   const [open, setOpen] = useState(0);
   return (
     <section className="bg-light-surface px-9 py-14 sm:px-10 lg:py-20" aria-labelledby="how-heading">
       {/* the hero's container: its 12/16px frame + 24px padding, then 1200px */}
       <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal className="lg:order-2">
-          <MvpBuildScene active={open} />
+          <MvpBuildScene active={open} labels={labels} />
         </Reveal>
 
         <div>
@@ -54,7 +56,7 @@ export default function MvpHowWeDoIt() {
           </Reveal>
           <Reveal delay={100}>
             <ul className="mt-8 border-t border-hairline-light">
-              {STEPS.map((s, i) => {
+              {steps.map((s, i) => {
                 const isOpen = open === i;
                 return (
                   <li key={s.title} className="border-b border-hairline-light">

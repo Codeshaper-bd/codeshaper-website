@@ -7,3 +7,4 @@ Motion added inside the drawings (CSS in each SVG, off under reduced motion).
 services-*.svg are CodeShaper's own drawings (13 Dec 2026), not from Liniqo.
 case-studies-*.svg are CodeShaper's own drawings too (14 Dec 2026, scripts/ai/art-case-studies.mjs).
 mvp-sprint-*.svg are CodeShaper's own drawings too (14 Dec 2026, scripts/ai/art-mvp-sprint.mjs).
+end-to-end-delivery-*, dedicated-team-*, staff-augmentation-* and offshore-development-center-*.svg are CodeShaper's own drawings too (14 Dec 2026, scripts/ai/art-engagement.mjs).

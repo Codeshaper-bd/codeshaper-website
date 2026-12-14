@@ -6,6 +6,8 @@ import DetailSections from "@/components/cms/DetailSections";
 import { modelDetail, withSeo, type Detail } from "@/lib/details";
 import { pageMetadata } from "@/lib/pageMetadata";
 import { SITE_NAME } from "@/lib/site";
+import { ENGAGEMENT_PAGES } from "@/lib/engagementPages";
+import EngagementLanding from "./EngagementLanding";
 
 /**
  * Shared page for engagement models that don't have a bespoke page
@@ -28,6 +30,9 @@ export function requireEngagementModel(slug: string): EngagementModel {
 }
 
 export default function EngagementModelPage({ model: m, detail = modelDetail(m.href.split("/").pop()!) }: { model: EngagementModel; detail?: Detail }) {
+  // the MVP Sprint page's structure, with this model's words (owner, 14 Dec 2026)
+  const landing = ENGAGEMENT_PAGES[m.href.split("/").pop()!];
+  if (landing) return <EngagementLanding c={landing} />;
   return (
     <SiteShell>
       <DetailPage
