@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
  */
 
 import { P, pts, d, Box, Plate, G, build } from "./illustrationParts";
-import { MORE_DRAWINGS } from "./serviceDrawings";
+import { ENGAGEMENT_DRAWINGS, MORE_DRAWINGS } from "./serviceDrawings";
 
 /** Strategy & consulting: a roadmap of rising steps, then a flag at the top. */
 function Consulting() {
@@ -183,6 +183,8 @@ const DRAWINGS: Record<string, { Drawing: () => ReactNode; tone: string }> = {
   "intelligent-document-processing": { Drawing: Document, tone: "teal" },
   // every other service (owner, 14 Dec 2026): components/services/serviceDrawings.tsx
   ...MORE_DRAWINGS,
+  // the engagement models on /services, keyed by their page link
+  ...ENGAGEMENT_DRAWINGS,
 };
 
 export function hasServiceIllustration(slug: string): boolean {

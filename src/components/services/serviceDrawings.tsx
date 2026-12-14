@@ -926,6 +926,166 @@ function Migration() {
   );
 }
 
+/* ── Engagement models (owner, 14 Dec 2026: the same kind of drawing on the /services engagement cards) ── */
+
+/** a person: a round body and a head */
+function Person({ x, y, z = G, accent = false }: { x: number; y: number; z?: number; accent?: boolean }) {
+  const head = P(x, y, z + 9.6);
+  return (
+    <g>
+      <Cylinder x={x} y={y} z={z} r={2.8} h={6} accent={accent} />
+      <circle cx={head[0]} cy={head[1]} r={2.5} className={accent ? "si-accent" : "si-top"} />
+    </g>
+  );
+}
+
+/** a flag on a pole */
+function Flag({ at, h = 12 }: { at: [number, number, number]; h?: number }) {
+  const foot = P(at[0], at[1], at[2]);
+  const top = P(at[0], at[1], at[2] + h);
+  return (
+    <>
+      <path d={d(foot, top)} className="si-line" />
+      <polygon className="si-flag si-fill-brand" points={pts(top, [top[0] + 9, top[1] + 3], [top[0], top[1] + 6])} />
+    </>
+  );
+}
+
+/** MVP Sprint: the launch pad, the rocket, then it lifts off. */
+function Sprint() {
+  const [x, y, w, h, z] = [16, 16, 8, 13, G + 6];
+  const t = z + h;
+  const apex = P(x + w / 2, y + w / 2, t + 7);
+  return (
+    <>
+      <Plate />
+      <Step n={0}>
+        <Box x={11} y={11} z={G} w={18} dp={18} h={1.5} />
+      </Step>
+      <Step n={2}>
+        <path d={d(P(20, 20, G + 1.5), P(20, 20, z))} className="si-line si-dash" />
+      </Step>
+      <Step n={1}>
+        <g className="si-float">
+          <Box x={x} y={y} z={z} w={w} dp={w} h={h} accent />
+          <polygon className="si-r" points={pts(P(x + w, y, t), P(x + w, y + w, t), apex)} />
+          <polygon className="si-l" points={pts(P(x, y + w, t), P(x + w, y + w, t), apex)} />
+          <Dot p={P(x + 3, y + w, z + 8.5)} r={1.3} className="si-fill-brand" />
+        </g>
+      </Step>
+      <Step n={3}>
+        <Sparkle c={P(34, 8, G + 20)} s={3} />
+      </Step>
+    </>
+  );
+}
+
+/** End-to-End Delivery: the start, the finish with its flag, then the work travels the whole route. */
+function EndToEnd() {
+  const route = d(P(8, 30, G + 4), P(14, 14, G + 4), P(30, 10, G + 6));
+  return (
+    <>
+      <Plate />
+      <Step n={1}>
+        <Box x={24} y={4} z={G} w={12} dp={12} h={6} accent />
+        <Flag at={[33, 7, G + 6]} />
+      </Step>
+      <Step n={0}>
+        <Box x={3} y={25} z={G} w={10} dp={10} h={4} />
+      </Step>
+      <Step n={2}>
+        <path d={route} className="si-line si-dash" fill="none" />
+      </Step>
+      <Step n={3}>
+        <Packet path={route} dur="3s" />
+      </Step>
+    </>
+  );
+}
+
+/** Dedicated Product Team: the team's board, then the people who work on it, one by one. */
+function DedicatedTeam() {
+  const f = face(6, 2);
+  return (
+    <>
+      <Plate />
+      <Step n={0}>
+        <Board x={6} y={2} w={28} h={16} />
+        <path d={d(f(4, 4), f(10, 8), f(16, 6), f(24, 12))} className="si-line-brand" />
+      </Step>
+      {[
+        { x: 10, y: 22 },
+        { x: 20, y: 24, accent: true },
+        { x: 30, y: 22 },
+      ].map((pp, i) => (
+        <Step key={i} n={1 + i}>
+          <Person x={pp.x} y={pp.y} accent={pp.accent} />
+        </Step>
+      ))}
+    </>
+  );
+}
+
+/** IT Staff Augmentation: your team, then one more person drops in to join them. */
+function Augmentation() {
+  return (
+    <>
+      <Plate />
+      <Step n={0}>
+        <Box x={6} y={6} z={G} w={28} dp={28} h={1.5} />
+      </Step>
+      <Step n={1}>
+        <Person x={13} y={15} z={G + 1.5} />
+      </Step>
+      <Step n={2}>
+        <Person x={15} y={27} z={G + 1.5} />
+      </Step>
+      <Step n={3}>
+        <g className="si-float">
+          <Person x={27} y={21} z={G + 1.5} accent />
+          <Sparkle c={P(31, 17, G + 16)} s={2.6} />
+        </g>
+      </Step>
+    </>
+  );
+}
+
+/** Offshore Development Center: your own office, then the world turning around it. */
+function Offshore() {
+  return (
+    <>
+      <Plate />
+      <Step n={0}>
+        <Ring x={20} y={20} z={G} r={16} className="si-line si-dash" />
+      </Step>
+      <Step n={1}>
+        <Box x={13} y={13} z={G} w={14} dp={14} h={16} accent />
+      </Step>
+      <Step n={2}>
+        {[4, 9, 14].map((u) => (
+          <g key={u}>
+            {[4, 9].map((v) => (
+              <polygon key={v} className="si-top" points={pts(P(13 + u - 1.5, 27, G + v), P(13 + u + 1.5, 27, G + v), P(13 + u + 1.5, 27, G + v + 3), P(13 + u - 1.5, 27, G + v + 3))} />
+            ))}
+          </g>
+        ))}
+      </Step>
+      <Step n={3}>
+        <Dot p={P(20, 20, G + 19)} r={2} className="si-pulse si-fill-brand" />
+      </Step>
+    </>
+  );
+}
+
+/** The engagement models' drawings, keyed by their page link. */
+export const ENGAGEMENT_DRAWINGS: Record<string, { Drawing: () => ReactNode; tone: string }> = {
+  "/engagement/mvp-sprint": { Drawing: Sprint, tone: "rose" },
+  "/engagement/end-to-end-delivery": { Drawing: EndToEnd, tone: "sky" },
+  "/hire-dedicated-developers": { Drawing: DedicatedTeam, tone: "violet" },
+  "/staff-augmentation": { Drawing: Augmentation, tone: "mint" },
+  "/offshore-development-center": { Drawing: Offshore, tone: "amber" },
+};
+
 /** Each service's drawing and soft colour (the hues live in globals.css .si-tone-*). */
 export const MORE_DRAWINGS: Record<string, { Drawing: () => ReactNode; tone: string }> = {
   // AI Software Development
