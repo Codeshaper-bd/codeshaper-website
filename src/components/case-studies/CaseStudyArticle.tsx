@@ -24,7 +24,6 @@ import CaseStudyTimeline from "@/components/case-studies/CaseStudyTimeline";
 import CaseStudyBuilt from "@/components/case-studies/CaseStudyBuilt";
 import CaseStudyChallenges from "@/components/case-studies/CaseStudyChallenges";
 import CaseStudyFactSheet from "@/components/case-studies/CaseStudyFactSheet";
-import { BookCallCta } from "@/components/services/ServicePageParts";
 import RichContent from "@/components/cms/RichContent";
 import BlogFaqAccordion from "@/components/blog/BlogFaqAccordion";
 import { getCaseNeighbours, getRelatedCaseStudies, type CaseStudy } from "@/lib/caseStudies";
@@ -35,6 +34,7 @@ import HeroBackdrop from "@/components/system/HeroBackdrop";
 import { caseStudyWash } from "@/lib/caseStudyWash";
 import { heroProof, OWN_PRODUCTS, resultFigures } from "@/lib/caseStudyProof";
 import { REAL_REVIEWS } from "@/data/reviews";
+import { CASE_REVIEWERS } from "@/lib/caseReviewers";
 import JsonLd from "@/components/system/JsonLd";
 
 /** Business/User/Engineering goals each get a distinct color + icon so the 3 cards read as different categories, not 3 identical gray boxes. */
@@ -78,7 +78,7 @@ export default function CaseStudyArticle({
   detail?: StoryDetail;
 }) {
   const video = detail.video ? videoEmbed(detail.video.url) : null;
-  const related = getRelatedCaseStudies(story, 3);
+  const related = getRelatedCaseStudies(story, 2);
   const storyUrl = `${SITE_URL}/case-studies/${story.slug}`;
 
   const ARTICLE_JSON_LD = {
@@ -500,10 +500,10 @@ export default function CaseStudyArticle({
                     <ArrowRight size={14} strokeWidth={1.75} />
                   </Link>
                 </div>
-                <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-10 grid gap-6 md:grid-cols-2">
                   {related.map((s, i) => (
                     <Reveal key={s.slug} delay={i * 70}>
-                      <CaseStudyCard story={s} />
+                      <CaseStudyCard story={s} reviewer={CASE_REVIEWERS[s.slug]} />
                     </Reveal>
                   ))}
                 </div>
@@ -511,14 +511,6 @@ export default function CaseStudyArticle({
             </section>
           </div>
         )}
-
-        {/* S12: the same closing call as /case-studies, above the newsletter */}
-        <BookCallCta
-          title="Want results like these?"
-          description="Tell us what you are building and we will tell you honestly how we would approach it."
-          image="/media/services/talk-to-us.jpg"
-          bleed
-        />
       </div>
     </SiteShell>
   );

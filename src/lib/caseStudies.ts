@@ -153,8 +153,15 @@ export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {
   return CASE_STUDIES.find((c) => c.slug === slug);
 }
 
-export function getRelatedCaseStudies(current: CaseStudy, count = 3): CaseStudy[] {
-  return CASE_STUDIES.filter((c) => c.slug !== current.slug).slice(0, count);
+/** The most relevant other stories: same industry and shared services score highest; ties follow the owner's order. */
+export function getRelatedCaseStudies(current: CaseStudy, count = 2): CaseStudy[] {
+  const score = (c: CaseStudy) =>
+    (c.industry === current.industry ? 3 : 0) + c.services.filter((s) => current.services.includes(s)).length * 2;
+  return CASES_IN_ORDER.filter((c) => c.slug !== current.slug)
+    .map((c, i) => ({ c, s: score(c), i }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, count)
+    .map((x) => x.c);
 }
 
 export const CASE_STUDY_INDUSTRIES: string[] = Array.from(new Set(CASE_STUDIES.map((c) => c.industry)));
