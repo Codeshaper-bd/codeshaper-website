@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "next/navigation";
-import { PARTNER_KINDS, PROGRAM_SERVICE, programFromParam, type PartnerKind, type PartnerProgram } from "@/lib/partnerApplication";
+import { PARTNER_KINDS, PARTNER_PROGRAMS, PROGRAM_SERVICE, programFromParam, type PartnerKind, type PartnerProgram } from "@/lib/partnerApplication";
 
 // same fields as the contact form (components/sections/ContactForm)
 const inputCls =
@@ -87,7 +87,7 @@ export default function PartnerForm({ replyText }: { replyText: string }) {
   return (
     <form action="/contact/continue" method="post" onSubmit={onSubmit} className="space-y-5" aria-label="Partner application">
       <input name="hp_note" type="text" tabIndex={-1} autoComplete="new-password" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
-      <Segmented label="Partner program" options={["referral", "white-label"] as const} value={program} onChange={setProgram} names={{ referral: "Referral", "white-label": "White-label" }} />
+      <Segmented label="Partner program" options={PARTNER_PROGRAMS} value={program} onChange={setProgram} names={{ referral: "Referral", "white-label": "White-label", "team-extension": "Team extension" }} />
       <Segmented label="Partner as" options={PARTNER_KINDS} value={kind} onChange={setKind} />
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">

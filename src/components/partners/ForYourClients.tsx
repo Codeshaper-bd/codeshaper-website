@@ -8,12 +8,12 @@ import Section from "./Section";
 /** What partners can offer: our real service groups and engagement models (data/services.ts). */
 export default function ForYourClients() {
   return (
-    <Section id="clients-heading" tone="default" eyebrow="What your clients get" title="Everything we build, and five ways to work with us.">
+    <Section id="clients-heading" tone="default" wash="peach" eyebrow="What your clients get" title="Everything we build, and five ways to work with us.">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {SERVICE_GROUPS.map((g, i) => (
           <Reveal key={g.slug} delay={i * 50}>
-            <Link href={servicePath(g.slug)} className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-canvas p-5 transition-colors hover:border-hairline-strong">
-              <span className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim">
+            <Link href={servicePath(g.slug)} className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-canvas/90 p-5 backdrop-blur transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-hairline-strong hover:shadow-[0_24px_48px_-30px_rgba(11,15,25,0.35)]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-brand-text">
                 <Icon name={g.icon} size={16} />
               </span>
               <h3 className="mt-4 font-urbanist text-[15.5px] font-bold leading-snug text-ink">{g.name}</h3>

@@ -3,7 +3,8 @@ import type { PartnerProgram } from "@/lib/partnerApplication";
 
 /**
  * Words for /partner-program (design: docs/superpowers/specs/2026-12-13-partner-program-design.md).
- * Rewards are negotiated per partnership: never put an amount, rate or tier here.
+ * Referral rate published (owner, 14 Dec 2026, supersedes "never an amount"): see PARTNER_DEAL.
+ * The white-label rate stays private until the owner sets it.
  */
 
 /**
@@ -16,9 +17,19 @@ export const PARTNER_OWNER_INPUTS: { payoutDays: number | null; protectionMonths
   replyBusinessDays: 2,
 };
 
+/** The published referral deal (owner, 14 Dec 2026; market standard, see decisions.md). */
+export const PARTNER_DEAL = { rate: 10, trustedRate: 12.5, trustedFrom: 3, months: 12 };
+
+/**
+ * Team extension terms (owner, 14 Dec 2026: "ha koro" to adding the program; values not given, so the
+ * market standard is used, as on 13 Dec: 3-month minimum, 4+ hours overlap, replacement within 2 weeks,
+ * 30 days notice to scale). The monthly rate stays private (shared after the NDA).
+ */
+export const TEAM_TERMS = { minMonths: 3, overlapHours: 4, replaceWeeks: 2, noticeDays: 30 };
+
 export const PARTNER_HERO = {
   title: "Bring the client. We'll build the software.",
-  lede: "Refer clients or white-label our engineering. Your terms are agreed with you, under NDA, before anything is shared.",
+  lede: "Refer clients, white-label our engineering, or add our engineers to your team. Your terms are agreed with you, under NDA, before anything is shared.",
 };
 
 export type Program = { id: PartnerProgram; name: string; tagline: string; forWho: string; youDo: string; weDo: string; owner: string; earn: string; cta: string };
@@ -31,7 +42,7 @@ export const PROGRAMS: Program[] = [
     youDo: "Introduce the client by email or on a call.",
     weDo: "Scope, contract, design, build and launch, and keep you updated.",
     owner: "Shared: the client contracts with CodeShaper.",
-    earn: "A reward agreed in writing: a flat fee or a share of revenue.",
+    earn: "10% of what the client pays us in their first 12 months; 12.5% from your third client.",
     cta: "Apply as referral partner",
   },
   {
@@ -45,22 +56,23 @@ export const PROGRAMS: Program[] = [
     earn: "Your margin on top of our partner rate.",
     cta: "Apply as white-label partner",
   },
+  {
+    id: "team-extension",
+    name: "Team extension",
+    tagline: "Our engineers. Your team.",
+    forWho: "Agencies, software houses and product teams that need more engineers.",
+    youDo: "Lead the work: your roadmap, your tools, your stand-ups.",
+    weDo: "Add our engineers to your team, with 4+ hours in your working day.",
+    owner: "Yours: the client, the code and the roadmap.",
+    earn: "A monthly rate per engineer, with no hiring costs.",
+    cta: "Apply for team extension",
+  },
 ];
 
 export const AUDIENCES: { title: string; icon: string; examples: string[]; fit: string }[] = [
   { title: "Individuals", icon: "user", examples: ["Consultants and advisors", "Freelancers", "Fractional CTOs", "Past clients"], fit: "Usually Referral" },
-  { title: "Companies", icon: "building-2", examples: ["Digital and marketing agencies", "Design studios", "SaaS and cloud vendors", "IT and consulting firms"], fit: "Referral or White-label" },
+  { title: "Companies", icon: "building-2", examples: ["Digital and marketing agencies", "Design studios", "SaaS and cloud vendors", "IT and consulting firms"], fit: "Any of the three" },
   { title: "Organizations", icon: "users", examples: ["Accelerators and incubators", "Investors and VCs", "Chambers and trade bodies", "Founder communities"], fit: "Usually Referral" },
-];
-
-/** note: a short text, or which owner value to show. */
-export const REWARD_RULES: { rule: string; note: string | { days: true } | { months: true } }[] = [
-  { rule: "Agreed in writing before your first introduction", note: "always" },
-  { rule: "A flat fee or a share of revenue", note: "set by deal size, your role and length of work" },
-  { rule: "Paid after the client pays us", note: { days: true } },
-  { rule: "Your introduction is protected once we accept it", note: { months: true } },
-  { rule: "The first registered, accepted introduction owns the client", note: "if they already talk to us, we tell you first" },
-  { rule: "A statement with every payout", note: "full view" },
 ];
 
 export const NDA_STEPS: { title: string; body: string }[] = [
@@ -68,26 +80,27 @@ export const NDA_STEPS: { title: string; body: string }[] = [
   { title: "Fit call", body: "30 minutes to see if our work suits your clients." },
   { title: "Mutual NDA", body: "Signed before any terms, rates or client names are shared." },
   { title: "Partnership terms", body: "Reward, scope and client ownership, agreed in writing." },
-  { title: "First introduction", body: "Or your first white-label brief. Protected from the day we accept it." },
-  { title: "Delivery and payout", body: "We deliver; you are paid after each client payment." },
+  { title: "First introduction", body: "Or your first white-label brief, or your first engineers. Protected from the day we accept it." },
+  { title: "Delivery and payout", body: "We deliver. Referral partners are paid after each client payment." },
 ];
 
 export const LOCKED_TERMS: { title: string; icon: string }[] = [
-  { title: "Commercial terms", icon: "briefcase" },
-  { title: "Reward rules", icon: "percent" },
-  { title: "Client ownership", icon: "handshake" },
+  { title: "White-label partner rate", icon: "percent" },
+  { title: "Team extension monthly rates", icon: "briefcase" },
+  { title: "Client ownership and non-solicit", icon: "handshake" },
   { title: "White-label operating model", icon: "tag" },
 ];
 
-export const HOLDS: { row: string; referral: string; whiteLabel: string }[] = [
-  { row: "Client relationship", referral: "Shared", whiteLabel: "Yours alone" },
-  { row: "Contract with the client", referral: "CodeShaper", whiteLabel: "You" },
-  { row: "Branding the client sees", referral: "CodeShaper", whiteLabel: "Your brand only" },
-  { row: "Who delivers", referral: "CodeShaper", whiteLabel: "CodeShaper, behind you" },
-  { row: "Who the client talks to", referral: "CodeShaper, with you informed", whiteLabel: "You, or us as your team" },
-  { row: "Who owns the IP", referral: "The client", whiteLabel: "The client" },
-  { row: "How you earn", referral: "Agreed reward", whiteLabel: "Your margin on our partner rate" },
-  { row: "Confidentiality", referral: "Mutual NDA", whiteLabel: "Mutual NDA" },
+/** S8 "Who holds what" (owner, 14 Dec 2026): one column per program. */
+export const HOLDS: { row: string; referral: string; whiteLabel: string; team: string }[] = [
+  { row: "Client relationship", referral: "Shared", whiteLabel: "Yours alone", team: "Yours alone" },
+  { row: "Contract with the client", referral: "CodeShaper", whiteLabel: "You", team: "You" },
+  { row: "Brand the client sees", referral: "CodeShaper", whiteLabel: "Your brand only", team: "Your brand only" },
+  { row: "Who delivers", referral: "CodeShaper", whiteLabel: "CodeShaper, behind you", team: "Your team, with our engineers in it" },
+  { row: "Who leads the work", referral: "CodeShaper, with you informed", whiteLabel: "You, or us as your team", team: "You: your roadmap and stand-ups" },
+  { row: "Who owns the code", referral: "The client", whiteLabel: "The client", team: "You, or your client" },
+  { row: "The money", referral: "10% to you, 12.5% from your third client", whiteLabel: "Your margin on our partner rate", team: "A monthly rate per engineer" },
+  { row: "Confidentiality", referral: "Mutual NDA", whiteLabel: "Mutual NDA", team: "Mutual NDA" },
 ];
 
 export const GOOD_FIT = [
@@ -109,7 +122,7 @@ export function partnerFaqs(v: typeof PARTNER_OWNER_INPUTS): Faq[] {
   const days = v.payoutDays ? `within ${v.payoutDays} days` : "within the days set in your terms";
   const months = v.protectionMonths ? `${v.protectionMonths} months` : "the period set in your terms";
   return [
-    { q: "How is my reward decided?", a: "We agree it with you, in writing, before your first introduction. It is a flat fee or a share of revenue, depending on the size of the work, your role and how long the engagement runs." },
+    { q: "How much do I earn?", a: "In Referral, 10% of everything the client pays us in their first 12 months, and 12.5% from your third client onwards. It is confirmed in your written partner agreement before your first introduction. In White-label, you earn your own margin on top of our partner rate." },
     { q: "When am I paid?", a: `After the client pays us: ${days} of each client payment we receive, with a statement showing what it covers.` },
     { q: "How is a referral attributed?", a: `Register the introduction with us. Once we accept it, it is yours for ${months}. If two partners introduce the same client, the first registered and accepted introduction counts.` },
     { q: "What if the client already knows CodeShaper?", a: "We check before you share anything. If the client is already talking to us, we tell you straight away, so nobody wastes an introduction." },
@@ -117,7 +130,8 @@ export function partnerFaqs(v: typeof PARTNER_OWNER_INPUTS): Faq[] {
     { q: "Will you contact my client without me?", a: "No. We only contact a client you have introduced, with your agreement. In White-label we never contact your client unless you ask us to join as your team." },
     { q: "Does my white-label client ever see your brand?", a: "No. We work under your name, in your tools if you prefer, and the confidentiality is part of the mutual NDA." },
     { q: "Do I need to sign an NDA?", a: "Yes, a mutual NDA, before any terms, rates or client names are shared. It protects you as much as us." },
-    { q: "Can I join both programs?", a: "Yes. You can refer some clients and white-label others; we agree terms for each." },
+    { q: "Can I join more than one program?", a: "Yes. You can refer some clients, white-label others and extend your team with our engineers; we agree terms for each." },
+    { q: "Is there a fee to join?", a: "No. Joining is free in every program." },
     { q: "Is there a minimum number of introductions?", a: "No. One good introduction is enough to start." },
   ];
 }

@@ -6,9 +6,12 @@ import FaqAccordion from "@/components/system/FaqAccordion";
 import { SITE_URL } from "@/lib/site";
 import { PARTNER_OWNER_INPUTS, partnerFaqs } from "@/lib/partnerContent";
 import PartnerHero from "@/components/partners/PartnerHero";
+import ClientLogos from "@/components/sections/ClientLogos";
+import DealGlance from "@/components/partners/DealGlance";
+import EarningsCalculator from "@/components/partners/EarningsCalculator";
 import Programs from "@/components/partners/Programs";
 import Audiences from "@/components/partners/Audiences";
-import RewardRules from "@/components/partners/RewardRules";
+import ClientsComeBack from "@/components/partners/ClientsComeBack";
 import NdaProcess from "@/components/partners/NdaProcess";
 import WhoHoldsWhat from "@/components/partners/WhoHoldsWhat";
 import ForYourClients from "@/components/partners/ForYourClients";
@@ -46,9 +49,13 @@ export default function PartnersPage() {
       <JsonLd data={FAQ_JSON_LD} />
       <div className="theme-light bg-light-surface">
         <PartnerHero />
+        {/* client logos, the same strip as under the service heroes (owner, 14 Dec 2026) */}
+        <ClientLogos noCountries noTitle marquee />
+        <DealGlance />
+        <EarningsCalculator />
         <Programs />
         <Audiences />
-        <RewardRules />
+        <ClientsComeBack />
         <NdaProcess />
         <WhoHoldsWhat />
         <ForYourClients />

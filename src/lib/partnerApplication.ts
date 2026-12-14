@@ -6,7 +6,7 @@
  * An application becomes a CMS lead (reason "Partner application"); the CMS
  * needs no change for it.
  */
-export const PARTNER_PROGRAMS = ["referral", "white-label"] as const;
+export const PARTNER_PROGRAMS = ["referral", "white-label", "team-extension"] as const;
 export type PartnerProgram = (typeof PARTNER_PROGRAMS)[number];
 
 export const PARTNER_KINDS = ["Individual", "Company", "Organization"] as const;
@@ -16,6 +16,7 @@ export const PARTNER_REASON = "Partner application";
 export const PROGRAM_SERVICE: Record<PartnerProgram, string> = {
   referral: "Referral partner",
   "white-label": "White-label partner",
+  "team-extension": "Team extension partner",
 };
 
 /** The ?type= link value; anything unknown means Referral. */

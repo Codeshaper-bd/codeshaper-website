@@ -54,5 +54,6 @@ test("an empty page url is left out", () => {
 test("the ?type= value falls back to referral", () => {
   assert.equal(programFromParam("white-label"), "white-label");
   assert.equal(programFromParam("WHITE-LABEL"), "white-label");
+  assert.equal(programFromParam("team-extension"), "team-extension");
   for (const v of ["reseller", "", null, undefined]) assert.equal(programFromParam(v), "referral");
 });

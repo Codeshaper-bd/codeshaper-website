@@ -1864,3 +1864,12 @@ a.svc-card:hover .mega-icon-tile {
 [data-theme="dark"] .mark-pearl, [data-theme="dark"] .mark-nacre { display: none; }
 /* Human + AI flow (HumanAiFlow.tsx): phase colours lifted toward the page ink, tints toward the phase colour */
 [data-theme="dark"] { --hai-mix: 40%; --hai-tint: 0%; }
+
+/* Partner earnings calculator (EarningsCalculator.tsx): a thin track filled in brand up to the value, a white thumb with a brand ring */
+.calc-range { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
+.calc-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--color-brand) var(--pct), var(--color-hairline-light, rgba(11,15,25,0.1)) var(--pct)); }
+.calc-range::-moz-range-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--color-brand) var(--pct), var(--color-hairline-light, rgba(11,15,25,0.1)) var(--pct)); }
+.calc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 999px; background: #fff; border: 2px solid var(--color-brand); box-shadow: 0 0 0 6px var(--color-brand-soft), 0 4px 12px -4px rgba(11,15,25,0.35); transition: box-shadow .2s; }
+.calc-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: #fff; border: 2px solid var(--color-brand); box-shadow: 0 0 0 6px var(--color-brand-soft), 0 4px 12px -4px rgba(11,15,25,0.35); }
+.calc-range:hover::-webkit-slider-thumb, .calc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 9px var(--color-brand-soft), 0 4px 12px -4px rgba(11,15,25,0.35); }
+.calc-range:focus-visible { outline: none; }

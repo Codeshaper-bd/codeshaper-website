@@ -32,7 +32,7 @@ const BUILT_IN: Office[] = [
   { key: "bangladesh", title: "Operations HQ · Dhaka", city: "Dhaka", country: "Bangladesh", lines: DHAKA_LINES, tel: DHAKA_TEL, zone: "Asia/Dhaka" },
   { key: "new zealand", title: "Global HQ · Auckland", city: "Auckland", country: "New Zealand", lines: ["3 Herekino Street, Westgate,", "Auckland 0814"], tel: "+64277758777", zone: "Pacific/Auckland" },
   // Owner, 14 Dec 2026: 群馬県太田市飯田町1108 ピュアメゾン丸水306号 (〒373-0851), 070-9016-0206
-  { key: "japan", title: "Office · Japan", city: "Ota", country: "Japan", lines: ["Pure Maison Marusui 306, 1108 Iidacho,", "Ota, Gunma 373-0851"], tel: "+817090160206", zone: "Asia/Tokyo" },
+  { key: "japan", title: "Office · Ota", city: "Ota", country: "Japan", lines: ["〒373-0851 群馬県太田市飯田町1108", "ピュアメゾン丸水306号"], tel: "+817090160206", zone: "Asia/Tokyo" },
   { key: "usa", title: "Office · USA", city: "USA", country: "United States", pending: true }, // add the city for local time
   { key: "uk", title: "Office · UK", city: "UK", country: "United Kingdom", zone: "Europe/London", pending: true },
   { key: "australia", title: "Office · Australia", city: "Australia", country: "Australia", pending: true }, // add the city for local time
