@@ -12,11 +12,12 @@ import type { CaseStudy } from "@/lib/caseStudies";
  *    than two real figures, and replaced by CMS stats the moment they exist.
  *    They are NOT results. Never remove the brackets, never ship them live.
  */
-export type ProofStat = { value: string; label: string; placeholder?: boolean };
+export type ProofStat = { value: string; label: string; placeholder?: boolean; /** context under the figure, e.g. whose result it is */ note?: string; /** public source that verifies the figure */ source?: { label: string; href: string } };
 
 /** Stated by the owner (not yet in the CMS). */
 const OWNER_PROOF: Record<string, ProofStat[]> = {
-  essentialist: [{ value: "$20M+", label: "Funding raised" }],
+  // Verified 14 Dec 2026: Series A of c. USD 10M, led by IRIS Ventures (press release, 16 Jul 2024).
+  essentialist: [{ value: "$10M", label: "Series A raised", note: "By Essentialist (the client), Jul 2024, led by IRIS Ventures", source: { label: "Press release", href: "https://www.prweb.com/releases/essentialist-announces-10-million-in-series-a-funding-led-by-iris-ventures-302196496.html" } }],
 };
 
 /** Awaiting the real number from the owner (to be entered in the CMS). */
@@ -68,4 +69,13 @@ export function heroProof(story: CaseStudy, max = 2): ProofStat[] {
 
 function ownerProof(slug: string): ProofStat[] {
   return OWNER_PROOF[slug] ?? [];
+}
+
+/**
+ * The figures in a case study's Results section: measurable ones only (a value
+ * with a number in it), owner-stated first. Words like "Weekly" stay in the
+ * outcome lists, not as big numbers.
+ */
+export function resultFigures(story: CaseStudy, max = 4): ProofStat[] {
+  return heroProof(story, 99).filter((s) => /\d/.test(s.value)).slice(0, max);
 }

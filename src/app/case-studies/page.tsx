@@ -3,7 +3,7 @@ import { mainMeta } from "@/lib/mainPages";
 import SiteShell from "@/components/system/SiteShell";
 import CaseStudyHero from "@/components/case-studies/CaseStudyHero";
 import CaseStudyBrowser from "@/components/case-studies/CaseStudyBrowser";
-import { CASE_STUDIES } from "@/lib/caseStudies";
+import { CASES_IN_ORDER } from "@/lib/caseStudies";
 
 import { SITE_URL } from "@/lib/site";
 import JsonLd from "@/components/system/JsonLd";
@@ -14,12 +14,7 @@ import type { Proof } from "@/components/case-studies/CaseStudyBrowser";
 import type { Reviewer } from "@/components/case-studies/CaseStudyCard";
 
 /** Browse order (owner's choice); any other case study follows in CMS order. */
-const ORDER = ["essentialist", "toi-coin", "fennec", "acculance"];
-const rank = (slug: string) => {
-  const i = ORDER.indexOf(slug);
-  return i === -1 ? ORDER.length : i;
-};
-const BROWSE_ORDER = [...CASE_STUDIES].sort((a, b) => rank(a.slug) - rank(b.slug));
+const BROWSE_ORDER = CASES_IN_ORDER;
 
 export const metadata: Metadata = mainMeta("case-studies", {
   title: "Case Studies — Real Delivery, Measurable Outcomes",

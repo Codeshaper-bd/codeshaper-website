@@ -2,6 +2,18 @@
 
 Standing decisions from the owner. They override general best practice. Add new ones at the top with a date; never delete. Mark replaced ones as superseded.
 
+## Case study detail page (owner, 14 Dec 2026)
+
+| Date | Decision |
+|---|---|
+| 2026-12-14 | **Built section by section:** each section is shown (screenshots) and approved before the next. Plan: S1 hero, S2 fact sheet + overview, S3 challenge → solution, S4 what we built, S5 timeline, S6 team, S7 stack, S8 results, S9 client's words, S10 design showcase, S11 next case + share, S12 CTA. A section without real data is hidden. |
+| 2026-12-14 | **S2:** a fact sheet card left of the story (client, place, spec rows, services, Visit live site, other work links, share), on the hero's exact container, sticky **30px** from the top on wide screens; the summary moved from the hero into Overview. Extra links (App Store, Play Store, Dribbble, Behance, Figma, YouTube, GitHub) show only when filled (`lib/caseStudyMeta.ts` until the CMS has fields); empty slots are listed in development only. |
+| 2026-12-14 | **Fact sheet header picture (variant D):** a picture from the project across the top of the card, fading down into white, the client's name below it. Essentialist only for now (its homepage canal photo, cropped past its own site text); other cases keep their colour wash. |
+| 2026-12-14 | **Approved, in order:** S3 challenge list + "How we solved it" (problems as tabs, answer beside; accordion on phones; replaces the Key decisions cards) · S4 "What we built" (real screens in a browser frame with a picker + Delivered checklist; replaces What we delivered + Product walkthrough; stock pictures never shown) · S5 steps on a line that fills on scroll, Kickoff/Launch from the real timeline, working-rhythm chips · S8 results (only figures with a number, large, counting up once; the client figure says whose it is and links its public source; delivery + what people noticed lists; What's next) · S9 the client's review large beside their photo, link to /reviews (+ where it was posted, when known) · S12 the /case-studies bleed "Want results like these?" CTA. |
+| 2026-12-14 | Essentialist funding verified online: **$10M Series A (Jul 2024, led by IRIS Ventures)**, sourced to the PRWeb press release; replaces the unsourced "$20M+". Client figures on case studies need a public source link. |
+| 2026-12-14 | **Previous / next case study** at the end of the story (replaces Back to Case Studies), in the owner's order Essentialist → TOI Coin → Fennec → Acculance, wrapping round; `CASE_ORDER` in `lib/caseStudies.ts` also orders the /case-studies list. S6 team, S7 stack and S10 showcase wait for real data (team counts, full stack, Dribbble/Behance + more screens). |
+| 2026-12-14 | **Nav dock on this page:** the hero is now main's first block (the dock appears after it); while the dock shows, the fact sheet sits 100px from the top instead of 30px (navbar sets `html[data-nav-dock]`). |
+
 ## Site theme (owner, 12 Dec 2026)
 
 | Date | Decision |

@@ -133,6 +133,22 @@ export const CASE_STUDIES: CaseStudy[] = [
   ...(published.some((c) => c.slug === TOI_COIN.slug) ? [] : [TOI_COIN]),
 ].map(withFilm);
 
+/** The owner's order (14 Dec 2026): the /case-studies list and the previous/next links on a case study follow it. */
+export const CASE_ORDER = ["essentialist", "toi-coin", "fennec", "acculance"];
+const rank = (slug: string) => {
+  const i = CASE_ORDER.indexOf(slug);
+  return i === -1 ? CASE_ORDER.length : i;
+};
+export const CASES_IN_ORDER: CaseStudy[] = [...CASE_STUDIES].sort((a, b) => rank(a.slug) - rank(b.slug));
+
+/** The case studies before and after this one (wrapping round). */
+export function getCaseNeighbours(slug: string): { prev?: CaseStudy; next?: CaseStudy } {
+  const list = CASES_IN_ORDER;
+  const i = list.findIndex((c) => c.slug === slug);
+  if (i === -1 || list.length < 2) return {};
+  return { prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] };
+}
+
 export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {
   return CASE_STUDIES.find((c) => c.slug === slug);
 }
