@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { base64, createBargeIn, downsample, encodeWav, loudness } from "../src/lib/voice/wav.ts";
+import { base64, createBargeIn, downsample, encodeWav, loudness, normalize } from "../src/lib/voice/wav.ts";
 import { fromMarks, at } from "../src/lib/voice/visemes.ts";
 import { createVoiceClient, parseOptions, parseSpeech, parseTranscript } from "../src/lib/voice/client.ts";
 import { securityHeaderRules } from "../src/lib/securityHeaders.mjs";
@@ -17,6 +17,16 @@ test("microphone samples become the one WAV the server accepts", () => {
   assert.equal(base64(wav), Buffer.from(wav).toString("base64"));
   assert.equal(loudness(new Float32Array(100)), 0);
   assert.equal(loudness(new Float32Array(100).fill(0.9)), 1);
+});
+
+test("a quiet voice is turned up, a loud one and silence are left alone", () => {
+  const quiet = normalize(new Float32Array([0.05, -0.02, 0.01]));
+  assert.ok(Math.abs(quiet[0] - 0.9) < 1e-6);
+  assert.ok(Math.abs(quiet[1] + 0.36) < 1e-6);
+  const loud = normalize(new Float32Array([0.95, -0.5]));
+  assert.ok(Math.abs(loud[0] - 0.95) < 1e-6 && Math.abs(loud[1] + 0.5) < 1e-6);
+  assert.deepEqual([...normalize(new Float32Array(3))], [0, 0, 0]);
+  assert.ok(Math.abs(normalize(new Float32Array([0.001]))[0] - 0.02) < 1e-6);
 });
 
 test("talking over the reply needs to be loud for a while", () => {

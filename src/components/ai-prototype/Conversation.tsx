@@ -419,6 +419,12 @@ export default function Conversation({ chat, cards, actions, onSend, voice, chil
     if (el && docked) el.scrollTop = el.scrollHeight;
   }, [docked]);
 
+  // the team's typing dots sit below the last message: follow them into view as they appear
+  useEffect(() => {
+    const el = box.current;
+    if (el && teamTyping && stick.current) el.scrollTop = el.scrollHeight;
+  }, [teamTyping]);
+
   const onScroll = () => {
     const el = box.current;
     if (el) setAway(el.scrollHeight - el.scrollTop - el.clientHeight > 160);
