@@ -10,6 +10,9 @@ export const ALL_SERVICES_ART: ServiceArt = { file: "services", alt: "CodeShaper
 /** /case-studies: our own drawing too (scripts/ai/art-case-studies.mjs). */
 export const CASE_STUDIES_ART: ServiceArt = { file: "case-studies", alt: "A shipped project report with a rising chart, backed by client feedback" };
 
+/** /engagement/mvp-sprint: our own drawing (scripts/ai/art-mvp-sprint.mjs). */
+export const MVP_SPRINT_ART: ServiceArt = { file: "mvp-sprint", alt: "A sprint board moving work week by week to done, with weekly demos and a launch flag" };
+
 const BY_SLUG: Record<string, ServiceArt> = {
   "ai-agents-automation": AGENTS,
   "ai-software-development": SOFTWARE,
