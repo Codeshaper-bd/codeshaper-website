@@ -52,3 +52,20 @@ export function cardProof(story: CaseStudy, max: number): ProofStat[] {
   const fill = real.length < 2 ? (PLACEHOLDERS[story.slug] ?? []) : [];
   return [...real, ...fill].slice(0, max);
 }
+
+/** Built and owned by Codeshaper, not a client project (said plainly wherever it appears). */
+export const OWN_PRODUCTS = new Set(["acculance"]);
+
+/**
+ * The figures in a case study's hero: results only (never placeholders, which
+ * belong on the cards until the numbers arrive), the owner-stated ones first.
+ */
+export function heroProof(story: CaseStudy, max = 2): ProofStat[] {
+  const given = ownerProof(story.slug);
+  const cms = story.stats.filter((s) => !isDescriptive(s) && !given.some((g) => g.label === s.label));
+  return [...given, ...cms].slice(0, max);
+}
+
+function ownerProof(slug: string): ProofStat[] {
+  return OWNER_PROOF[slug] ?? [];
+}

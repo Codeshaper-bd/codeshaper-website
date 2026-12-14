@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { CaseStudy } from "@/lib/caseStudies";
 import { caseStudyWash } from "@/lib/caseStudyWash";
-import { cardProof } from "@/lib/caseStudyProof";
+import { cardProof, OWN_PRODUCTS } from "@/lib/caseStudyProof";
 import CaseStudyVideo from "./CaseStudyVideo";
 import ExpandIcon from "@/components/system/ExpandIcon";
 
@@ -12,8 +12,6 @@ export type Reviewer = { name: string; role: string; photo?: string };
 /** A picsum.photos picture is a stock stand-in, never the real project: it is replaced by a drawn tile. */
 const isStock = (src: string) => src.startsWith("https://picsum.photos/");
 
-/** Built and owned by Codeshaper, not a client project (said plainly on the card). */
-const OWN_PRODUCTS = new Set(["acculance"]);
 
 /** The product's own mark (public/media/products/marks), shown on its drawn tile. */
 const MARKS: Record<string, string> = {
