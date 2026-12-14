@@ -91,10 +91,18 @@ const FILMS: Record<string, { video: string; poster: string }> = {
   "toi-coin": { video: "/media/case-studies/toi.mp4", poster: "/media/case-studies/toi-poster.jpg" },
 };
 
+/** Real covers (the product's own screenshot) for projects whose CMS cover is still a stock placeholder. */
+const COVERS: Record<string, string> = {
+  acculance: "/cms/ad350b46fe00-acculance-web.webp",
+};
+
 /** Adds the project's film. The CMS cover stays, unless it is still a stock placeholder. */
 export function withFilm(story: CaseStudy): CaseStudy {
   const film = FILMS[story.slug];
-  if (!film) return story;
+  if (!film) {
+    const cover = COVERS[story.slug];
+    return cover && story.image.startsWith("https://picsum.photos/") ? { ...story, image: cover } : story;
+  }
   return { ...story, ...film, image: story.image.startsWith("https://picsum.photos/") ? film.poster : story.image };
 }
 
@@ -125,12 +133,35 @@ export const CASE_STUDIES: CaseStudy[] = [
   ...(published.some((c) => c.slug === TOI_COIN.slug) ? [] : [TOI_COIN]),
 ].map(withFilm);
 
+/** The owner's order (14 Dec 2026): the /case-studies list and the previous/next links on a case study follow it. */
+export const CASE_ORDER = ["essentialist", "toi-coin", "fennec", "acculance"];
+const rank = (slug: string) => {
+  const i = CASE_ORDER.indexOf(slug);
+  return i === -1 ? CASE_ORDER.length : i;
+};
+export const CASES_IN_ORDER: CaseStudy[] = [...CASE_STUDIES].sort((a, b) => rank(a.slug) - rank(b.slug));
+
+/** The case studies before and after this one (wrapping round). */
+export function getCaseNeighbours(slug: string): { prev?: CaseStudy; next?: CaseStudy } {
+  const list = CASES_IN_ORDER;
+  const i = list.findIndex((c) => c.slug === slug);
+  if (i === -1 || list.length < 2) return {};
+  return { prev: list[(i - 1 + list.length) % list.length], next: list[(i + 1) % list.length] };
+}
+
 export function getCaseStudyBySlug(slug: string): CaseStudy | undefined {
   return CASE_STUDIES.find((c) => c.slug === slug);
 }
 
-export function getRelatedCaseStudies(current: CaseStudy, count = 3): CaseStudy[] {
-  return CASE_STUDIES.filter((c) => c.slug !== current.slug).slice(0, count);
+/** The most relevant other stories: same industry and shared services score highest; ties follow the owner's order. */
+export function getRelatedCaseStudies(current: CaseStudy, count = 2): CaseStudy[] {
+  const score = (c: CaseStudy) =>
+    (c.industry === current.industry ? 3 : 0) + c.services.filter((s) => current.services.includes(s)).length * 2;
+  return CASES_IN_ORDER.filter((c) => c.slug !== current.slug)
+    .map((c, i) => ({ c, s: score(c), i }))
+    .sort((a, b) => b.s - a.s || a.i - b.i)
+    .slice(0, count)
+    .map((x) => x.c);
 }
 
 export const CASE_STUDY_INDUSTRIES: string[] = Array.from(new Set(CASE_STUDIES.map((c) => c.industry)));

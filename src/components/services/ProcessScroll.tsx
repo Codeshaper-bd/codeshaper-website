@@ -62,6 +62,12 @@ export default function ProcessScroll({ steps }: { steps: Step[] }) {
     };
   }, []);
 
+  // the box hugs the full stack (top layer to bottom layer), so centring the
+  // box centres the layers themselves; 400px wide column → height in px
+  const vbTop = LAYER_Y(steps.length - 1) - 64;
+  const vbHeight = 580 - vbTop;
+  const boxHeight = Math.round((400 * vbHeight) / 460);
+
   const on = (i: number) => still || i === active;
   const placed = (i: number) => still || i <= active;
 
@@ -113,10 +119,12 @@ export default function ProcessScroll({ steps }: { steps: Step[] }) {
 
       {/* the stack: one layer per step, the current one lit */}
       <div aria-hidden className="relative hidden lg:block">
-        <div className="sticky top-32">
-          <svg viewBox="0 0 460 580" className="block h-auto w-full overflow-visible">
+        {/* held at the viewport's vertical centre while the section is in view
+            (owner, 14 Dec 2026); never above 8rem so it clears the header */}
+        <div className="sticky" style={{ top: `max(8rem, calc(50vh - ${boxHeight / 2}px))` }}>
+          <svg viewBox={`0 ${vbTop} 460 ${vbHeight}`} className="block h-auto w-full overflow-visible">
             {[60, 230, 400].map((x) => (
-              <line key={x} x1={x} y1="10" x2={x} y2="570" className="stroke-hairline-light" strokeWidth="1" strokeDasharray="4 5" />
+              <line key={x} x1={x} y1={vbTop + 10} x2={x} y2="570" className="stroke-hairline-light" strokeWidth="1" strokeDasharray="4 5" />
             ))}
             {steps.map((step, i) => {
               const y = LAYER_Y(i);

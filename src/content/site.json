@@ -27,9 +27,14 @@
   {
    "key": "japan",
    "title": "Office · Japan",
-   "city": "Japan",
+   "city": "Ota",
    "country": "Japan",
-   "zone": "Asia/Tokyo"
+   "zone": "Asia/Tokyo",
+   "lines": [
+    "Pure Maison Marusui 306, 1108 Iidacho,",
+    "Ota, Gunma 373-0851"
+   ],
+   "tel": "+817090160206"
   },
   {
    "key": "usa",

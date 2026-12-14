@@ -4,7 +4,7 @@ import { SITE } from "@/lib/siteSettings";
  * CodeShaper's offices, shared by the footer and the contact page.
  *
  * All six are real branches (owner, 23 Nov 2026). Dhaka and Auckland are word
- * for word as published on codeshaper.net. The other four have no address yet:
+ * for word as published on codeshaper.net. Japan from the owner (14 Dec 2026). The other three have no address yet:
  * the footer shows the Dhaka address for them until the owner sends theirs
  * (TEMP, must be replaced before launch); the contact page does the same
  * (owner, 24 Nov 2026), see withStandIn.
@@ -31,8 +31,8 @@ const DHAKA_TEL = "+8801787662759";
 const BUILT_IN: Office[] = [
   { key: "bangladesh", title: "Operations HQ · Dhaka", city: "Dhaka", country: "Bangladesh", lines: DHAKA_LINES, tel: DHAKA_TEL, zone: "Asia/Dhaka" },
   { key: "new zealand", title: "Global HQ · Auckland", city: "Auckland", country: "New Zealand", lines: ["3 Herekino Street, Westgate,", "Auckland 0814"], tel: "+64277758777", zone: "Pacific/Auckland" },
-  // TEMP (owner, 23 Nov 2026): address and phone still to come
-  { key: "japan", title: "Office · Japan", city: "Japan", country: "Japan", zone: "Asia/Tokyo", pending: true },
+  // Owner, 14 Dec 2026: 群馬県太田市飯田町1108 ピュアメゾン丸水306号 (〒373-0851), 070-9016-0206
+  { key: "japan", title: "Office · Japan", city: "Ota", country: "Japan", lines: ["Pure Maison Marusui 306, 1108 Iidacho,", "Ota, Gunma 373-0851"], tel: "+817090160206", zone: "Asia/Tokyo" },
   { key: "usa", title: "Office · USA", city: "USA", country: "United States", pending: true }, // add the city for local time
   { key: "uk", title: "Office · UK", city: "UK", country: "United Kingdom", zone: "Europe/London", pending: true },
   { key: "australia", title: "Office · Australia", city: "Australia", country: "Australia", pending: true }, // add the city for local time

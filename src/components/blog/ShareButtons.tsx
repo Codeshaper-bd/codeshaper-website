@@ -15,7 +15,7 @@ const X_PATH = "M3 3h4.6l4 5.8L16.2 3H21l-6.9 8.9L21.4 21h-4.6l-4.4-6.3L6.6 21H2
 const iconBtnCls =
   "flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light bg-card text-ink-dim transition-colors hover:border-fg/[0.2] hover:text-ink";
 
-export default function ShareButtons({ url, title }: { url: string; title: string }) {
+export default function ShareButtons({ url, title, label = "Share this article" }: { url: string; title: string; label?: string }) {
   const [copied, setCopied] = useState<"link" | "instagram" | null>(null);
 
   const copyLink = async (via: "link" | "instagram") => {
@@ -35,7 +35,7 @@ export default function ShareButtons({ url, title }: { url: string; title: strin
 
   return (
     <div>
-      <p className="mb-3 font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">Share this article</p>
+      <p className="mb-3 font-urbanist text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">{label}</p>
       <div className="flex flex-wrap items-center gap-2">
         <a href={linkedInHref} target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn" className={iconBtnCls}>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
