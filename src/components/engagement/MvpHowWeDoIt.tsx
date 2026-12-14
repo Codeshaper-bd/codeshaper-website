@@ -1,15 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
+import MvpBuildScene from "./MvpBuildScene";
 import { SectionTitle } from "@/components/system/SectionHeading";
 
 /**
  * MVP Sprint, "How do we do it?" (owner, 14 Dec 2026): an accordion of the
- * work on the left, a photo on a soft panel on the right (below lg the photo
- * comes first; one open at a time, hairlines between, no cards). Uses the FAQ's open/close animation
+ * work on the left, a drawing of the MVP being built on the right (MvpBuildScene;
+ * owner: artistic, no card, in place of the photo; below lg it comes first; one open at a time, hairlines between, no cards). Uses the FAQ's open/close animation
  * (`.faq-panel` in globals.css).
  */
 const STEPS = [
@@ -38,21 +38,11 @@ const STEPS = [
 export default function MvpHowWeDoIt() {
   const [open, setOpen] = useState(0);
   return (
-    <section className="bg-light-surface py-14 lg:py-20" aria-labelledby="how-heading">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-10">
+    <section className="bg-light-surface px-9 py-14 sm:px-10 lg:py-20" aria-labelledby="how-heading">
+      {/* the hero's container: its 12/16px frame + 24px padding, then 1200px */}
+      <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal className="lg:order-2">
-          <div className="relative pb-10 pr-10 sm:pb-12 sm:pr-14">
-            <div aria-hidden className="absolute bottom-0 right-0 h-[88%] w-3/5 rounded-2xl border border-hairline-light bg-canvas" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-hairline-light">
-              <Image
-                src="/media/services/planning.jpg"
-                alt="A team lead sketching a product plan on a whiteboard while colleagues follow along"
-                fill
-                sizes="(min-width: 1024px) 460px, 100vw"
-                className="object-cover object-[58%_center]"
-              />
-            </div>
-          </div>
+          <MvpBuildScene active={open} />
         </Reveal>
 
         <div>

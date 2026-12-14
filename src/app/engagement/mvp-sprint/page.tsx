@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
 import SiteShell from "@/components/system/SiteShell";
 import Reveal from "@/components/system/Reveal";
-import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
-import FaqAccordion from "@/components/system/FaqAccordion";
+import { SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
 import { modelDetail, withSeo } from "@/lib/details";
+import { mainPage } from "@/lib/mainPages";
+import LazySection from "@/components/system/LazySection";
+import FAQ from "@/components/sections/FAQ";
+import LetsTalk from "@/components/sections/LetsTalk";
+import ReviewMarquee from "@/components/engagement/ReviewMarquee";
 import {
   MVP_FAQS,
 } from "@/lib/engagementContent";
@@ -18,6 +20,7 @@ import MvpProcessCycle from "@/components/engagement/MvpProcessCycle";
 import AskAiAbout from "@/components/engagement/AskAiAbout";
 import { MVP_SPRINT_ART } from "@/components/services/serviceArt";
 import JsonLd from "@/components/system/JsonLd";
+import ClientLogos from "@/components/sections/ClientLogos";
 
 // the MVP Sprint model's SEO tab in the CMS on top (title, description, share image)
 export const metadata: Metadata = withSeo({
@@ -37,11 +40,6 @@ const BREADCRUMB_JSON_LD = {
   ],
 };
 
-const FAQ_JSON_LD = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: MVP_FAQS.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-};
 
 // what the client gets: speed, money saved, quick handover (owner, 14 Dec 2026). No numbers: none are published yet.
 // `icon` names a service-card drawing (ServiceIllustration): lift-off, the core built first, a ticked checklist, everything moving across.
@@ -68,11 +66,17 @@ const MVP_GETS = [
   },
 ];
 
+/** A homepage section's words from the CMS (Pages › Home), so the shared sections read the same here (as on /services). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function homeSectionCopy(key: string): { copy?: any } {
+  const copy = (mainPage("home").sections as { key: string; copy?: unknown }[] | undefined)?.find((x) => x.key === key)?.copy;
+  return copy ? { copy } : {};
+}
+
 export default function MvpSprintPage() {
   return (
     <SiteShell>
       <JsonLd data={BREADCRUMB_JSON_LD} />
-      <JsonLd data={FAQ_JSON_LD} />
 
       <div className="theme-light">
         {/* 1. Hero: the service pages' hero (owner, 14 Dec 2026) */}
@@ -86,10 +90,14 @@ export default function MvpSprintPage() {
           art={MVP_SPRINT_ART}
         />
 
+        {/* client logos under the hero, the same strip as the service pages (owner, 14 Dec 2026) */}
+        <ClientLogos noCountries noTitle marquee />
+
         {/* 2. What you get (speed, money saved, quick handover): words and a photo on the left, the three benefits and Ask AI on the right, no cards (owner, 14 Dec 2026) */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="definition-heading">
-            <div className="mx-auto grid max-w-6xl gap-12 px-6 lg:grid-cols-2 lg:gap-16 lg:px-10">
+          <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
+            {/* the hero's container: 1200px inside the card's 24px padding */}
+            <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-2 lg:gap-16">
               <Reveal className="lg:sticky lg:top-28 lg:self-start">
                 <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">What You Get</p>
                 <SectionTitle as="h2" id="definition-heading" className="max-w-xl">
@@ -145,65 +153,13 @@ export default function MvpSprintPage() {
         {/* 4. Our MVP development process, round a circle (owner, 14 Dec 2026) */}
         <MvpProcessCycle />
 
-        {/* 5. FAQ */}
-        <FaqAccordion id="mvp-faq-heading" title="MVP Sprint questions, answered" items={MVP_FAQS} />
-
-        {/* 6. Final CTA */}
-        <div className="bg-light-surface p-3 sm:p-4">
-          <Reveal>
-            <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas px-6 py-14 text-center sm:px-12 lg:px-16 lg:py-20">
-              <div
-                aria-hidden
-                className="absolute inset-0 opacity-[0.03]"
-                style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
-              />
-              <div
-                aria-hidden
-                className="absolute left-1/2 top-0 h-[420px] w-[640px] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-30 blur-3xl"
-                style={{ background: "radial-gradient(closest-side, rgba(124,108,255,0.16), transparent)" }}
-              />
-              <div className="relative">
-                <SectionEyebrow className="mx-auto w-fit">Next step</SectionEyebrow>
-                <SectionTitle size="lg" className="mx-auto max-w-2xl">
-                  Ready to launch your MVP with clarity and speed?
-                </SectionTitle>
-                <SectionDescription className="mx-auto mt-4 max-w-xl">
-                  Book a call — we&apos;ll recommend the sprint plan, team setup, and timeline.
-                </SectionDescription>
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
-                  >
-                    Book a Call
-                    <ArrowRight size={15} strokeWidth={1.75} />
-                  </Link>
-                  <Link
-                    href="/contact"
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
-                  >
-                    Start Your MVP Sprint
-                  </Link>
-                </div>
-
-                <Reveal delay={150}>
-                  <ul className="mx-auto mt-10 flex max-w-2xl flex-col gap-3 text-left sm:flex-row sm:justify-center">
-                    {["We align on goals, constraints, and core journeys", "We propose MVP scope + a delivery plan", "You get a tailored sprint plan and next steps"].map(
-                      (text, i) => (
-                        <li key={text} className="flex items-start gap-2.5 rounded-2xl border border-hairline-light bg-light-raised px-4 py-3 sm:flex-1">
-                          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-aurora-violet/50 font-urbanist text-[10px] font-semibold text-ink">
-                            {i + 1}
-                          </span>
-                          <span className="font-urbanist text-[12.5px] leading-snug text-ink-dim">{text}</span>
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </Reveal>
-              </div>
-            </div>
-          </Reveal>
-        </div>
+        {/* 5–8. From the homepage, in this order (owner, 14 Dec 2026): case studies, the FAQ design with this page's
+            questions (it writes the FAQPage JSON-LD itself), client reviews (two slow marquee rows), then the "Let's talk"
+            contact section; words from CMS › Pages › Home */}
+        <LazySection name="caseStudies" props={homeSectionCopy("caseStudies")} />
+        <FAQ copy={{ ...homeSectionCopy("faq").copy, title: "MVP Sprint FAQs", items: MVP_FAQS }} />
+        <ReviewMarquee {...homeSectionCopy("testimonials").copy} />
+        <LetsTalk {...homeSectionCopy("letsTalk")} />
       </div>
     </SiteShell>
   );
