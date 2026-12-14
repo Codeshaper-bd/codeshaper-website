@@ -16,7 +16,8 @@ export default function CaseStudyVideo({
   className?: string;
 }) {
   // local posters go through the Next image optimiser (WebP, sized): a poster is fetched at page load
-  if (poster.startsWith("/") && !poster.startsWith("/_next/")) poster = `/_next/image?url=${encodeURIComponent(poster)}&w=1080&q=70`;
+  if (poster.startsWith("/") && !poster.startsWith("/_next/"))
+    poster = `/_next/image?url=${encodeURIComponent(poster)}&w=1080&q=70`;
   const videoRef = useRef<HTMLVideoElement>(null);
   const userPaused = useRef(false);
   const manuallyStarted = useRef(false);
@@ -36,9 +37,16 @@ export default function CaseStudyVideo({
       }
     };
     const syncPlayback = () => {
-      if (visible && !document.hidden && !userPaused.current && (!reducedMotion.matches || manuallyStarted.current)) {
+      if (
+        visible &&
+        !document.hidden &&
+        !userPaused.current &&
+        (!reducedMotion.matches || manuallyStarted.current)
+      ) {
         load();
-        void video.play().catch(() => { /* The play button remains available if autoplay is blocked. */ });
+        void video.play().catch(() => {
+          /* The play button remains available if autoplay is blocked. */
+        });
       } else {
         video.pause();
       }
@@ -47,10 +55,13 @@ export default function CaseStudyVideo({
       manuallyStarted.current = false;
       syncPlayback();
     };
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
-      syncPlayback();
-    }, { threshold: [0, 0.35] });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio >= 0.35;
+        syncPlayback();
+      },
+      { threshold: [0, 0.35] },
+    );
 
     observer.observe(video);
     document.addEventListener("visibilitychange", syncPlayback);
@@ -78,10 +89,16 @@ export default function CaseStudyVideo({
   };
 
   return (
-    <div className={`relative isolate h-full w-full overflow-hidden bg-[#0b0f19] ${className}`}>
+    <div
+      className={`relative isolate h-full w-full overflow-hidden bg-[#0b0f19] ${className}`}
+    >
       {failed ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={poster} alt={`${project} project preview`} className="h-full w-full object-contain" />
+        <img
+          src={poster}
+          alt={`${project} project preview`}
+          className="h-full w-full object-contain"
+        />
       ) : (
         <video
           ref={videoRef}
@@ -94,7 +111,10 @@ export default function CaseStudyVideo({
           className="h-full w-full object-contain"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onError={() => { setFailed(true); setPlaying(false); }}
+          onError={() => {
+            setFailed(true);
+            setPlaying(false);
+          }}
         />
       )}
       {!failed && (
@@ -104,7 +124,11 @@ export default function CaseStudyVideo({
           aria-label={`${playing ? "Pause" : "Play"} ${project} project film`}
           className="absolute bottom-3 left-3 z-10 inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-black/60 px-3.5 font-urbanist text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          {playing ? <Pause size={13} fill="currentColor" aria-hidden /> : <Play size={13} fill="currentColor" aria-hidden />}
+          {playing ? (
+            <Pause size={13} fill="currentColor" aria-hidden />
+          ) : (
+            <Play size={13} fill="currentColor" aria-hidden />
+          )}
           <span>{playing ? "Pause" : "Play film"}</span>
         </button>
       )}

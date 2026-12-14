@@ -27,7 +27,10 @@ import {
 import SiteShell from "@/components/system/SiteShell";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import Reveal from "@/components/system/Reveal";
-import { SectionEyebrow, SectionTitle } from "@/components/system/SectionHeading";
+import {
+  SectionEyebrow,
+  SectionTitle,
+} from "@/components/system/SectionHeading";
 import CaseStudyCard from "@/components/case-studies/CaseStudyCard";
 import CaseStudyVideo from "@/components/case-studies/CaseStudyVideo";
 import CaseStudiesFinalCta from "@/components/case-studies/CaseStudiesFinalCta";
@@ -59,16 +62,32 @@ function statIcon(label: string): typeof Target {
   if (l.includes("care") || l.includes("maintenance")) return LifeBuoy;
   if (l.includes("platform")) return Layers;
   if (l.includes("engagement")) return Handshake;
-  if (l.includes("module") || l.includes("pos") || l.includes("inventory") || l.includes("accounting")) return Boxes;
+  if (
+    l.includes("module") ||
+    l.includes("pos") ||
+    l.includes("inventory") ||
+    l.includes("accounting")
+  )
+    return Boxes;
   if (l.includes("stack")) return Code2;
   return Sparkles;
 }
 
 /** Business/User/Engineering goals each get a distinct color + icon so the 3 cards read as different categories, not 3 identical gray boxes. */
-const GOAL_GROUPS: { key: "business" | "user" | "engineering"; title: string; icon: typeof Target; accent: string }[] = [
+const GOAL_GROUPS: {
+  key: "business" | "user" | "engineering";
+  title: string;
+  icon: typeof Target;
+  accent: string;
+}[] = [
   { key: "business", title: "Business goals", icon: Target, accent: "#8a7bff" },
   { key: "user", title: "User goals", icon: Users, accent: "#5b9bdb" },
-  { key: "engineering", title: "Engineering goals", icon: Code2, accent: "#3fae82" },
+  {
+    key: "engineering",
+    title: "Engineering goals",
+    icon: Code2,
+    accent: "#3fae82",
+  },
 ];
 
 /**
@@ -81,11 +100,19 @@ const GOAL_GROUPS: { key: "business" | "user" | "engineering"; title: string; ic
  */
 function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <h2 className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">{children}</h2>
+    <h2 className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">
+      {children}
+    </h2>
   );
 }
 
-export default function CaseStudyArticle({ story, detail = storyDetail(story.slug) }: { story: CaseStudy; detail?: StoryDetail }) {
+export default function CaseStudyArticle({
+  story,
+  detail = storyDetail(story.slug),
+}: {
+  story: CaseStudy;
+  detail?: StoryDetail;
+}) {
   const video = detail.video ? videoEmbed(detail.video.url) : null;
   const related = getRelatedCaseStudies(story, 3);
   const storyUrl = `${SITE_URL}/case-studies/${story.slug}`;
@@ -93,11 +120,17 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
   const snapshot: { label: string; value: string }[] = [
     { label: "Industry", value: story.industry },
     { label: "Services", value: story.services.join(", ") },
-    ...(story.engagementModel ? [{ label: "Engagement model", value: story.engagementModel }] : []),
+    ...(story.engagementModel
+      ? [{ label: "Engagement model", value: story.engagementModel }]
+      : []),
     ...(story.timeline ? [{ label: "Timeline", value: story.timeline }] : []),
     ...(story.team ? [{ label: "Team", value: story.team }] : []),
-    ...(story.tech.length ? [{ label: "Tech stack", value: story.tech.join(", ") }] : []),
-    ...(story.platforms ? [{ label: "Platforms", value: story.platforms }] : []),
+    ...(story.tech.length
+      ? [{ label: "Tech stack", value: story.tech.join(", ") }]
+      : []),
+    ...(story.platforms
+      ? [{ label: "Platforms", value: story.platforms }]
+      : []),
   ];
 
   const ARTICLE_JSON_LD = {
@@ -115,7 +148,12 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-      { "@type": "ListItem", position: 2, name: "Case Studies", item: `${SITE_URL}/case-studies` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Case Studies",
+        item: `${SITE_URL}/case-studies`,
+      },
       { "@type": "ListItem", position: 3, name: story.project, item: storyUrl },
     ],
   };
@@ -133,7 +171,13 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
             <div className="relative mx-auto max-w-[1200px] [&>*]:max-w-3xl">
               <Reveal>
                 <div className="flex">
-                  <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Case Studies", href: "/case-studies" }, { label: story.project }]} />
+                  <Breadcrumbs
+                    items={[
+                      { label: "Home", href: "/" },
+                      { label: "Case Studies", href: "/case-studies" },
+                      { label: story.project },
+                    ]}
+                  />
                 </div>
                 <p className="mt-5 font-urbanist text-[12.5px] font-semibold uppercase tracking-[0.08em] text-aurora-violet">
                   {story.industry} · {story.project}
@@ -165,12 +209,23 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
           {/* Cover image */}
           <div className="mx-auto max-w-7xl px-6 pt-8 lg:px-10">
             <Reveal delay={80}>
-              <div className={`${story.video ? "aspect-video" : "aspect-[21/9]"} overflow-hidden rounded-2xl bg-light-raised`}>
+              <div
+                className={`${story.video ? "aspect-video" : "aspect-[21/9]"} overflow-hidden rounded-2xl bg-light-raised`}
+              >
                 {story.video ? (
-                  <CaseStudyVideo key={story.video} src={story.video} poster={story.poster ?? story.image} project={story.project} />
+                  <CaseStudyVideo
+                    key={story.video}
+                    src={story.video}
+                    poster={story.poster ?? story.image}
+                    project={story.project}
+                  />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={story.image} alt={story.imageAlt ?? ""} className="h-full w-full object-cover" />
+                  <img
+                    src={story.image}
+                    alt={story.imageAlt ?? ""}
+                    className="h-full w-full object-cover"
+                  />
                 )}
               </div>
             </Reveal>
@@ -189,16 +244,25 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                     <div
                       key={s.label}
                       className="group rounded-2xl border border-hairline-light bg-light-raised px-4 py-5 text-center transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-[0_20px_40px_var(--stat-glow)]"
-                      style={{ "--stat-glow": `${story.accent}26` } as CSSProperties}
+                      style={
+                        { "--stat-glow": `${story.accent}26` } as CSSProperties
+                      }
                     >
                       <span
                         className="mx-auto flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 group-hover:scale-110"
-                        style={{ backgroundColor: `${story.accent}14`, color: story.accent }}
+                        style={{
+                          backgroundColor: `${story.accent}14`,
+                          color: story.accent,
+                        }}
                       >
                         <Icon size={17} strokeWidth={1.75} />
                       </span>
-                      <p className="mt-3 font-urbanist text-[16px] font-bold leading-tight text-ink">{s.value}</p>
-                      <p className="mt-1 font-urbanist text-[11.5px] leading-snug text-ink-dim">{s.label}</p>
+                      <p className="mt-3 font-urbanist text-[16px] font-bold leading-tight text-ink">
+                        {s.value}
+                      </p>
+                      <p className="mt-1 font-urbanist text-[11.5px] leading-snug text-ink-dim">
+                        {s.label}
+                      </p>
                     </div>
                   );
                 })}
@@ -219,8 +283,12 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                         <Icon size={14} strokeWidth={1.75} />
                       </span>
                       <div>
-                        <p className="font-urbanist text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-faint">{f.label}</p>
-                        <p className="mt-0.5 font-urbanist text-[14px] leading-snug text-ink">{f.value}</p>
+                        <p className="font-urbanist text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-faint">
+                          {f.label}
+                        </p>
+                        <p className="mt-0.5 font-urbanist text-[14px] leading-snug text-ink">
+                          {f.value}
+                        </p>
                       </div>
                     </div>
                   );
@@ -231,8 +299,15 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                       <ExternalLink size={14} strokeWidth={1.75} />
                     </span>
                     <div>
-                      <p className="font-urbanist text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-faint">Live site</p>
-                      <a href={story.liveUrl} target="_blank" rel="noopener noreferrer" className="mt-0.5 inline-block font-urbanist text-[14px] font-semibold text-aurora-violet hover:underline">
+                      <p className="font-urbanist text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-faint">
+                        Live site
+                      </p>
+                      <a
+                        href={story.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-0.5 inline-block font-urbanist text-[14px] font-semibold text-aurora-violet hover:underline"
+                      >
                         {story.liveUrl.replace(/^https?:\/\//, "")}
                       </a>
                     </div>
@@ -249,14 +324,22 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                   <ul className="space-y-3">
                     {story.challenge.map((c) => (
                       <li key={c} className="flex items-start gap-3">
-                        <CheckCircle2 size={16} strokeWidth={1.75} className="mt-0.5 shrink-0 text-aurora-violet" />
-                        <span className="font-urbanist text-[15px] leading-relaxed text-ink-dim">{c}</span>
+                        <CheckCircle2
+                          size={16}
+                          strokeWidth={1.75}
+                          className="mt-0.5 shrink-0 text-aurora-violet"
+                        />
+                        <span className="font-urbanist text-[15px] leading-relaxed text-ink-dim">
+                          {c}
+                        </span>
                       </li>
                     ))}
                   </ul>
                   {story.risk && (
                     <p className="mt-5 rounded-xl border border-hairline-light bg-light-raised px-5 py-4 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">
-                      <span className="font-semibold text-ink">What was at risk: </span>
+                      <span className="font-semibold text-ink">
+                        What was at risk:{" "}
+                      </span>
                       {story.risk}
                     </p>
                   )}
@@ -277,20 +360,39 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                         <Reveal key={g.key} delay={i * 70}>
                           <div
                             className="h-full overflow-hidden rounded-2xl border border-hairline-light bg-light-raised p-5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_var(--goal-glow)]"
-                            style={{ "--goal-glow": `${g.accent}22`, borderTop: `3px solid ${g.accent}` } as CSSProperties}
+                            style={
+                              {
+                                "--goal-glow": `${g.accent}22`,
+                                borderTop: `3px solid ${g.accent}`,
+                              } as CSSProperties
+                            }
                           >
                             <span
                               className="flex h-9 w-9 items-center justify-center rounded-full"
-                              style={{ backgroundColor: `${g.accent}14`, color: g.accent }}
+                              style={{
+                                backgroundColor: `${g.accent}14`,
+                                color: g.accent,
+                              }}
                             >
                               <Icon size={16} strokeWidth={1.75} />
                             </span>
-                            <h3 className="mt-3.5 font-urbanist text-[14px] font-bold text-ink">{g.title}</h3>
+                            <h3 className="mt-3.5 font-urbanist text-[14px] font-bold text-ink">
+                              {g.title}
+                            </h3>
                             <ul className="mt-3 space-y-2.5">
                               {items.map((it) => (
-                                <li key={it} className="flex items-start gap-2.5">
-                                  <span aria-hidden className="mt-1.5 h-1 w-1 shrink-0 rounded-full" style={{ backgroundColor: g.accent }} />
-                                  <span className="font-urbanist text-[13px] leading-relaxed text-ink-dim">{it}</span>
+                                <li
+                                  key={it}
+                                  className="flex items-start gap-2.5"
+                                >
+                                  <span
+                                    aria-hidden
+                                    className="mt-1.5 h-1 w-1 shrink-0 rounded-full"
+                                    style={{ backgroundColor: g.accent }}
+                                  />
+                                  <span className="font-urbanist text-[13px] leading-relaxed text-ink-dim">
+                                    {it}
+                                  </span>
                                 </li>
                               ))}
                             </ul>
@@ -316,11 +418,16 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                       >
                         <span
                           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-urbanist text-[11px] font-bold transition-colors duration-300"
-                          style={{ backgroundColor: `${story.accent}14`, color: textSafeAccent(story.accent) }}
+                          style={{
+                            backgroundColor: `${story.accent}14`,
+                            color: textSafeAccent(story.accent),
+                          }}
                         >
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className="mt-0.5 font-urbanist text-[13.5px] leading-relaxed text-ink">{d}</span>
+                        <span className="mt-0.5 font-urbanist text-[13.5px] leading-relaxed text-ink">
+                          {d}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -334,19 +441,31 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                 <div className="mt-14">
                   <SectionLabel>How we approached it</SectionLabel>
                   <ol className="relative space-y-3">
-                    <span aria-hidden className="absolute left-[13.5px] top-3 bottom-3 w-px bg-hairline-light" />
+                    <span
+                      aria-hidden
+                      className="absolute left-[13.5px] top-3 bottom-3 w-px bg-hairline-light"
+                    />
                     {story.approach.map((step, i) => (
-                      <li key={step} className="relative flex items-start gap-4 rounded-xl border border-hairline-light bg-light-raised px-5 py-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-aurora-violet/30">
+                      <li
+                        key={step}
+                        className="relative flex items-start gap-4 rounded-xl border border-hairline-light bg-light-raised px-5 py-4 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-aurora-violet/30"
+                      >
                         <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink font-urbanist text-[12px] font-bold text-canvas">
                           {i + 1}
                         </span>
-                        <span className="mt-0.5 font-urbanist text-[14px] leading-relaxed text-ink-dim">{step}</span>
+                        <span className="mt-0.5 font-urbanist text-[14px] leading-relaxed text-ink-dim">
+                          {step}
+                        </span>
                       </li>
                     ))}
                   </ol>
                   {story.cadence && (
                     <p className="mt-5 flex items-center gap-2.5 font-urbanist text-[13px] text-ink-faint">
-                      <Workflow size={15} strokeWidth={1.75} className="shrink-0 text-aurora-violet" />
+                      <Workflow
+                        size={15}
+                        strokeWidth={1.75}
+                        className="shrink-0 text-aurora-violet"
+                      />
                       {story.cadence}
                     </p>
                   )}
@@ -366,18 +485,30 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                           <div className="flex items-start gap-3 p-6 pb-0">
                             <span
                               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
-                              style={{ backgroundColor: `${story.accent}14`, color: story.accent }}
+                              style={{
+                                backgroundColor: `${story.accent}14`,
+                                color: story.accent,
+                              }}
                             >
                               <Lightbulb size={16} strokeWidth={1.75} />
                             </span>
-                            <p className="mt-1.5 font-urbanist text-[15px] font-bold leading-snug text-ink">{s.problem}</p>
+                            <p className="mt-1.5 font-urbanist text-[15px] font-bold leading-snug text-ink">
+                              {s.problem}
+                            </p>
                           </div>
-                          <p className="px-6 pt-3 font-urbanist text-[14px] leading-relaxed text-ink-dim">{s.decision}</p>
+                          <p className="px-6 pt-3 font-urbanist text-[14px] leading-relaxed text-ink-dim">
+                            {s.decision}
+                          </p>
                           <p
                             className="mx-6 mb-6 mt-4 rounded-lg py-3 pl-4 pr-4 font-urbanist text-[13px] leading-relaxed text-ink-dim"
-                            style={{ borderLeft: `3px solid ${story.accent}`, backgroundColor: `${story.accent}0a` }}
+                            style={{
+                              borderLeft: `3px solid ${story.accent}`,
+                              backgroundColor: `${story.accent}0a`,
+                            }}
                           >
-                            <span className="font-semibold text-ink">Why it worked: </span>
+                            <span className="font-semibold text-ink">
+                              Why it worked:{" "}
+                            </span>
                             {s.whyItWorked}
                           </p>
                         </div>
@@ -389,53 +520,95 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
             )}
 
             {/* Results */}
-            {story.results && (story.results.operational?.length || story.results.qualitative?.length) && (
-              <Reveal>
-                <div className="mt-14">
-                  <SectionLabel>Results &amp; impact</SectionLabel>
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    {story.results.operational && story.results.operational.length > 0 && (
-                      <div
-                        className="rounded-2xl border border-hairline-light bg-light-raised p-6 transition-transform duration-300 hover:-translate-y-1"
-                        style={{ borderTop: `3px solid ${story.accent}` }}
-                      >
-                        <span
-                          className="flex h-10 w-10 items-center justify-center rounded-xl"
-                          style={{ backgroundColor: `${story.accent}14`, color: story.accent }}
-                        >
-                          <ClipboardCheck size={17} strokeWidth={1.75} />
-                        </span>
-                        <h3 className="mt-4 font-urbanist text-[14px] font-bold text-ink">Operational proof</h3>
-                        <ul className="mt-3 space-y-2.5">
-                          {story.results.operational.map((r) => (
-                            <li key={r} className="flex items-start gap-2.5">
-                              <CheckCircle2 size={14} strokeWidth={1.75} className="mt-0.5 shrink-0" style={{ color: story.accent }} />
-                              <span className="font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{r}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
-                    {story.results.qualitative && story.results.qualitative.length > 0 && (
-                      <div className="rounded-2xl border border-hairline-light bg-light-raised p-6 transition-transform duration-300 hover:-translate-y-1" style={{ borderTop: "3px solid #d99a4e" }}>
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ backgroundColor: "#d99a4e14", color: "#d99a4e" }}>
-                          <MessageSquareQuote size={17} strokeWidth={1.75} />
-                        </span>
-                        <h3 className="mt-4 font-urbanist text-[14px] font-bold text-ink">Qualitative outcomes</h3>
-                        <ul className="mt-3 space-y-2.5">
-                          {story.results.qualitative.map((r) => (
-                            <li key={r} className="flex items-start gap-2.5">
-                              <CheckCircle2 size={14} strokeWidth={1.75} className="mt-0.5 shrink-0 text-[#d99a4e]" />
-                              <span className="font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{r}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+            {story.results &&
+              (story.results.operational?.length ||
+                story.results.qualitative?.length) && (
+                <Reveal>
+                  <div className="mt-14">
+                    <SectionLabel>Results &amp; impact</SectionLabel>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      {story.results.operational &&
+                        story.results.operational.length > 0 && (
+                          <div
+                            className="rounded-2xl border border-hairline-light bg-light-raised p-6 transition-transform duration-300 hover:-translate-y-1"
+                            style={{ borderTop: `3px solid ${story.accent}` }}
+                          >
+                            <span
+                              className="flex h-10 w-10 items-center justify-center rounded-xl"
+                              style={{
+                                backgroundColor: `${story.accent}14`,
+                                color: story.accent,
+                              }}
+                            >
+                              <ClipboardCheck size={17} strokeWidth={1.75} />
+                            </span>
+                            <h3 className="mt-4 font-urbanist text-[14px] font-bold text-ink">
+                              Operational proof
+                            </h3>
+                            <ul className="mt-3 space-y-2.5">
+                              {story.results.operational.map((r) => (
+                                <li
+                                  key={r}
+                                  className="flex items-start gap-2.5"
+                                >
+                                  <CheckCircle2
+                                    size={14}
+                                    strokeWidth={1.75}
+                                    className="mt-0.5 shrink-0"
+                                    style={{ color: story.accent }}
+                                  />
+                                  <span className="font-urbanist text-[13.5px] leading-relaxed text-ink-dim">
+                                    {r}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      {story.results.qualitative &&
+                        story.results.qualitative.length > 0 && (
+                          <div
+                            className="rounded-2xl border border-hairline-light bg-light-raised p-6 transition-transform duration-300 hover:-translate-y-1"
+                            style={{ borderTop: "3px solid #d99a4e" }}
+                          >
+                            <span
+                              className="flex h-10 w-10 items-center justify-center rounded-xl"
+                              style={{
+                                backgroundColor: "#d99a4e14",
+                                color: "#d99a4e",
+                              }}
+                            >
+                              <MessageSquareQuote
+                                size={17}
+                                strokeWidth={1.75}
+                              />
+                            </span>
+                            <h3 className="mt-4 font-urbanist text-[14px] font-bold text-ink">
+                              Qualitative outcomes
+                            </h3>
+                            <ul className="mt-3 space-y-2.5">
+                              {story.results.qualitative.map((r) => (
+                                <li
+                                  key={r}
+                                  className="flex items-start gap-2.5"
+                                >
+                                  <CheckCircle2
+                                    size={14}
+                                    strokeWidth={1.75}
+                                    className="mt-0.5 shrink-0 text-[#d99a4e]"
+                                  />
+                                  <span className="font-urbanist text-[13.5px] leading-relaxed text-ink-dim">
+                                    {r}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                    </div>
                   </div>
-                </div>
-              </Reveal>
-            )}
+                </Reveal>
+              )}
 
             {/* Screens gallery */}
             {story.gallery && story.gallery.length > 0 && (
@@ -444,10 +617,20 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
                   <SectionLabel>Product walkthrough</SectionLabel>
                   <div className="grid gap-4 sm:grid-cols-2">
                     {story.gallery.map((g) => (
-                      <figure key={g.src} className="overflow-hidden rounded-2xl border border-hairline-light bg-light-raised">
+                      <figure
+                        key={g.src}
+                        className="overflow-hidden rounded-2xl border border-hairline-light bg-light-raised"
+                      >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={g.src} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                        <figcaption className="px-4 py-3 font-urbanist text-[12.5px] leading-snug text-ink-dim">{g.caption}</figcaption>
+                        <img
+                          src={g.src}
+                          alt=""
+                          loading="lazy"
+                          className="aspect-[4/3] w-full object-cover"
+                        />
+                        <figcaption className="px-4 py-3 font-urbanist text-[12.5px] leading-snug text-ink-dim">
+                          {g.caption}
+                        </figcaption>
                       </figure>
                     ))}
                   </div>
@@ -459,27 +642,66 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
             {story.testimonial && (
               <Reveal>
                 <div className="mt-14 rounded-[24px] border border-hairline-light bg-light-raised p-8 text-center sm:p-10">
-                  <Quote size={28} strokeWidth={1.5} className="mx-auto text-aurora-violet" />
+                  <Quote
+                    size={28}
+                    strokeWidth={1.5}
+                    className="mx-auto text-aurora-violet"
+                  />
                   <p className="mx-auto mt-5 max-w-2xl font-urbanist text-[17px] font-medium leading-relaxed text-ink">
                     &ldquo;{story.testimonial.quote}&rdquo;
                   </p>
-                  <p className="mt-5 font-urbanist text-[13.5px] font-bold text-ink">{story.testimonial.name}</p>
-                  <p className="font-urbanist text-[12.5px] text-ink-dim">{story.testimonial.role}</p>
+                  <p className="mt-5 font-urbanist text-[13.5px] font-bold text-ink">
+                    {story.testimonial.name}
+                  </p>
+                  <p className="font-urbanist text-[12.5px] text-ink-dim">
+                    {story.testimonial.role}
+                  </p>
                 </div>
               </Reveal>
             )}
 
-            {video && <iframe src={video} title={story.project} loading="lazy" allowFullScreen className="mt-14 aspect-video w-full rounded-2xl" />}
+            {video && (
+              <iframe
+                src={video}
+                title={story.project}
+                loading="lazy"
+                allowFullScreen
+                className="mt-14 aspect-video w-full rounded-2xl"
+              />
+            )}
             {detail.beforeAfter && (
               <div className="mt-14 overflow-x-auto">
                 <SectionLabel>Before and after</SectionLabel>
                 <table className="w-full min-w-[32rem] text-left font-urbanist text-[14px]">
-                  <tbody>{detail.beforeAfter.map((r) => <tr key={r.title} className="border-b border-hairline-light"><th scope="row" className="py-3 pr-6 font-bold text-ink">{r.title}</th><td className="py-3 pr-6 text-ink-faint">{r.before}</td><td className="py-3 font-semibold text-ink">{r.after}</td></tr>)}</tbody>
+                  <tbody>
+                    {detail.beforeAfter.map((r) => (
+                      <tr
+                        key={r.title}
+                        className="border-b border-hairline-light"
+                      >
+                        <th
+                          scope="row"
+                          className="py-3 pr-6 font-bold text-ink"
+                        >
+                          {r.title}
+                        </th>
+                        <td className="py-3 pr-6 text-ink-faint">{r.before}</td>
+                        <td className="py-3 font-semibold text-ink">
+                          {r.after}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
                 </table>
               </div>
             )}
             <RichContent html={detail.html} narrow className="mt-14" />
-            {detail.faqs && <div className="mt-14"><SectionLabel>Questions</SectionLabel><BlogFaqAccordion faqs={detail.faqs} /></div>}
+            {detail.faqs && (
+              <div className="mt-14">
+                <SectionLabel>Questions</SectionLabel>
+                <BlogFaqAccordion faqs={detail.faqs} />
+              </div>
+            )}
 
             <Link
               href="/case-studies"
@@ -493,12 +715,17 @@ export default function CaseStudyArticle({ story, detail = storyDetail(story.slu
 
         {related.length > 0 && (
           <div className="bg-light-surface p-3 sm:p-4">
-            <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-16" aria-labelledby="related-heading">
+            <section
+              className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-16"
+              aria-labelledby="related-heading"
+            >
               <div className="mx-auto max-w-7xl px-6 lg:px-10">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                   <div>
                     <SectionEyebrow>More Stories</SectionEyebrow>
-                    <SectionTitle id="related-heading">More stories like this</SectionTitle>
+                    <SectionTitle id="related-heading">
+                      More stories like this
+                    </SectionTitle>
                   </div>
                   <Link
                     href="/case-studies"

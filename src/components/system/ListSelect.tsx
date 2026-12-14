@@ -26,6 +26,7 @@ export default function ListSelect({
   required = false,
   value: controlled,
   onChange,
+  bare = false,
 }: {
   name: string;
   label: string;
@@ -34,6 +35,8 @@ export default function ListSelect({
   required?: boolean;
   value?: string;
   onChange?: (v: string) => void;
+  /** a filter-bar look: label for screen readers only, pill field, list aligned to the right edge */
+  bare?: boolean;
 }) {
   const [own, setOwn] = useState("");
   // required only once this script runs: before that nobody can choose, and the browser would silently
@@ -99,7 +102,7 @@ export default function ListSelect({
 
   return (
     <div ref={box} className="relative">
-      <span id={id + "-label"} className="mb-1.5 block font-urbanist text-[13px] font-medium text-ink-mid">
+      <span id={id + "-label"} className={bare ? "sr-only" : "mb-1.5 block font-urbanist text-[13px] font-medium text-ink-mid"}>
         {label}
       </span>
       {/* the posted value; a required one stops the form like any empty field */}
@@ -123,7 +126,7 @@ export default function ListSelect({
         aria-activedescendant={open ? id + "-opt-" + active : undefined}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onKey}
-        className={`${field} flex items-center gap-2.5 text-left ${open ? "border-[#615fff] shadow-[0_0_0_3px_rgba(97,95,255,0.2)]" : ""}`}
+        className={`${bare ? field.replace("rounded-control", "rounded-full").replace("px-3.5 py-2.5", "h-11 pl-5 pr-4") : field} flex items-center gap-2.5 text-left ${open ? "border-[#615fff] shadow-[0_0_0_3px_rgba(97,95,255,0.2)]" : ""}`}
       >
         {chosen?.icon && <chosen.icon size={16} aria-hidden className="shrink-0 text-brand-text" />}
         <span id={id + "-value"} className={`flex-1 truncate ${chosen ? "text-ink" : "text-[#8a8fa0]"}`}>
@@ -137,7 +140,7 @@ export default function ListSelect({
         id={id + "-list"}
         role="listbox"
         aria-labelledby={id + "-label"}
-        className={`no-scrollbar absolute left-0 top-[calc(100%+6px)] w-max min-w-full max-w-[min(360px,calc(100vw-2rem))] z-30 max-h-72 origin-top overflow-y-auto overscroll-contain rounded-[16px] border border-fg/[0.08] bg-card p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-150 ${
+        className={`no-scrollbar absolute ${bare ? "right-0" : "left-0"} top-[calc(100%+6px)] w-max min-w-full max-w-[min(360px,calc(100vw-2rem))] z-30 max-h-72 origin-top overflow-y-auto overscroll-contain rounded-[16px] border border-fg/[0.08] bg-card p-1.5 shadow-[0_24px_50px_-20px_rgba(11,15,25,0.35),0_2px_6px_-2px_rgba(11,15,25,0.08)] transition-[opacity,transform] duration-150 ${
           open ? "visible scale-100 opacity-100" : "pointer-events-none invisible scale-[0.98] opacity-0"
         }`}
       >

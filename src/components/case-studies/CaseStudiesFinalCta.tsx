@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
-import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+import {
+  SectionEyebrow,
+  SectionTitle,
+  SectionDescription,
+} from "@/components/system/SectionHeading";
 
 /**
  * Round 3, direct feedback: the 3-step "what happens next" strip added
@@ -13,26 +17,40 @@ import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/s
  */
 export default function CaseStudiesFinalCta() {
   return (
-    <section className="relative overflow-hidden bg-light-surface px-6 py-12 sm:px-12 lg:px-16 lg:py-16" aria-labelledby="cs-cta-heading">
+    <section
+      className="relative overflow-hidden bg-light-surface px-6 py-12 sm:px-12 lg:px-16 lg:py-16"
+      aria-labelledby="cs-cta-heading"
+    >
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.03]"
-        style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
+        style={{
+          backgroundImage: "url(/media/hex-pattern-tile.svg)",
+          backgroundSize: "112px 194px",
+        }}
       />
       <div
         aria-hidden
         className="absolute left-1/2 top-0 h-[340px] w-[560px] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-30 blur-3xl"
-        style={{ background: "radial-gradient(closest-side, rgba(124,108,255,0.16), transparent)" }}
+        style={{
+          background:
+            "radial-gradient(closest-side, rgba(124,108,255,0.16), transparent)",
+        }}
       />
 
       <div className="relative mx-auto max-w-2xl text-center">
         <Reveal>
           <SectionEyebrow className="mx-auto w-fit">Next step</SectionEyebrow>
-          <SectionTitle id="cs-cta-heading" size="lg" className="mx-auto max-w-xl">
+          <SectionTitle
+            id="cs-cta-heading"
+            size="lg"
+            className="mx-auto max-w-xl"
+          >
             Want similar results for your product?
           </SectionTitle>
           <SectionDescription className="mx-auto mt-3 max-w-lg">
-            Tell us what you&apos;re building — we&apos;ll recommend the right service and engagement model.
+            Tell us what you&apos;re building — we&apos;ll recommend the right
+            service and engagement model.
           </SectionDescription>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
