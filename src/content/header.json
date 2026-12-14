@@ -15,11 +15,6 @@
   },
   {
    "type": "link",
-   "label": "Partners",
-   "href": "/partner-program"
-  },
-  {
-   "type": "link",
    "label": "Blog",
    "href": "/blog"
   },
@@ -31,11 +26,6 @@
      "label": "About",
      "href": "/company/about",
      "icon": "building-2"
-    },
-    {
-     "label": "Products",
-     "href": "/products",
-     "icon": "package"
     },
     {
      "label": "Contact",

@@ -587,6 +587,16 @@ body {
   .badge-float { animation: none; }
 }
 
+/* About › Who we are: the device picture drifts slowly up and down */
+@keyframes about-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+.about-float { animation: about-float 6s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .about-float { animation: none; }
+}
+
 /* Location card hover: glass brightens, city name → amber */
 .loc-card { transition: background-color 300ms ease; }
 .loc-card:hover { background: rgba(30, 30, 40, 0.94); }
@@ -1865,6 +1875,7 @@ a.svc-card:hover .mega-icon-tile {
 /* Human + AI flow (HumanAiFlow.tsx): phase colours lifted toward the page ink, tints toward the phase colour */
 [data-theme="dark"] { --hai-mix: 40%; --hai-tint: 0%; }
 
+<<<<<<< HEAD
 /* Partner earnings calculator (EarningsCalculator.tsx): a thin track filled in brand up to the value, a white thumb with a brand ring */
 .calc-range { -webkit-appearance: none; appearance: none; height: 22px; background: transparent; cursor: pointer; }
 .calc-range::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--color-brand) var(--pct), var(--color-hairline-light, rgba(11,15,25,0.1)) var(--pct)); }
@@ -1873,3 +1884,17 @@ a.svc-card:hover .mega-icon-tile {
 .calc-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 999px; background: #fff; border: 2px solid var(--color-brand); box-shadow: 0 0 0 6px var(--color-brand-soft), 0 4px 12px -4px rgba(11,15,25,0.35); }
 .calc-range:hover::-webkit-slider-thumb, .calc-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 9px var(--color-brand-soft), 0 4px 12px -4px rgba(11,15,25,0.35); }
 .calc-range:focus-visible { outline: none; }
+=======
+/* ── About page team drawing (components/company/AboutTeamScene.tsx) ── */
+.about-scene .about-wave { transform-box: view-box; transform-origin: 200px 140px; animation: about-wave 2.6s ease-in-out infinite; }
+.about-scene .about-nod { transform-box: fill-box; transform-origin: 50% 100%; animation: about-nod 4.8s ease-in-out infinite; }
+.about-scene .about-type { stroke-dasharray: 30; animation: about-type 2.1s steps(6) infinite; }
+.about-scene .about-bubble { transform-box: fill-box; transform-origin: 20% 100%; animation: about-bubble 4.2s ease-in-out infinite; }
+@keyframes about-wave { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-9deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-6deg); } }
+@keyframes about-nod { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(3deg); } }
+@keyframes about-type { from { stroke-dashoffset: 30; } to { stroke-dashoffset: 0; } }
+@keyframes about-bubble { 0%, 12% { transform: scale(0.6); opacity: 0; } 22%, 80% { transform: scale(1); opacity: 1; } 92%, 100% { transform: scale(0.9); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .about-scene * { animation: none !important; }
+}
+>>>>>>> e971fd6453aa55a9422040458a8b266838a0926c

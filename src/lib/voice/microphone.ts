@@ -3,7 +3,7 @@
  * turn ends, and the device is released. Browser only.
  */
 import { createSilenceDetector } from "./silence.ts";
-import { downsample, encodeWav, loudness, RATE } from "./wav.ts";
+import { downsample, encodeWav, loudness, normalize, RATE } from "./wav.ts";
 
 export const microphoneSupported = () => typeof window !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof AudioWorkletNode !== "undefined";
 
@@ -11,7 +11,7 @@ type Open = { onFrame: (frame: Float32Array) => void };
 type Handle = { rate: number; close: () => void };
 
 async function openMicrophone({ onFrame }: Open): Promise<Handle> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true, channelCount: 1 } });
   const context = new AudioContext();
   const close = () => {
     stream.getTracks().forEach((t) => t.stop());
@@ -20,9 +20,13 @@ async function openMicrophone({ onFrame }: Open): Promise<Handle> {
   try {
     await context.audioWorklet.addModule("/ai/pcm-worklet.js");
     await context.resume();
-    const node = new AudioWorkletNode(context, "cs-pcm", { numberOfOutputs: 0 });
+    const node = new AudioWorkletNode(context, "cs-pcm", { numberOfOutputs: 1 });
     node.port.onmessage = (e: MessageEvent<Float32Array>) => onFrame(e.data);
     context.createMediaStreamSource(stream).connect(node);
+    // a worklet nobody renders from can stay asleep: run it to a silent output so frames keep arriving
+    const sink = context.createGain();
+    sink.gain.value = 0;
+    node.connect(sink).connect(context.destination);
     return { rate: context.sampleRate, close };
   } catch (error) {
     close();
@@ -91,7 +95,7 @@ export function record(on: { level: (v: number) => void; end: () => void; failed
         at += f.length;
       }
       const samples = downsample(all, handle.rate);
-      return encodeWav(samples.subarray(0, Math.floor((maxMs / 1000) * RATE)));
+      return encodeWav(normalize(samples.subarray(0, Math.floor((maxMs / 1000) * RATE))));
     },
   };
 }

@@ -61,7 +61,7 @@ export function createSpeaker(api: Api, parts: { play?: typeof playReply; mock?:
       return;
     }
 
-    const voice = (options.tts === "device" ? (parts.device ?? deviceSpeaker)() : null) ?? (parts.mock ?? mockSpeaker)();
+    const voice = (options.tts === "device" ? (parts.device ?? deviceSpeaker)(options.language) : null) ?? (parts.mock ?? mockSpeaker)();
     void api.reserve("speak").then((r) => {
       if (over) return r && api.settle(r.id, 0);
       if (!r) return end("limit");
