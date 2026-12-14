@@ -7,7 +7,11 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/system/Reveal";
-import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+import {
+  SectionEyebrow,
+  SectionTitle,
+  SectionDescription,
+} from "@/components/system/SectionHeading";
 import { ModelCard } from "@/components/system/EngagementModelCards";
 import { ENGAGEMENT_MODEL_CARDS } from "@/lib/engagementModels";
 
@@ -22,15 +26,21 @@ import { ENGAGEMENT_MODEL_CARDS } from "@/lib/engagementModels";
 export default function DeliveryModelsStrip() {
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="models-heading">
+      <section
+        className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20"
+        aria-labelledby="models-heading"
+      >
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
               <div>
                 <SectionEyebrow>How we work</SectionEyebrow>
-                <SectionTitle id="models-heading">Delivered through proven working models</SectionTitle>
+                <SectionTitle id="models-heading">
+                  Delivered through proven working models
+                </SectionTitle>
                 <SectionDescription className="mt-3 max-w-md">
-                  Every case study above is tied to one of these delivery systems — choose how you want to work.
+                  Every case study above is tied to one of these delivery
+                  systems — choose how you want to work.
                 </SectionDescription>
               </div>
               <Link

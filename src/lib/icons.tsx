@@ -75,6 +75,9 @@ import {
   HardHat,
   Sprout,
   Car,
+  CalendarDays,
+  Rocket,
+  Timer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -87,6 +90,9 @@ export const ICONS: Record<string, LucideIcon> = {
   "pen-tool": PenTool,
   "code-2": Code2,
   globe: Globe,
+  "calendar-days": CalendarDays,
+  rocket: Rocket,
+  timer: Timer,
   "shopping-bag": ShoppingBag,
   sparkles: Sparkles,
   "building-2": Building2,

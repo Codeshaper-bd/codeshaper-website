@@ -1,22 +1,19 @@
 import SiteShell from "@/components/system/SiteShell";
-import DetailSections from "@/components/cms/DetailSections";
 import { serviceDetail, type Detail } from "@/lib/details";
-import { groupSections, servicePath, type ServiceGroup } from "@/data/services";
-import {
-  ServicesHero,
-  ServicesSection,
-  ServiceCardGrid,
-  BookCallCta,
-  JsonLd,
-  breadcrumbJsonLd,
-} from "./ServicePageParts";
+import { servicesInGroup, servicePath, type ServiceGroup } from "@/data/services";
+import { ServicesHero, ServicesSection, ServiceCardGrid, JsonLd, breadcrumbJsonLd } from "./ServicePageParts";
+import ClientLogos from "@/components/sections/ClientLogos";
+import { serviceArt } from "./serviceArt";
+import ServiceStory from "./ServiceStory";
+
+/** Services left out of a group page's "Our Services" cards (owner, 14 Dec 2026); they keep their own page and menu entry. */
+const HIDDEN_ON_GROUP_PAGE: Record<string, string[]> = {
+  "ai-software-development": ["generative-ai-development"],
+};
 
 /**
- * Group page template (/services/<group-slug>): hero with the group name
- * and focus line, a grid of the group's services, and a Book a Call CTA.
- * Groups with subgroups (Websites & Commerce) get one section per
- * subgroup. The flagship AI Agents & Automation group has its own richer
- * page (app/services/ai-agents-automation) built from the same parts.
+ * Group page (/services/<group-slug>): the hero with the group name and focus
+ * line, then the shared story with every service of the group.
  */
 export default function ServiceGroupPage({ group, detail = serviceDetail(group.slug) }: { group: ServiceGroup; detail?: Detail }) {
   const crumbs = [
@@ -33,35 +30,22 @@ export default function ServiceGroupPage({ group, detail = serviceDetail(group.s
         <ServicesHero
           id="group-hero-heading"
           breadcrumbs={[crumbs[0], crumbs[1], { label: group.name }]}
-          icon={group.icon}
-          eyebrow="Services"
           title={detail.headline ?? group.name}
           intro={group.focus}
           primary={{ label: "Book a Call", href: "/contact" }}
           secondary={{ label: "See all services", href: "/services" }}
+          art={serviceArt(group.slug)}
         />
 
-        {groupSections(group).map((section, i) => {
-          const id = `group-section-${i}-heading`;
-          return (
-            <ServicesSection
-              key={id}
-              id={id}
-              first={i === 0}
-              label={section.name ?? "What's included"}
-              title={`${section.name ?? group.name} services`}
-            >
-              <ServiceCardGrid services={section.services} />
-            </ServicesSection>
-          );
-        })}
+        {/* client logos, the same strip as under the industry heroes */}
+        <ClientLogos noCountries noTitle marquee />
 
-        <DetailSections detail={detail} name={group.name} />
+        {/* the group's services, as cards, right after the logos (the flagship's layout) */}
+        <ServicesSection first white width="max-w-7xl" id="group-services-heading" label="Our Services" title={`${group.name} services.`}>
+          <ServiceCardGrid services={servicesInGroup(group.slug).filter((svc) => !HIDDEN_ON_GROUP_PAGE[group.slug]?.includes(svc.slug))} />
+        </ServicesSection>
 
-        <BookCallCta
-          title={`Ready to talk about ${group.name}?`}
-          description="Tell us what you're building. We'll recommend the right services and engagement model, and the next steps."
-        />
+        <ServiceStory name={group.name} groupSlug={group.slug} detail={detail} services={servicesInGroup(group.slug)} servicesTitle={`${group.name} services`} />
       </div>
     </SiteShell>
   );

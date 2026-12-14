@@ -91,10 +91,18 @@ const FILMS: Record<string, { video: string; poster: string }> = {
   "toi-coin": { video: "/media/case-studies/toi.mp4", poster: "/media/case-studies/toi-poster.jpg" },
 };
 
+/** Real covers (the product's own screenshot) for projects whose CMS cover is still a stock placeholder. */
+const COVERS: Record<string, string> = {
+  acculance: "/cms/ad350b46fe00-acculance-web.webp",
+};
+
 /** Adds the project's film. The CMS cover stays, unless it is still a stock placeholder. */
 export function withFilm(story: CaseStudy): CaseStudy {
   const film = FILMS[story.slug];
-  if (!film) return story;
+  if (!film) {
+    const cover = COVERS[story.slug];
+    return cover && story.image.startsWith("https://picsum.photos/") ? { ...story, image: cover } : story;
+  }
   return { ...story, ...film, image: story.image.startsWith("https://picsum.photos/") ? film.poster : story.image };
 }
 

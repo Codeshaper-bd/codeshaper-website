@@ -240,6 +240,12 @@ body {
   background: color-mix(in srgb, var(--color-aurora-violet) 40%, transparent);
   color: var(--color-ink);
 }
+/* on black cards (the FAQ "Still have questions?" card): white text on the brand colour, so selected text stays readable (owner, 14 Dec 2026) */
+.select-on-ink::selection,
+.select-on-ink ::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
 
 /* ── Surfaces & elevation (v3 §4) ────────────────────────── */
 .panel {
@@ -1700,6 +1706,70 @@ a.svc-card:hover .mega-icon-tile {
   animation-play-state: paused !important;
 }
 
+/* /partner-program hero illustration (components/partners/PartnerIllustration.tsx) */
+.pi-layer { animation: pi-float 4.2s ease-in-out infinite; }
+.pi-lock { animation: pi-float 3.2s ease-in-out infinite; }
+.pi-flag { transform-box: fill-box; transform-origin: left center; animation: pi-wave 2.6s ease-in-out infinite; }
+.pi-dash { animation: pi-flow 1.6s linear infinite; }
+@keyframes pi-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes pi-wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.78); } }
+@keyframes pi-flow { to { stroke-dashoffset: -13; } }
+/* the step labels are too small to read on phones; the page text says the same */
+@media (max-width: 639px) { .pi-label { display: none; } }
+@media (prefers-reduced-motion: reduce) { .pi-layer, .pi-lock, .pi-flag, .pi-dash { animation: none; } .pi-packet { display: none; } }
+/* AI service card illustrations (components/services/ServiceIllustration.tsx): theme tokens, so light and dark both work */
+.svc-ill { stroke: color-mix(in srgb, var(--color-ink) 78%, var(--si-hue)); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; }
+/* each drawing's own soft colour (owner, 13 Dec 2026), only inside these drawings */
+.svc-ill.si-tone-violet { --si-hue: #7c7aff; }
+.svc-ill.si-tone-sky { --si-hue: #4ba3f5; }
+.svc-ill.si-tone-mint { --si-hue: #2fbf8f; }
+.svc-ill.si-tone-rose { --si-hue: #f0709a; }
+.svc-ill.si-tone-amber { --si-hue: #f2a541; }
+.svc-ill.si-tone-teal { --si-hue: #22b5c2; }
+.svc-ill { --si-hue: var(--color-brand); }
+.svc-ill .si-top { fill: color-mix(in srgb, var(--si-hue) 8%, var(--color-light-raised)); }
+.svc-ill .si-r { fill: color-mix(in srgb, var(--si-hue) 16%, var(--color-light-raised)); }
+.svc-ill .si-l { fill: color-mix(in srgb, var(--si-hue) 26%, var(--color-light-raised)); }
+.svc-ill .si-accent { fill: color-mix(in srgb, var(--si-hue) 45%, var(--color-light-raised)); }
+.svc-ill .si-fill-ink { fill: var(--color-ink); stroke: none; }
+.svc-ill .si-fill-brand { fill: var(--si-hue); stroke: none; }
+.svc-ill .si-line { fill: none; }
+.svc-ill .si-soft { stroke: color-mix(in srgb, var(--color-ink) 45%, transparent); }
+.svc-ill .si-line-brand { fill: none; stroke: var(--si-hue); stroke-width: 1.4; }
+.si-float { animation: si-float 3.6s ease-in-out infinite; }
+.si-delay { animation-delay: -1.8s; }
+.si-flag { transform-box: fill-box; transform-origin: left center; animation: si-wave 2.4s ease-in-out infinite; }
+.si-blink { transform-box: fill-box; transform-origin: center; animation: si-blink 4s ease-in-out infinite; }
+.si-pulse { transform-box: fill-box; transform-origin: center; animation: si-pulse 1.8s ease-in-out infinite; }
+.si-dash { stroke-dasharray: 2.5 2.5; animation: si-flow 1.2s linear infinite; }
+.si-type { animation: si-type 1.2s ease-in-out infinite; }
+.si-type-1 { animation-delay: 0.2s; } .si-type-2 { animation-delay: 0.4s; }
+.si-bar { transform-box: fill-box; transform-origin: bottom; animation: si-bar 1.4s ease-in-out infinite; }
+.si-bar-1 { animation-delay: -0.3s; } .si-bar-2 { animation-delay: -0.6s; } .si-bar-3 { animation-delay: -0.9s; } .si-bar-4 { animation-delay: -1.2s; }
+.si-scan { animation: si-scan 2.6s ease-in-out infinite alternate; }
+@keyframes si-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes si-wave { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.75); } }
+@keyframes si-blink { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.1); } }
+@keyframes si-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(1.35); } }
+@keyframes si-flow { to { stroke-dashoffset: -10; } }
+@keyframes si-type { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@keyframes si-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+@keyframes si-scan { from { transform: translate(0, 0); } to { transform: translate(17.3px, 10px); } }
+/* build loop: pieces drop in one by one, hold, clear, build again (owner, 13 Dec 2026) */
+.si-b { animation: 7s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+.si-b-0 { animation-name: si-build-0; }
+.si-b-1 { animation-name: si-build-1; }
+.si-b-2 { animation-name: si-build-2; }
+.si-b-3 { animation-name: si-build-3; }
+.si-b-4 { animation-name: si-build-4; }
+.si-b-5 { animation-name: si-build-5; }
+@keyframes si-build-0 { 0%, 4% { opacity: 0; transform: translateY(-7px); } 11%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-1 { 0%, 13% { opacity: 0; transform: translateY(-7px); } 20%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-2 { 0%, 22% { opacity: 0; transform: translateY(-7px); } 29%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-3 { 0%, 31% { opacity: 0; transform: translateY(-7px); } 38%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-4 { 0%, 40% { opacity: 0; transform: translateY(-7px); } 47%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@keyframes si-build-5 { 0%, 49% { opacity: 0; transform: translateY(-7px); } 56%, 84% { opacity: 1; transform: translateY(0); } 92%, 100% { opacity: 0; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) { .si-b, .si-float, .si-flag, .si-blink, .si-pulse, .si-dash, .si-type, .si-bar, .si-scan { animation: none; } .si-packet { display: none; } }
 /* ── Dark theme: hand-written component styles (owner, 12 Dec 2026) ──────
    The light versions above are white glass. At night the same pieces sit on
    the raised surface (#1f1d30), edges become a faint white hairline instead of

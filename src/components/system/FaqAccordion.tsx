@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, ArrowRight } from "lucide-react";
@@ -77,6 +78,9 @@ export default function FaqAccordion({
   stats,
   cta,
   spaced = false,
+  wide = false,
+  rabbit = false,
+  sticky = false,
 }: {
   id: string;
   title: string;
@@ -86,6 +90,12 @@ export default function FaqAccordion({
   cta?: FaqCta;
   /** Homepage sections: the intro under the title, and room before the list. */
   spaced?: boolean;
+  /** Use the full page width, like the sections around it. */
+  wide?: boolean;
+  /** The homepage FAQ's rabbit, running on the top edge of the dark card (needs `cta`). */
+  rabbit?: boolean;
+  /** Desktop: the left column (title, stats, card) stays in view while the questions scroll, like the homepage FAQ. */
+  sticky?: boolean;
 }) {
   const [open, setOpen] = useState<Set<number>>(new Set([0]));
 
@@ -100,10 +110,11 @@ export default function FaqAccordion({
 
   if (stats || cta) {
     return (
-      <section className="relative overflow-hidden bg-light-surface py-14 lg:py-20" aria-labelledby={id}>
+      // overflow-clip, not overflow-hidden: hidden would stop the sticky column from sticking
+      <section className={`relative ${sticky ? "overflow-clip" : "overflow-hidden"} bg-light-surface py-14 lg:py-20`} aria-labelledby={id}>
         <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
           <div className="grid gap-12 lg:grid-cols-[340px_1fr] lg:gap-14">
-            <div>
+            <div className={sticky ? "lg:sticky lg:top-28 lg:self-start" : undefined}>
               <Reveal>
                 <SectionEyebrow>FAQ</SectionEyebrow>
                 <SectionTitle id={id}>{title}</SectionTitle>
@@ -127,7 +138,10 @@ export default function FaqAccordion({
 
               {cta && (
                 <Reveal delay={160}>
-                  <div className="mt-8 overflow-hidden rounded-[24px] bg-ink p-6 text-white dark:text-on-fg">
+                  <div className={rabbit ? "relative mt-28" : ""}>
+                  {/* the owner's artwork, same as the homepage FAQ card */}
+                  {rabbit && <Image src="/media/rabbit-running.svg" alt="" width={156} height={167} unoptimized className="rabbit-run pointer-events-none absolute -top-[80px] left-0 z-10" />}
+                  <div className={`overflow-hidden rounded-[24px] bg-ink p-6 text-white dark:text-on-fg ${rabbit ? "pt-[100px]" : "mt-8"}`}>
                     <p className="font-urbanist text-base font-bold leading-snug">{cta.title}</p>
                     <p className="mt-1.5 font-urbanist text-[13px] leading-relaxed text-white/55">{cta.description}</p>
                     <Link
@@ -137,6 +151,7 @@ export default function FaqAccordion({
                       {cta.label}
                       <ArrowRight size={14} strokeWidth={1.75} />
                     </Link>
+                  </div>
                   </div>
                 </Reveal>
               )}
@@ -153,7 +168,7 @@ export default function FaqAccordion({
 
   return (
     <section className="relative overflow-hidden bg-light-surface py-14 lg:py-20" aria-labelledby={id}>
-      <div className="relative mx-auto max-w-4xl px-6 lg:px-10">
+      <div className={`relative mx-auto ${wide ? "max-w-7xl" : "max-w-4xl"} px-6 lg:px-10`}>
         <Reveal>
           <SectionEyebrow className="mx-auto w-fit">FAQ</SectionEyebrow>
           <SectionTitle id={id} className="mx-auto max-w-xl text-center">

@@ -24,7 +24,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type L
  * optionally, the section's words from the CMS as plain data.
  */
 const LOADERS = {
-  servicesBento: () => import("@/components/sections/services-bento/ServicesBento"),
+  servicesBento: () => import("@/components/sections/services-grid/HomeServices"),
   humanAiFlow: () => import("@/components/sections/human-ai-flow/HumanAiFlow"),
   industries: () => import("@/components/sections/Industries"),
   caseStudies: () => import("@/components/sections/CaseStudiesFeatured"),
@@ -64,8 +64,10 @@ const ALWAYS_LAID_OUT = new Set<string>(["techStack"]);
  * so it is mounted and animating before the visitor reaches it, and a hard
  * reload parked on the section starts the story instead of sitting on the
  * server fallback.
+ * servicesBento sits just under the first screen and has buttons (the expand
+ * icons): asleep, a visitor's first click on one would be lost.
  */
-const EARLY_WAKE = new Set<string>(["techStack"]);
+const EARLY_WAKE = new Set<string>(["techStack", "servicesBento"]);
 const EARLY_ROOT_MARGIN = "2500px 0px";
 
 export default function LazySection({ name, props, rootMargin }: { name: SectionName; props?: Record<string, unknown>; rootMargin?: string }) {

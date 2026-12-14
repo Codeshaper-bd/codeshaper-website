@@ -5,16 +5,6 @@
  * carry. Every service link here is built from that file's slugs via
  * `link()`, which throws on an unknown slug, so these can't point at a
  * page that doesn't exist.
- *
- * The hub's "Trust Strip" deliberately does NOT use the source brief's
- * literal numbers ("Founded 2021 · Team 20+ · 300+ projects delivered
- * · Clients in USA, Canada & Europe") — those are specific factual
- * claims about the company that nothing else in this codebase can back
- * up (only 3 real case studies exist; the real, already-established
- * hub locations are USA/UK/Bangladesh/Japan/Australia/New Zealand, not
- * Canada/Europe). Replaced with the same honest, categorical, already-
- * real proof used on the Industries/Engagement hubs instead of
- * inventing company history.
  */
 
 import ai from "@/content/ai.json";
@@ -34,17 +24,14 @@ function link(slug: string): { label: string; href: string } | null {
 
 export type TrustStat = { icon: string; value: string; label: string };
 
+/** The hub's trust strip: the owner's own figures and words (13 Dec 2026). */
 export const TRUST_STATS: TrustStat[] = [
-  { icon: "map-pin", value: "6", label: "Collaboration hubs — Bangladesh, USA, UK, Japan, Australia & NZ" },
-  { icon: "layers", value: "5", label: "Service groups, one delivery system" },
-  { icon: "handshake", value: "5", label: "Engagement models to fit any scope" },
-  { icon: "clipboard-list", value: "Weekly", label: "Demos + shared board on every engagement" },
+  { icon: "calendar-days", value: "2021", label: "Founded" },
+  { icon: "users", value: "20+", label: "People on the team" },
+  { icon: "rocket", value: "300+", label: "Projects delivered" },
+  { icon: "globe", value: "USA, Canada & Europe", label: "Where our clients are" },
+  { icon: "timer", value: "1 week", label: "Typical kickoff" },
 ];
-
-export const TRUST_QUOTE = {
-  quote: "Structured delivery, fast communication, and reliable handover.",
-  role: "Product Lead, SaaS Company",
-};
 
 export type StarterPath = { goal: string; steps: { label: string; href: string }[] };
 

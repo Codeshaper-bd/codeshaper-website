@@ -125,40 +125,40 @@ export type Faq = { q: string; a: string };
 
 export const HUB_FAQS: Faq[] = [
   {
-    q: "What can AI actually do in my industry?",
-    a: "Mostly the repeated work: reading documents, answering common questions, sorting requests and warning you about problems early. Each industry page lists four places to use it and which one to start with.",
+    q: "Which industries do you work with?",
+    a: "SaaS, eCommerce, FinTech, real estate, logistics, travel and more. You'll find them all on this page, each with its own page showing what we build there.",
   },
   {
-    q: "Where should we start with AI?",
-    a: "With one task your team repeats every day. We build for that, run it beside your current way of working, and add more only once it has proved itself.",
+    q: "My industry isn't listed. Can you still help?",
+    a: "Most likely. Tell us what your company does and we'll tell you honestly whether we're a good fit.",
+  },
+  {
+    q: "Why does industry experience matter?",
+    a: "Every industry has its own weak spots, like bookings, deliveries or sign-ups. We start from what already works in your industry, so you don't pay for us to learn from scratch.",
+  },
+  {
+    q: "What can AI actually do in my industry?",
+    a: "It takes over repeated work: reading documents, answering common questions, sorting requests and spotting problems early. Each industry page shows four places to use it and the best one to start with.",
+  },
+  {
+    q: "Where should we start?",
+    a: "With one task your team repeats every day. We build for that first, run it next to how you work now, and add more only once it works.",
+  },
+  {
+    q: "Can you share a case study from my industry?",
+    a: "We'll show you our closest real project and tell you plainly what's the same and what's different.",
+  },
+  {
+    q: "What about the rules of my industry?",
+    a: "We list them before we start building, for example where data must be kept and who can see what, so they're built in from day one.",
   },
   {
     q: "Is our data safe if we use AI?",
-    a: "Before anything is built we agree what data the system may see, where it is stored and which outside AI service, if any, receives it.",
+    a: "Before we build anything, we agree together what data the system can see, where it's kept, and which outside AI service, if any, can use it.",
   },
   {
-    q: "Do you only work with the industries listed here?",
-    a: "No. If yours is missing, tell us what your company does and we'll give you an honest fit check.",
-  },
-  {
-    q: "Can you share a case study from my exact industry?",
-    a: "We'll point you to the closest real project we have and be direct about what's the same and what's different if it isn't an exact match yet.",
-  },
-  {
-    q: "How fast can we get started?",
-    a: "An MVP Sprint can kick off within about a week of scoping. Larger engagements start with a short discovery phase to lock scope before any build work begins.",
-  },
-  {
-    q: "Do you work with our existing engineering team?",
-    a: "Yes — IT Staff Augmentation and a Dedicated Development Team are both built for that; our people slot into your process instead of replacing it.",
-  },
-  {
-    q: "Who owns the code and IP?",
-    a: "You do, always. Source, design assets, and documentation are handed over as part of every engagement's standard close-out.",
-  },
-  {
-    q: "How do you handle industry-specific compliance?",
-    a: "We scope compliance requirements (data residency, access logging, audit trails, etc.) during discovery, not after the build starts — it shapes the architecture from day one.",
+    q: "Who owns the code?",
+    a: "You do, always. At the end of the project we hand over all the code, designs and documents.",
   },
 ];
 
