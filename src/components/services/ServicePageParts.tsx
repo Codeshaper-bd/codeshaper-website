@@ -94,9 +94,10 @@ export function ServicesHero({
                 {secondary && (
                   <Link
                     href={secondary.href}
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                    className="group inline-flex items-center gap-2 rounded-full border border-hairline-light bg-canvas px-7 py-3.5 font-urbanist text-sm font-semibold text-ink transition-colors hover:border-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-violet"
                   >
                     {secondary.label}
+                    <ArrowUpRight size={15} strokeWidth={1.75} className="text-ink-dim transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>
                 )}
               </div>
