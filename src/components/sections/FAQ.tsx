@@ -52,7 +52,16 @@ const faqJsonLd = (FAQS: { q: string; a: string }[]) => ({
 });
 
 /** `flat`: full width on the page's own surface, no rounded card (owner, 13 Dec 2026: the AI Agents & Automation page). */
-export default function FAQ({ copy, flat }: { copy?: CopyOf<"faq">; flat?: boolean }) {
+export default function FAQ({
+  copy,
+  flat,
+  className = "",
+}: {
+  copy?: CopyOf<"faq">;
+  flat?: boolean;
+  /** extra classes for the section, for pages that need a different height (defaults leave every other page unchanged) */
+  className?: string;
+}) {
   const c = homeCopy("faq", copy);
   const faqs = c.items.map((f) => ({
     ...f,
@@ -71,7 +80,7 @@ export default function FAQ({ copy, flat }: { copy?: CopyOf<"faq">; flat?: boole
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="faq-heading">
+    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"} ${className}`} aria-labelledby="faq-heading">
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">

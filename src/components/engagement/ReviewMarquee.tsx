@@ -44,9 +44,18 @@ function Card({ r, hidden }: { r: Review; hidden?: boolean }) {
   );
 }
 
-export default function ReviewMarquee({ eyebrow = "Client reviews", title = "Hear it from the people we build with." }: { eyebrow?: string; title?: string }) {
+export default function ReviewMarquee({
+  eyebrow = "Client reviews",
+  title = "Hear it from the people we build with.",
+  className = "",
+}: {
+  eyebrow?: string;
+  title?: string;
+  /** extra classes for the section, for pages that need a different height (defaults leave every other page unchanged) */
+  className?: string;
+}) {
   return (
-    <section className="overflow-hidden bg-light-surface py-14 lg:py-20" aria-labelledby="reviews-heading">
+    <section className={`overflow-hidden bg-light-surface py-14 lg:py-20 ${className}`} aria-labelledby="reviews-heading">
       <Reveal className="mx-auto max-w-[1200px] px-9 sm:px-10">
         <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">{eyebrow}</p>
         <SectionTitle as="h2" id="reviews-heading" className="max-w-xl">
