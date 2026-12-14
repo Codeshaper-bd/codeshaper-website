@@ -87,11 +87,13 @@ export function mockSpeaker(timers: Timers = browser): TextToSpeech {
 /** Only voices that run on the visitor's device: a "network" voice would send the reply to a third party. */
 export const localVoice = (voices: { localService: boolean; lang: string }[], lang = "en") => voices.find((v) => v.localService && v.lang.toLowerCase().startsWith(lang)) ?? null;
 
-export function deviceSpeaker(): TextToSpeech | null {
+/** Bangla script is read by a Bangla voice when the device has one; everything else follows the setting. */
+export const spokenLang = (text: string, language = "en") => (/[\u0980-\u09FF]/.test(text) || language === "bn" ? "bn" : "en");
+
+export function deviceSpeaker(language = "en"): TextToSpeech | null {
   if (typeof window === "undefined" || !window.speechSynthesis) return null;
   const synth = window.speechSynthesis;
-  const voice = localVoice(synth.getVoices()) as SpeechSynthesisVoice | null;
-  if (!voice) return null;
+  if (!localVoice(synth.getVoices(), "") && !localVoice(synth.getVoices())) return null;
   let pulse = 0;
   let current: SpeechSynthesisUtterance | null = null;
   let args: { text: string; on: Speaker } | null = null;
@@ -105,7 +107,11 @@ export function deviceSpeaker(): TextToSpeech | null {
     if (!args) return;
     const { text, on } = args;
     const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice;
+    const picked = (localVoice(synth.getVoices(), spokenLang(text, language)) ?? localVoice(synth.getVoices(), "")) as SpeechSynthesisVoice | null;
+    if (picked) {
+      u.voice = picked;
+      u.lang = picked.lang;
+    }
     u.volume = quiet ? 0 : 1;
     let i = 0;
     pulse = window.setInterval(() => on.level(wobble(i++)), FRAME);

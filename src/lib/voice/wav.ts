@@ -16,6 +16,17 @@ export function downsample(input: Float32Array, from: number, to = RATE): Float3
   return out;
 }
 
+/** A quiet voice is turned up towards a clear peak, within a cap: Whisper hears a near-silent WAV as silence. */
+export function normalize(samples: Float32Array, target = 0.9, maxGain = 20): Float32Array {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+  if (!peak || peak >= target) return samples;
+  const gain = Math.min(target / peak, maxGain);
+  const out = new Float32Array(samples.length);
+  for (let i = 0; i < samples.length; i++) out[i] = samples[i] * gain;
+  return out;
+}
+
 export function encodeWav(samples: Float32Array, rate = RATE): Uint8Array {
   const bytes = new Uint8Array(44 + samples.length * 2);
   const view = new DataView(bytes.buffer);
