@@ -7,6 +7,9 @@ const SOFTWARE = { file: "software", alt: "A product dashboard with cards" };
 /** /services itself: our own drawing (not from Liniqo). */
 export const ALL_SERVICES_ART: ServiceArt = { file: "services", alt: "CodeShaper connected to design, engineering, commerce and AI automation" };
 
+/** /case-studies: our own drawing too (scripts/ai/art-case-studies.mjs). */
+export const CASE_STUDIES_ART: ServiceArt = { file: "case-studies", alt: "A shipped project report with a rising chart, backed by client feedback" };
+
 const BY_SLUG: Record<string, ServiceArt> = {
   "ai-agents-automation": AGENTS,
   "ai-software-development": SOFTWARE,

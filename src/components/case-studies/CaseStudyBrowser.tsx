@@ -1,63 +1,42 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+} from "react";
 import Link from "next/link";
-import { Search, X, ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { Search, X, ChevronLeft, ChevronRight } from "lucide-react";
 import type { CaseStudy } from "@/lib/caseStudies";
 import { CASE_STUDY_INDUSTRIES } from "@/lib/caseStudies";
-import CaseStudyCard from "./CaseStudyCard";
-import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+import CaseStudyCard, { type Reviewer } from "./CaseStudyCard";
+import ListSelect from "@/components/system/ListSelect";
+import CaseStudyDialogBody from "@/components/sections/CaseStudyDialogBody";
 
-/**
- * Same page size / control pattern as blog/BlogBrowser.tsx. Set low
- * enough (2 = 1 featured + 1 grid card) that pagination is visibly
- * active with only the 3 real case studies that exist today, instead
- * of staying hidden (totalPages === 1) until more are added — direct
- * feedback was that an invisible-until-later mechanism read as
- * "pagination is missing" rather than "working as designed."
- */
-const PAGE_SIZE = 2;
+/** Two columns of six per page: a grid of equals, no lone card on a row (was 1 lead + 1 card per page). */
+const PAGE_SIZE = 7;
+/** Search earns its place once there is a library to search. */
+const SEARCH_FROM = 9;
 
-/** The top match, shown as a large horizontal card — same treatment blog/BlogBrowser uses for its page-1 lead result. */
-function FeaturedRow({ story }: { story: CaseStudy }) {
-  return (
-    <Link
-      href={`/case-studies/${story.slug}`}
-      className="group grid overflow-hidden rounded-[28px] border border-hairline-light bg-light-raised transition-shadow duration-300 ease-out-expo hover:shadow-[0_24px_50px_rgba(11,15,25,0.09)] sm:grid-cols-2"
-    >
-      <div className="relative aspect-[16/10] overflow-hidden sm:aspect-auto">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={story.image}
-          alt=""
-          className="h-full w-full object-cover transition-transform duration-500 ease-out-expo group-hover:scale-[1.04]"
-        />
-      </div>
-      <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
-        <p className="font-urbanist text-[12px] font-semibold uppercase tracking-[0.08em] text-aurora-violet">
-          {story.industry} · {story.project}
-        </p>
-        <h2 className="mt-3 font-urbanist text-xl font-bold leading-tight tracking-tight text-ink sm:text-2xl">
-          {story.headline}
-        </h2>
-        <p className="mt-3 font-urbanist text-[14px] leading-relaxed text-ink-dim line-clamp-2">{story.summary}</p>
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {story.services.slice(0, 3).map((s) => (
-            <span key={s} className="rounded-full border border-hairline-light px-2.5 py-1 font-urbanist text-[11px] text-ink-faint">
-              {s}
-            </span>
-          ))}
-        </div>
-        <span className="mt-5 inline-flex w-fit items-center gap-2 font-urbanist text-sm font-semibold text-ink transition-colors duration-300 group-hover:text-aurora-violet">
-          View case study
-          <ArrowRight size={15} strokeWidth={1.75} className="transition-transform duration-300 group-hover:translate-x-1" />
-        </span>
-      </div>
-    </Link>
-  );
-}
+/** Real client faces and one line of rating, shown at the left of the bar (all from real data, see the page). */
+export type Proof = {
+  faces: { name: string; photo: string }[];
+  line: string;
+  note: string;
+};
 
-export default function CaseStudyBrowser({ stories }: { stories: CaseStudy[] }) {
+export default function CaseStudyBrowser({
+  stories,
+  reviewers = {},
+  proof,
+}: {
+  stories: CaseStudy[];
+  reviewers?: Record<string, Reviewer>;
+  proof?: Proof;
+}) {
   const [query, setQuery] = useState("");
   const [industry, setIndustry] = useState<string | null>(null);
   const [page, setPage] = useState(1);
@@ -68,16 +47,44 @@ export default function CaseStudyBrowser({ stories }: { stories: CaseStudy[] }) 
     return stories.filter((s) => {
       if (industry && s.industry !== industry) return false;
       if (q) {
-        const haystack = `${s.project} ${s.headline} ${s.summary} ${s.industry} ${s.services.join(" ")} ${s.tech.join(" ")}`.toLowerCase();
+        const haystack =
+          `${s.project} ${s.headline} ${s.summary} ${s.industry} ${s.services.join(" ")} ${s.tech.join(" ")}`.toLowerCase();
         if (!haystack.includes(q)) return false;
       }
       return true;
     });
   }, [stories, industry, q]);
 
+  // quick view: the same pop-up as the homepage case studies (native <dialog>: Esc, focus trap)
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialogRef.current;
+    if (!d) return;
+    if (openSlug) {
+      if (!d.open) d.showModal();
+      d.querySelector<HTMLElement>("[data-autofocus]")?.focus();
+      document.body.style.overflow = "hidden";
+    } else if (d.open) {
+      d.close();
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [openSlug]);
+  const closeQuick = useCallback(() => setOpenSlug(null), []);
+  const onBackdrop = (ev: MouseEvent<HTMLDivElement>) => {
+    if (ev.target === ev.currentTarget) closeQuick();
+  };
+  const quick = openSlug ? stories.find((x) => x.slug === openSlug) : undefined;
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const clampedPage = Math.min(page, totalPages);
-  const pageItems = filtered.slice((clampedPage - 1) * PAGE_SIZE, clampedPage * PAGE_SIZE);
+  const pageItems = filtered.slice(
+    (clampedPage - 1) * PAGE_SIZE,
+    clampedPage * PAGE_SIZE,
+  );
+
   const featured = clampedPage === 1 ? pageItems[0] : undefined;
   const rest = clampedPage === 1 ? pageItems.slice(1) : pageItems;
 
@@ -89,141 +96,230 @@ export default function CaseStudyBrowser({ stories }: { stories: CaseStudy[] }) 
   };
 
   return (
-    <section id="browse" className="relative overflow-hidden bg-light-surface py-14 lg:py-20">
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-[0.03]"
-        style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
-      />
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionEyebrow>Case Studies</SectionEyebrow>
-        <SectionTitle id="browse-heading">All case studies</SectionTitle>
-        <SectionDescription className="mt-3 max-w-xl">
-          Every project we can show in the open — filter by industry or search by keyword.
-        </SectionDescription>
+    <div className="bg-light-surface">
+      <section
+        id="browse"
+        className="relative overflow-hidden bg-light-surface py-10 lg:py-14"
+      >
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.03]"
+          style={{
+            backgroundImage: "url(/media/hex-pattern-tile.svg)",
+            backgroundSize: "112px 194px",
+          }}
+        />
+        <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+          <h2 id="browse-heading" className="sr-only">
+            All case studies
+          </h2>
 
-        <div className="mt-8">
-          <div className="relative">
-            <Search size={19} strokeWidth={1.75} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-ink-faint" />
-            <input
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              type="text"
-              placeholder='Search case studies (e.g., "POS", "membership", "mobile")'
-              className="w-full rounded-2xl border border-hairline-light bg-light-raised py-4 pl-14 pr-5 font-urbanist text-[15px] text-ink shadow-[0_1px_2px_rgba(11,15,25,0.04)] outline-none transition-[border-color,box-shadow] placeholder:text-ink-faint focus:border-aurora-violet/60 focus:shadow-[0_8px_24px_rgba(124,108,255,0.12)]"
-            />
-          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            {proof && (
+              <Link
+                href="/reviews"
+                className="group mr-auto flex items-center gap-3.5 rounded-full py-1 pr-3 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aurora-violet"
+              >
+                <span aria-hidden className="flex -space-x-2.5">
+                  {proof.faces.map((f) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      key={f.photo}
+                      src={f.photo}
+                      alt=""
+                      width={40}
+                      height={40}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-10 w-10 rounded-full object-cover ring-2 ring-canvas"
+                    />
+                  ))}
+                </span>
+                <span className="leading-tight">
+                  <span className="flex items-center gap-2 font-urbanist text-[14.5px] font-semibold text-ink">
+                    <span
+                      aria-hidden
+                      className="text-[13px] tracking-[0.08em] text-[#f5a524]"
+                    >
+                      ★★★★★
+                    </span>
+                    <span className="sr-only">Five stars: </span>
+                    {proof.line}
+                  </span>
+                  <span className="mt-0.5 block font-urbanist text-[13px] text-ink-dim underline-offset-4 group-hover:underline">
+                    {proof.note}
+                  </span>
+                </span>
+              </Link>
+            )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setIndustry(null);
-                setPage(1);
-              }}
-              className={`shrink-0 rounded-full border px-4 py-2 font-urbanist text-[14px] font-semibold transition-colors duration-200 ${
-                industry === null
-                  ? "border-ink bg-ink text-canvas"
-                  : "border-hairline-light text-ink-dim hover:border-ink-faint hover:text-ink"
-              }`}
-            >
-              All industries
-            </button>
-            {CASE_STUDY_INDUSTRIES.map((i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => {
-                  setIndustry((cur) => (cur === i ? null : i));
+            {stories.length >= SEARCH_FROM && (
+              <div className="relative min-w-0 flex-1 basis-56 sm:max-w-sm sm:flex-none sm:basis-80">
+                <Search
+                  size={17}
+                  strokeWidth={1.75}
+                  aria-hidden
+                  className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-faint"
+                />
+                <input
+                  value={query}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(1);
+                  }}
+                  type="search"
+                  aria-label="Search case studies"
+                  placeholder="Search"
+                  className="h-11 w-full rounded-full border border-fg/[0.12] bg-card pl-11 pr-11 font-urbanist text-[14.5px] text-ink shadow-[0_1px_1px_rgba(11,15,25,0.04),0_2px_5px_-2px_rgba(11,15,25,0.06)] outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-[#6b7183] hover:border-fg/[0.2] focus:border-[#615fff] focus:shadow-[0_0_0_3px_rgba(97,95,255,0.2),0_1px_1px_rgba(11,15,25,0.04)] dark:placeholder:text-content-muted focus-visible:outline-none! [&::-webkit-search-cancel-button]:hidden"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setPage(1);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-1.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-faint transition-colors hover:bg-fg/[0.06] hover:text-ink focus-visible:outline-2 focus-visible:outline-aurora-violet"
+                  >
+                    <X size={15} strokeWidth={1.75} />
+                  </button>
+                )}
+              </div>
+            )}
+
+            <div className="w-full min-[480px]:w-56 sm:w-60">
+              <ListSelect
+                bare
+                name="industry"
+                label="Filter by industry"
+                placeholder="Industry"
+                value={industry ?? ""}
+                onChange={(v) => {
+                  setIndustry(v || null);
                   setPage(1);
                 }}
-                className={`shrink-0 rounded-full border px-4 py-2 font-urbanist text-[14px] font-semibold transition-colors duration-200 ${
-                  industry === i
-                    ? "border-aurora-violet bg-aurora-violet/10 text-aurora-violet"
-                    : "border-hairline-light text-ink-dim hover:border-ink-faint hover:text-ink"
-                }`}
-              >
-                {i}
-              </button>
-            ))}
+                options={[
+                  { value: "", label: "All industries" },
+                  ...CASE_STUDY_INDUSTRIES.map((i) => ({
+                    value: i,
+                    label: i,
+                  })),
+                ]}
+              />
+            </div>
           </div>
 
-          <div className="mt-5 flex items-center justify-between border-t border-hairline-light pt-4">
-            <p className="font-urbanist text-[13px] text-ink-faint">
-              {filtered.length} {filtered.length === 1 ? "case study" : "case studies"}
-            </p>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={resetAll}
-                className="inline-flex items-center gap-1 font-urbanist text-[13px] font-medium text-ink-faint transition-colors hover:text-ink"
-              >
-                <X size={13} strokeWidth={1.75} />
-                Clear
-              </button>
+          <p aria-live="polite" className="sr-only">
+            {hasActiveFilters
+              ? `Showing ${filtered.length} of ${stories.length} projects`
+              : `${stories.length} projects`}
+          </p>
+
+          <div className="mt-2">
+            {pageItems.length > 0 ? (
+              <div className="mt-8 space-y-6">
+                {featured && (
+                  <CaseStudyCard
+                    story={featured}
+                    reviewer={reviewers[featured.slug]}
+                    featured
+                    onQuickView={() => setOpenSlug(featured.slug)}
+                  />
+                )}
+                {rest.length > 0 && (
+                  <div className="grid gap-6 md:grid-cols-2">
+                    {rest.map((s) => (
+                      <CaseStudyCard
+                        key={s.slug}
+                        story={s}
+                        reviewer={reviewers[s.slug]}
+                        onQuickView={() => setOpenSlug(s.slug)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="mt-6 rounded-2xl border border-dashed border-hairline-light py-16 text-center">
+                <p className="font-urbanist text-sm text-ink-dim">
+                  No case studies match those filters yet.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="mt-3 font-urbanist text-sm font-semibold text-aurora-violet"
+                >
+                  Clear filters
+                </button>
+              </div>
+            )}
+
+            {totalPages > 1 && (
+              <div className="mt-10 flex items-center justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={clampedPage === 1}
+                  aria-label="Previous page"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors hover:border-ink-faint hover:text-ink disabled:opacity-30"
+                >
+                  <ChevronLeft size={16} strokeWidth={1.75} />
+                </button>
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(
+                  (n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setPage(n)}
+                      aria-current={n === clampedPage ? "page" : undefined}
+                      className={`flex h-9 w-9 items-center justify-center rounded-full font-urbanist text-[13px] font-semibold transition-colors ${
+                        n === clampedPage
+                          ? "bg-ink text-canvas"
+                          : "text-ink-dim hover:bg-light-raised"
+                      }`}
+                    >
+                      {n}
+                    </button>
+                  ),
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={clampedPage === totalPages}
+                  aria-label="Next page"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors hover:border-ink-faint hover:text-ink disabled:opacity-30"
+                >
+                  <ChevronRight size={16} strokeWidth={1.75} />
+                </button>
+              </div>
             )}
           </div>
-
-          {pageItems.length > 0 ? (
-            <div className="mt-6 space-y-5">
-              {featured && <FeaturedRow story={featured} />}
-              {rest.length > 0 && (
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {rest.map((s) => (
-                    <CaseStudyCard key={s.slug} story={s} />
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-hairline-light py-16 text-center">
-              <p className="font-urbanist text-sm text-ink-dim">No case studies match those filters yet.</p>
-              <button type="button" onClick={resetAll} className="mt-3 font-urbanist text-sm font-semibold text-aurora-violet">
-                Clear filters
-              </button>
-            </div>
-          )}
-
-          {totalPages > 1 && (
-            <div className="mt-10 flex items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={clampedPage === 1}
-                aria-label="Previous page"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors hover:border-ink-faint hover:text-ink disabled:opacity-30"
-              >
-                <ChevronLeft size={16} strokeWidth={1.75} />
-              </button>
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setPage(n)}
-                  aria-current={n === clampedPage ? "page" : undefined}
-                  className={`flex h-9 w-9 items-center justify-center rounded-full font-urbanist text-[13px] font-semibold transition-colors ${
-                    n === clampedPage ? "bg-ink text-canvas" : "text-ink-dim hover:bg-light-raised"
-                  }`}
-                >
-                  {n}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={clampedPage === totalPages}
-                aria-label="Next page"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors hover:border-ink-faint hover:text-ink disabled:opacity-30"
-              >
-                <ChevronRight size={16} strokeWidth={1.75} />
-              </button>
-            </div>
-          )}
         </div>
-      </div>
-    </section>
+      </section>
+
+      <dialog
+        ref={dialogRef}
+        onClose={closeQuick}
+        aria-labelledby={quick ? "case-dialog-title" : undefined}
+        className="svc-dialog fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none bg-transparent p-0"
+      >
+        {quick && (
+          <div
+            data-lenis-prevent
+            onClick={onBackdrop}
+            className="theme-light h-full overflow-y-auto overscroll-contain p-2 sm:p-3"
+          >
+            <div className="svc-dialog-panel">
+              <CaseStudyDialogBody
+                cs={quick}
+                accent={quick.accent}
+                onClose={closeQuick}
+              />
+            </div>
+          </div>
+        )}
+      </dialog>
+    </div>
   );
 }

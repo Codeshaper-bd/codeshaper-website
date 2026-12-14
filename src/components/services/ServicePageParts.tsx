@@ -221,14 +221,17 @@ export function BookCallCta({
   description,
   secondary = { label: "See all services", href: "/services" },
   image,
+  bleed = false,
 }: {
   title: string;
   description: string;
   secondary?: CtaLink;
   /** A photo beside the words (split layout); without one the centred card stays. */
   image?: string;
+  /** The photo runs out to the card's right edge (from lg), not only to the content container. */
+  bleed?: boolean;
 }) {
-  if (image) return <SplitCta title={title} description={description} secondary={secondary} image={image} />;
+  if (image) return <SplitCta title={title} description={description} secondary={secondary} image={image} bleed={bleed} />;
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
@@ -275,7 +278,7 @@ export function BookCallCta({
 const CALL_STEPS = ["Share your goals on a short call", "Get a written scope with its assumptions", "Agree the next steps together"];
 
 /** The call to action with a photo (owner, 13 Dec 2026): words on the left, the photo on the right with the real figures. */
-function SplitCta({ title, description, secondary, image }: { title: string; description: string; secondary: CtaLink; image: string }) {
+function SplitCta({ title, description, secondary, image, bleed }: { title: string; description: string; secondary: CtaLink; image: string; bleed: boolean }) {
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
@@ -286,7 +289,7 @@ function SplitCta({ title, description, secondary, image }: { title: string; des
             style={{ backgroundImage: "url(/media/hex-pattern-tile.svg)", backgroundSize: "112px 194px" }}
           />
           {/* the words and photo sit in the page's content container, lined up with the sections above (owner, 13 Dec 2026) */}
-          <div className="relative mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-10">
+          <div className={`${bleed ? "" : "relative "}mx-auto grid max-w-7xl lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:px-10`}>
             <div className="relative px-6 py-12 sm:px-12 lg:px-0 lg:py-16 lg:pr-10">
             <SectionEyebrow>Next step</SectionEyebrow>
             <SectionTitle size="lg" className="max-w-xl text-balance">
@@ -319,8 +322,8 @@ function SplitCta({ title, description, secondary, image }: { title: string; des
               </Link>
             </div>
           </div>
-            <div className="relative min-h-[300px] p-3 sm:min-h-[380px] lg:min-h-0 lg:px-0 lg:py-10">
-            <div className="relative h-full min-h-[inherit] overflow-hidden rounded-[24px]">
+            <div className={`relative min-h-[300px] p-3 sm:min-h-[380px] lg:min-h-0 ${bleed ? "lg:static lg:p-0" : "lg:px-0 lg:py-10"}`}>
+            <div className={`relative h-full min-h-[inherit] overflow-hidden rounded-[24px] ${bleed ? "lg:absolute lg:inset-y-3 lg:right-3 lg:left-[calc((100%_-_min(100%,80rem))/2_+_2.5rem_+_(min(100%,80rem)_-_5rem)*0.5122)] lg:h-auto lg:min-h-0" : ""}`}>
               <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.35),transparent_45%)]" />
               <dl className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-8 gap-y-3 rounded-2xl border border-white/60 bg-white/85 px-5 py-4 backdrop-blur-md sm:right-auto">

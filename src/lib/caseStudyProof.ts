@@ -1,0 +1,54 @@
+import type { CaseStudy } from "@/lib/caseStudies";
+
+/**
+ * The proof line on a case study card: the client's results, not a description
+ * of the engagement. Real figures come from the CMS (`story.stats`).
+ *
+ * Until the CMS holds them, two things fill the gap (both live only here, so
+ * the CMS sync cannot overwrite them and they are easy to find and delete):
+ *  - OWNER_PROOF: a figure the owner stated, shown as real (confirm the exact
+ *    wording and the source before launch);
+ *  - PLACEHOLDERS: `[bracketed]` stand-ins, shown only while a card has fewer
+ *    than two real figures, and replaced by CMS stats the moment they exist.
+ *    They are NOT results. Never remove the brackets, never ship them live.
+ */
+export type ProofStat = { value: string; label: string; placeholder?: boolean };
+
+/** Stated by the owner (not yet in the CMS). */
+const OWNER_PROOF: Record<string, ProofStat[]> = {
+  essentialist: [{ value: "$20M+", label: "Funding raised" }],
+};
+
+/** Awaiting the real number from the owner (to be entered in the CMS). */
+const PLACEHOLDERS: Record<string, ProofStat[]> = {
+  fennec: [
+    { value: "[00+]", label: "[Venues live]", placeholder: true },
+    { value: "[00K+]", label: "[People using the app]", placeholder: true },
+  ],
+  acculance: [
+    { value: "[00+]", label: "[Businesses on the platform]", placeholder: true },
+    { value: "[00K+]", label: "[Sales processed]", placeholder: true },
+  ],
+  "toi-coin": [
+    { value: "[00M+]", label: "[Film views]", placeholder: true },
+    { value: "[00+]", label: "[Launch result]", placeholder: true },
+  ],
+};
+
+/** Facts about the engagement, not its result ("Ongoing", "Stack"). */
+const isDescriptive = (s: { value: string; label: string }) =>
+  /^ongoing$/i.test(s.value) || /^stack$/i.test(s.label);
+
+/** The figures a card shows: results first, never more than `max`. */
+export function cardProof(story: CaseStudy, max: number): ProofStat[] {
+  const given = OWNER_PROOF[story.slug] ?? [];
+  const cms = story.stats.filter(
+    (s) =>
+      !isDescriptive(s) &&
+      !story.headline.includes(s.value) &&
+      !given.some((g) => g.label === s.label),
+  );
+  const real: ProofStat[] = [...given, ...cms];
+  const fill = real.length < 2 ? (PLACEHOLDERS[story.slug] ?? []) : [];
+  return [...real, ...fill].slice(0, max);
+}
