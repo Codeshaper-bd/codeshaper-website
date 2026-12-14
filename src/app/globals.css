@@ -240,6 +240,12 @@ body {
   background: color-mix(in srgb, var(--color-aurora-violet) 40%, transparent);
   color: var(--color-ink);
 }
+/* on black cards (the FAQ "Still have questions?" card): white text on the brand colour, so selected text stays readable (owner, 14 Dec 2026) */
+.select-on-ink::selection,
+.select-on-ink ::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
 
 /* ── Surfaces & elevation (v3 §4) ────────────────────────── */
 .panel {
