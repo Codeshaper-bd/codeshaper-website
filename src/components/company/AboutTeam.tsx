@@ -18,13 +18,16 @@ export default function AboutTeam() {
   if (!MEMBERS.length) return null;
   return (
     <div className="theme-light bg-light-surface p-3 sm:p-4">
-      <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-labelledby="team-heading">
-        <div className="mx-auto max-w-[1200px]">
+      <section className="flex min-h-[80vh] flex-col justify-center rounded-[32px] bg-canvas px-6 py-20 lg:py-28" aria-labelledby="team-heading">
+        <div className="mx-auto w-full max-w-[1200px]">
           <Reveal>
-            <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">Our Team</p>
             <SectionTitle as="h2" id="team-heading" className="max-w-2xl text-balance">
-              The people behind CodeShaper.
+              Meet our creative team
             </SectionTitle>
+            <p className="mt-5 max-w-2xl font-urbanist text-[16px] leading-[1.7] text-ink-dim sm:text-[17px]">
+              At CodeShaper we are a small team of experienced and skilled people who are always highly dedicated to
+              serving your needs continuously without any compromise.
+            </p>
           </Reveal>
 
           <ul className="mt-10 grid grid-cols-2 gap-x-5 gap-y-9 sm:grid-cols-3 lg:mt-12 lg:grid-cols-4">
@@ -40,8 +43,8 @@ export default function AboutTeam() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-4 font-urbanist text-[17px] font-bold leading-snug text-ink">{m.name}</p>
-                  {m.designation && <p className="mt-1 font-urbanist text-[14px] text-ink-dim">{m.designation}</p>}
+                  <p className="mt-4 font-urbanist text-[20px] font-bold leading-snug text-ink">{m.name}</p>
+                  {m.designation && <p className="mt-1 font-urbanist text-[16px] text-ink-dim">{m.designation}</p>}
                 </Reveal>
               </li>
             ))}

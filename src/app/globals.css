@@ -587,6 +587,16 @@ body {
   .badge-float { animation: none; }
 }
 
+/* About › Who we are: the device picture drifts slowly up and down */
+@keyframes about-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-16px); }
+}
+.about-float { animation: about-float 6s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .about-float { animation: none; }
+}
+
 /* Location card hover: glass brightens, city name → amber */
 .loc-card { transition: background-color 300ms ease; }
 .loc-card:hover { background: rgba(30, 30, 40, 0.94); }

@@ -1,12 +1,22 @@
 import type { Metadata } from "next";
-import { mainMeta } from "@/lib/mainPages";
+import { mainMeta, mainPage } from "@/lib/mainPages";
 import SiteShell from "@/components/system/SiteShell";
 import { ServicesHero } from "@/components/services/ServicePageParts";
 import { ALL_SERVICES_ART } from "@/components/services/serviceArt";
-import Reveal from "@/components/system/Reveal";
-import AboutTeamScene from "@/components/company/AboutTeamScene";
 import AboutJourney from "@/components/company/AboutJourney";
 import AboutTeam from "@/components/company/AboutTeam";
+import AboutWhoWeAre from "@/components/company/AboutWhoWeAre";
+import AboutOurStory from "@/components/company/AboutOurStory";
+import AboutGallery from "@/components/company/AboutGallery";
+import ReviewMarquee from "@/components/engagement/ReviewMarquee";
+import FAQ from "@/components/sections/FAQ";
+
+/** A homepage section's words from the CMS (Pages › Home), so the shared sections read the same here (as on /services and /engagement/mvp-sprint). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function homeSectionCopy(key: string): { copy?: any } {
+  const copy = (mainPage("home").sections as { key: string; copy?: unknown }[] | undefined)?.find((x) => x.key === key)?.copy;
+  return copy ? { copy } : {};
+}
 
 export const metadata: Metadata = mainMeta("about", {
   title: "About",
@@ -29,37 +39,32 @@ export default function AboutPage() {
         art={ALL_SERVICES_ART}
       />
 
+      {/* life at codeshaper gallery: two rows of studio photos drifting in opposite directions (owner, 14 Dec 2026) */}
+      <AboutGallery />
+
+      {/* who we are: pill label, title, Book a Call, floating device picture (owner, 14 Dec 2026) */}
+      <AboutWhoWeAre />
+
+      {/* our story: pill label, title, story paragraph, Meet the Team, real studio photo on the right (owner, 14 Dec 2026) */}
+      <AboutOurStory />
+
       {/* our journey, 2017–2026: one card per year, sliding right to left as you scroll (owner, 14 Dec 2026) */}
       <AboutJourney />
 
       {/* our team, from CMS › Company › Team in the dragged order (owner, 14 Dec 2026) */}
       <AboutTeam />
 
-      {/* who we are: the owner's words on the left, an animated drawing of the team on the right (owner, 14 Dec 2026) */}
-      <div className="theme-light bg-light-surface p-3 sm:p-4">
-        <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-label="Who we are">
-          <div className="mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-16">
-            <Reveal className="space-y-6 font-urbanist text-[16px] leading-[1.75] text-ink-dim sm:text-[17px]">
-              <p>
-                CodeShaper is a creative web solutions agency dedicated to one goal: solving complex business challenges
-                through intelligent technology. Founded on the values of innovation and dedication, we&rsquo;ve spent years
-                mastering the art of Custom Software, AI Automation, Web &amp; Mobile Apps, and SaaS Team Augmentation. And we
-                provide robust, scalable, and efficient solutions to various clients around the world.
-              </p>
-              <p>
-                Since our start in 2017, we have evolved from a passionate group of tech enthusiasts into a global powerhouse
-                of developers and designers. Whether you are a fast-growing startup or a global enterprise in the USA, Europe,
-                or the Middle East, we provide the scalable tools and professional talent you need to innovate and lead in the
-                digital age.
-              </p>
-            </Reveal>
-            <Reveal delay={120}>
-              <AboutTeamScene className="mx-auto w-full max-w-[460px]" />
-            </Reveal>
-          </div>
-        </section>
+      {/* client reviews: the shared two-row review marquee, default background (owner, 14 Dec 2026).
+          theme-light wrapper: ReviewMarquee's tokens need it (the MVP page wraps the whole page in one) */}
+      <div className="theme-light">
+        <ReviewMarquee
+          {...homeSectionCopy("testimonials").copy}
+          className="flex min-h-[80vh] flex-col justify-center"
+        />
       </div>
 
+      {/* faq: the shared FAQ section (homepage FAQ words from the CMS), white card (owner, 14 Dec 2026) */}
+      <FAQ copy={homeSectionCopy("faq").copy} className="flex min-h-[80vh] flex-col justify-center" />
     </SiteShell>
   );
 }

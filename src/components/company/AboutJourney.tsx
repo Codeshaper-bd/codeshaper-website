@@ -11,6 +11,7 @@ import { JOURNEY, type JourneyCard } from "@/lib/aboutJourney";
  * the line is wide; its inside sticks to the screen while the line slides.
  * Under reduced motion the line is a plain horizontal scroller instead.
  * Placeholder years show only in development (see lib/aboutJourney.ts).
+ * White background (owner, 14 Dec 2026): the page alternates default / white.
  */
 const CARDS = process.env.NODE_ENV === "production" ? JOURNEY.filter((c) => c.real) : JOURNEY;
 const ICONS = { flag: Flag, rocket: Rocket, users: Users, globe: Globe, package: Package, award: Award, sparkles: Sparkles, building: Building2 };
@@ -146,7 +147,7 @@ export default function AboutJourney() {
 
   if (still) {
     return (
-      <section className="theme-light bg-light-surface py-14 lg:py-20" aria-labelledby="journey-heading">
+      <section className="theme-light flex min-h-[80vh] flex-col justify-center bg-canvas py-20 lg:py-28" aria-labelledby="journey-heading">
         {head}
         <div className="mt-10 overflow-x-auto pb-6 pt-8">
           <Line />
@@ -156,7 +157,7 @@ export default function AboutJourney() {
   }
 
   return (
-    <section ref={outer} className="theme-light relative bg-light-surface" style={{ height: height ?? undefined }} aria-labelledby="journey-heading">
+    <section ref={outer} className="theme-light relative bg-canvas" style={{ height: height ?? undefined }} aria-labelledby="journey-heading">
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden py-16">
         {head}
         <div className="mt-10 lg:mt-14">
