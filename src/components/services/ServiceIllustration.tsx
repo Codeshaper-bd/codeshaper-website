@@ -7,36 +7,11 @@ import type { ReactNode } from "react";
  * not Liniqo's artwork. Each has its own soft colour, mixed with the theme's
  * card colour (globals.css .si-*), so they work in light and dark; motion is CSS only and stops under reduced motion.
  * Services without a drawing return null and the card keeps its icon.
+ * The shapes and build loop live in illustrationParts.tsx.
  */
 
-type Pt = [number, number];
-const C = Math.cos(Math.PI / 6);
-/** isometric projection: x runs down-right, y down-left, z up */
-const P = (x: number, y: number, z: number): Pt => [+((x - y) * C).toFixed(2), +((x + y) * 0.5 - z).toFixed(2)];
-const pts = (...p: Pt[]) => p.map((q) => q.join(",")).join(" ");
-const d = (...p: Pt[]) => "M" + p.map((q) => q.join(" ")).join(" L");
-
-/** A box with its three visible faces. */
-function Box({ x, y, z, w, dp, h, accent = false }: { x: number; y: number; z: number; w: number; dp: number; h: number; accent?: boolean }) {
-  const t = z + h;
-  return (
-    <g>
-      <polygon className="si-r" points={pts(P(x + w, y, z), P(x + w, y + dp, z), P(x + w, y + dp, t), P(x + w, y, t))} />
-      <polygon className="si-l" points={pts(P(x, y + dp, z), P(x + w, y + dp, z), P(x + w, y + dp, t), P(x, y + dp, t))} />
-      <polygon className={accent ? "si-accent" : "si-top"} points={pts(P(x, y, t), P(x + w, y, t), P(x + w, y + dp, t), P(x, y + dp, t))} />
-    </g>
-  );
-}
-
-const Plate = () => <Box x={0} y={0} z={0} w={40} dp={40} h={3} />;
-const G = 3; // plate top
-
-/**
- * Build order: each piece drops into place one after another, the drawing
- * holds whole for a moment, then clears and builds again (owner, 13 Dec 2026:
- * "it should look like it is being built, one by one"). globals.css .si-b-*
- */
-const build = (step: number) => `si-b si-b-${step}`;
+import { P, pts, d, Box, Plate, G, build } from "./illustrationParts";
+import { ENGAGEMENT_DRAWINGS, MORE_DRAWINGS } from "./serviceDrawings";
 
 /** Strategy & consulting: a roadmap of rising steps, then a flag at the top. */
 function Consulting() {
@@ -206,6 +181,10 @@ const DRAWINGS: Record<string, { Drawing: () => ReactNode; tone: string }> = {
   "ai-chatbot-development": { Drawing: Chatbot, tone: "rose" },
   "voice-ai-agents": { Drawing: Voice, tone: "amber" },
   "intelligent-document-processing": { Drawing: Document, tone: "teal" },
+  // every other service (owner, 14 Dec 2026): components/services/serviceDrawings.tsx
+  ...MORE_DRAWINGS,
+  // the engagement models on /services, keyed by their page link
+  ...ENGAGEMENT_DRAWINGS,
 };
 
 export function hasServiceIllustration(slug: string): boolean {

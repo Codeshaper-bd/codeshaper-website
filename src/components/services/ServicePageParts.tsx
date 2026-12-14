@@ -157,7 +157,7 @@ export function ServicesSection({
 }) {
   const section = (
     <section
-      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-hidden " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
+      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
       aria-labelledby={id}
     >
       {backgroundImage && (
