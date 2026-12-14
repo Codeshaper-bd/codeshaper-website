@@ -135,9 +135,13 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
       if (problem) return announce("The assistant could not be started");
     }
     setAccepted(true);
-    if (waiting && chat.send(waiting)) setWaiting("");
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
   };
+
+  // a message typed before agreeing waits here; once the session starts, it goes out exactly once
+  useEffect(() => {
+    if (accepted && waiting && chat.send(waiting)) setWaiting("");
+  }, [accepted, waiting, chat]);
 
   const send = (text: string) => {
     const clean = text.trim();
@@ -145,11 +149,17 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
     engine.typed();
     if (!accepted) {
       setWaiting(clean);
-      if (text === draft) setDraft("");
+      if (text === draft) {
+        setDraft("");
+        chat.live?.typePing("");
+      }
       void accept();
       return;
     }
-    if (chat.send(clean) && text === draft) setDraft("");
+    if (chat.send(clean) && text === draft) {
+      setDraft("");
+      chat.live?.typePing("");
+    }
   };
 
   const step = (kind: "contact" | "booking") => {
@@ -173,6 +183,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
     actions.restart();
     engine.endLive();
     setDraft("");
+    chat.live?.typePing("");
     setWaiting("");
     announce("New conversation");
     requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
@@ -180,6 +191,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
 
   const handleClose = () => {
     engine.endLive();
+    chat.live?.typePing("");
     setWantsLive(false);
     onClose();
   };
@@ -308,7 +320,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
       </header>
 
       {/* Messages */}
-      <Conversation chat={chat} cards={cards} actions={actions} voice={voice} onSend={send}>
+      <Conversation chat={chat} cards={cards} actions={actions} voice={voice} onSend={send} teamTyping={chat.teamTyping && !chat.busy ? chat.teamTyping : null}>
         {showIntroCard && (
           <AssistantTurn label="CodeShaper AI">
             <div className="space-y-2 rounded-[14px] border border-border/80 bg-card/90 p-3 shadow-sm backdrop-blur-sm">
@@ -385,7 +397,12 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
             tabIndex={open ? 0 : -1}
             value={draft}
             maxLength={MESSAGE_MAX}
-            onChange={(e) => setDraft(e.target.value)}
+            onChange={(e) => {
+              const v = e.target.value;
+              engine.clearDictationError();
+              setDraft(v);
+              chat.live?.typePing(v);
+            }}
             onKeyDown={onInputKeyDown}
             placeholder="Write a message…"
             style={{ outline: "none", boxShadow: "none" }}
