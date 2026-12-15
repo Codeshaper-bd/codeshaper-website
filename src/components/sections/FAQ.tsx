@@ -79,11 +79,11 @@ export default function FAQ({
   };
 
   return (
-    <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"} ${className}`} aria-labelledby="faq-heading">
+    <div className={flat ? "" : "bg-light-surface sm:p-4"}>
+    <section className={`theme-light relative overflow-clip py-8 sm:py-16 lg:py-24 ${flat ? "bg-light-surface" : "bg-light-surface sm:rounded-section sm:bg-canvas"} ${className}`} aria-labelledby="faq-heading">
 
-      <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
-        <div className="grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
+      <div className="relative mx-auto max-w-7xl px-7 sm:px-6 lg:px-10">
+        <div className="grid gap-8 sm:gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">
           {/* the title at the top, the "still have questions" card always at the bottom, however many answers are open (owner, 14 Dec 2026) */}
           <div className="lg:flex lg:flex-col">
             <Reveal>
@@ -102,7 +102,7 @@ export default function FAQ({
                   <p className="mt-1.5 max-w-[34ch] font-urbanist text-[13.5px] leading-relaxed text-white/65">{c.askText}</p>
                   <Link
                     href="/contact"
-                    className="group/cta mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-urbanist text-[13px] font-semibold text-[#0b0f19] transition-transform duration-300 hover:scale-[1.03]"
+                    className="group/cta mt-5 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-urbanist text-[13px] max-sm:py-2 max-sm:px-4 max-sm:text-[13px] font-semibold text-[#0b0f19] transition-transform duration-300 hover:scale-[1.03]"
                   >
                     {c.askButton}
                     <ArrowRight size={14} strokeWidth={2} aria-hidden className="transition-transform duration-300 group-hover/cta:translate-x-0.5" />

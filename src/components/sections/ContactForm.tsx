@@ -153,7 +153,7 @@ export default function ContactForm({ bare = false, formId = "contact-form" }: {
             <button
               type="submit"
               disabled={status === "submitting"}
-              className="mt-1 w-full rounded-full bg-fg px-7 py-3 font-urbanist text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
+              className="mt-1 w-full rounded-full bg-fg px-7 py-2.5 font-urbanist text-[13.5px] sm:py-3 sm:text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
             >
               {status === "submitting" ? "Sending…" : isProject ? "Start a project →" : "Send message →"}
             </button>

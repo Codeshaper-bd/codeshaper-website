@@ -21,6 +21,8 @@ import IndustryAIShift from "@/components/industries/IndustryAIShift";
 import IndustryStart from "@/components/industries/IndustryStart";
 import IndustryProof from "@/components/industries/IndustryProof";
 import IndustryContactNote from "@/components/industries/IndustryContactNote";
+import FirstSentence from "@/components/system/FirstSentence";
+import PhoneLabel from "@/components/system/PhoneLabel";
 
 export const metadata: Metadata = mainMeta("industries", {
   title: "Industries",
@@ -60,23 +62,25 @@ export default function IndustriesIndexPage() {
                   Software built around the way your industry works.
                 </SectionTitle>
                 <SectionDescription className="mt-5 max-w-xl text-pretty">
-                  Booking flows, dispatch boards, trial funnels: every industry breaks in its own places. We start
-                  from the patterns that already work in yours, instead of designing everything from a blank page.
+                  <FirstSentence>
+                    Booking flows, dispatch boards, trial funnels: every industry breaks in its own places. We start
+                    from the patterns that already work in yours, instead of designing everything from a blank page.
+                  </FirstSentence>
                 </SectionDescription>
-                <div className="mt-8 flex flex-wrap items-center gap-3">
+                <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
                   <Link
                     href="/contact"
                     data-booking="message"
-                    className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                    className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
                   >
-                    Talk about your industry
+                    <PhoneLabel>Talk about your industry</PhoneLabel>
                     <ArrowRight size={15} strokeWidth={1.75} />
                   </Link>
                   <a
                     href="#featured-industries-heading"
-                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                    className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
                   >
-                    Find your industry
+                    <PhoneLabel>Find your industry</PhoneLabel>
                   </a>
                 </div>
               </div>
@@ -130,7 +134,7 @@ export default function IndustriesIndexPage() {
 
       {/* 7. Final CTA: white card, same as /contact */}
       <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="industries-cta-heading">
+      <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24" aria-labelledby="industries-cta-heading">
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-2 lg:gap-20 lg:px-10">
           <div>

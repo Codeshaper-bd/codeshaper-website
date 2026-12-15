@@ -137,7 +137,7 @@ export default function ServicesShowcase() {
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <section
-        className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24"
+        className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24"
         aria-labelledby="services-heading"
       >
         <div

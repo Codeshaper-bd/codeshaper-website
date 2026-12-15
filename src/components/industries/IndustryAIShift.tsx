@@ -151,7 +151,7 @@ export default function IndustryAIShift() {
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-      <section aria-labelledby="ai-shift-heading" className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20">
+      <section aria-labelledby="ai-shift-heading" className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 sm:px-6 lg:px-10">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:gap-14">
             <Reveal>

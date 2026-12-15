@@ -336,7 +336,7 @@ export default function CaseStudiesExpand() {
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="work-expand-heading">
+      <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24" aria-labelledby="work-expand-heading">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

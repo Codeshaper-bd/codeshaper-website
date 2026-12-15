@@ -26,6 +26,25 @@ const TO_EDITED = `(function(){var go=function(){var el=location.hash&&document.
 /** The owner's order (23 Nov 2026), used when the CMS sends none: page background and white cards alternate. */
 const ORIGINAL: HomeItem[] = ["trustStrip", "atAGlance", "caseStudies", "servicesBento", "products", "testimonials", "humanAiFlow", "industries", "techStack", "impactWorkflow", "engagementModels", "faq", "blogPosts", "letsTalk"].map((key) => ({ key }));
 
+/**
+ * Sections far down the page: the browser skips their layout and paint until
+ * they come near the screen (content-visibility), which cuts the first-load
+ * rendering work on phones. Case studies stay out: their cards pin while you
+ * scroll (performance, 15 Dec 2026).
+ */
+/**
+ * Sections sent without server HTML (client-only, rendered on approach), with
+ * a box of about their height meanwhile: phone, then desktop (owner's choice,
+ * 15 Dec 2026). FAQ and the main content stay in the HTML for search.
+ */
+const CLIENT_ONLY: Partial<Record<SectionName, string>> = {
+  testimonials: "min-h-[704px] sm:min-h-[960px]",
+  techStack: "min-h-[1414px] sm:min-h-[800px]",
+  engagementModels: "min-h-[3330px] lg:min-h-[1220px]",
+};
+
+const SKIP_RENDER = new Set(["products", "blogPosts", "testimonials", "humanAiFlow", "industries", "techStack", "impactWorkflow", "engagementModels", "faq", "letsTalk"]);
+
 export default function HomeView({ data, preview = false }: { data: HomeData; preview?: boolean }) {
   const items = (data.sections ?? ORIGINAL).map((s) => (typeof s === "string" ? { key: s } : s));
   return (
@@ -39,11 +58,11 @@ export default function HomeView({ data, preview = false }: { data: HomeData; pr
           : item.key === "blogPosts" ? <BlogLatest copy={item.copy} />
           : item.key === "letsTalk" ? <LetsTalk copy={item.copy} />
           : item.key === "products" ? <ProductsShowcase copy={item.copy} />
-          : isLazy(item.key) ? <LazySection name={item.key} props={item.copy ? { copy: item.copy } : undefined} rootMargin={preview ? "4000px 0px" : undefined} />
+          : isLazy(item.key) ? <LazySection name={item.key} props={item.copy ? { copy: item.copy } : undefined} rootMargin={preview ? "4000px 0px" : undefined} placeholder={preview ? undefined : CLIENT_ONLY[item.key]} />
           : null;
         if (!view) return null;
         // eager sections far down the page: the browser skips their rendering work until they come near
-        if (!preview && (item.key === "products" || item.key === "blogPosts")) {
+        if (!preview && SKIP_RENDER.has(item.key) && !CLIENT_ONLY[item.key as SectionName]) {
           return <div key={id} style={{ contentVisibility: "auto", containIntrinsicSize: "auto 1100px" }}>{view}</div>;
         }
         return preview ? <div key={id} id={`edit-${id}`}>{view}</div> : <Fragment key={id}>{view}</Fragment>;

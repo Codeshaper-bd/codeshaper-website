@@ -9,6 +9,7 @@ import { serviceStory, type Item } from "@/lib/serviceStory";
 import type { Detail } from "@/lib/details";
 import type { Service, ServiceGroupSlug } from "@/data/services";
 import ProblemArt from "./ProblemArt";
+import SliderArrows from "@/components/system/SliderArrows";
 import ProcessScroll from "./ProcessScroll";
 import ToolTile from "./ToolTile";
 import LazySection from "@/components/system/LazySection";
@@ -127,7 +128,7 @@ export default function ServiceStory({
   const techSection = (
     <ServicesSection width={WIDTH} id="service-tech-heading" label="Tech We Use" title="Tools we build with.">
       {/* every tool as a square-cornered tile with its real mark (owner, 13 Dec 2026) */}
-      <ul className="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
         {stack.flatMap((cat) => cat.tools.map((t) => ({ t, category: cat.category }))).map(({ t, category }, i) => (
           <li key={`${category}-${t}`}>
             <Reveal delay={(i % 4) * 60} className="h-full">
@@ -142,39 +143,46 @@ export default function ServiceStory({
   return (
     <>
       <ServicesSection width={WIDTH} id="service-problems-heading" first label="Problems We Solve" title={story.problemsTitle ?? "Where teams usually get stuck."} description={story.problemsIntro}>
-        {/* six make square cards, three to a row */}
-        <div className={`mt-10 grid gap-5 md:grid-cols-2 ${problems.length % 3 === 0 ? "xl:grid-cols-3" : ""}`}>
+        {/* six make square cards, three to a row; on phones a swipe row, one card a slide, arrows at the sides (owner, 15 Dec 2026) */}
+        <div className="relative">
+        <SliderArrows edges target="service-problems-row" label="problem" className="sm:hidden" />
+        <div id="service-problems-row" className={`no-scrollbar mt-6 grid gap-5 max-sm:-mx-6 max-sm:flex max-sm:snap-x max-sm:snap-mandatory max-sm:gap-6 max-sm:overflow-x-auto max-sm:scroll-px-6 max-sm:px-6 max-sm:pb-1 sm:mt-10 md:grid-cols-2 ${problems.length % 3 === 0 ? "xl:grid-cols-3" : ""}`}>
           {problems.map((p, i) => (
-            <Reveal key={p.title} delay={(i % 3) * 70} className="h-full">
-              <article className={`${CARD} flex flex-col !p-3 transition-colors hover:border-brand/40 ${p.art ? "xl:aspect-square" : ""}`}>
+            <Reveal key={p.title} delay={(i % 3) * 70} className="h-full max-sm:w-full max-sm:shrink-0 max-sm:snap-start">
+              <article className={`${CARD} flex h-full flex-col !p-3 transition-colors hover:border-brand/40 ${p.art ? "xl:aspect-square" : ""}`}>
                 {p.art && <ProblemArt name={p.art} />}
-                <div className="px-3 pb-2 pt-4">
+                <div className="px-2 pb-1 pt-3 sm:px-3 sm:pb-2 sm:pt-4">
                   <span className="font-urbanist text-[13px] font-bold text-brand-text">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-1 font-urbanist text-[18px] font-bold leading-snug text-ink">{p.title}</h3>
-                  {p.description && <p className="mt-1.5 font-urbanist text-[14px] leading-relaxed text-ink-dim">{p.description}</p>}
+                  <h3 className="mt-1 font-urbanist text-[16px] font-bold leading-snug text-ink sm:text-[18px]">{p.title}</h3>
+                  {p.description && <p className="mt-1.5 font-urbanist text-[14px] leading-relaxed text-ink-dim max-sm:line-clamp-4 max-sm:min-h-[6.5em]">{p.description}</p>}
                 </div>
               </article>
             </Reveal>
           ))}
+        </div>
         </div>
       </ServicesSection>
 
       <ServicesSection
         width={WIDTH}
         id="service-deliver-heading"
+        first /* no hairline above it (owner, 15 Dec 2026) */
         label="What We Deliver"
         title={`What you get with ${name}.`}
         description={story.deliverablesIntro}
         backgroundImage={deliverablesImage}
       >
-        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* phones: a short stack, 16px apart, each next card slides up over the last, edges of the earlier ones peeking (owner, 15 Dec 2026) */}
+        <div className="mt-6 grid gap-0 sm:mt-10 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
           {deliverables.map((d, i) => (
-            <Reveal key={d.title} delay={(i % 4) * 60}>
-              <div className={CARD}>
-                <h3 className={H3}>{d.title}</h3>
-                <p className={TEXT}>{d.description}</p>
-              </div>
-            </Reveal>
+            <div key={d.title} className="max-sm:sticky max-sm:pb-4 max-sm:last:pb-0" style={{ top: 88 + i * 10 }}>
+              <Reveal delay={(i % 4) * 60} className="sm:h-full">
+                <div className={`${CARD} max-sm:h-auto max-sm:p-5 max-sm:shadow-[0_-8px_24px_-14px_rgba(11,15,25,0.22)]`}>
+                  <h3 className={H3}>{d.title}</h3>
+                  <p className={TEXT}>{d.description}</p>
+                </div>
+              </Reveal>
+            </div>
           ))}
         </div>
         {showServices && services.length > 0 && (

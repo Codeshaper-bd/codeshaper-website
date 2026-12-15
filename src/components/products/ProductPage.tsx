@@ -10,6 +10,7 @@ import ProductCard from "@/components/products/ProductCard";
 import { Icon } from "@/lib/icons";
 import { STAGE, getProduct, productCard, type Product } from "@/lib/products";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
+import FirstSentence from "@/components/system/FirstSentence";
 
 export default function ProductPage({ product: p }: { product: Product }) {
   const crumbs = [{ label: "Home", href: "/" }, { label: "Products", href: "/products" }, { label: p.title, href: `/products/${p.slug}` }];
@@ -24,7 +25,7 @@ export default function ProductPage({ product: p }: { product: Product }) {
       <div className="theme-light">
         {/* like every page hero: white at the top so the frame blends with the header, rounded only at the bottom */}
         <div className="bg-gradient-to-b from-card from-30% to-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-          <section className="relative overflow-hidden rounded-b-[28px] bg-canvas sm:rounded-b-[32px] px-6 pb-14 pt-32 lg:px-10 lg:pb-16 lg:pt-32">
+          <section className="relative overflow-hidden rounded-b-[28px] bg-canvas sm:rounded-b-[32px] px-6 pb-8 pt-24 sm:pb-14 sm:pt-32 lg:px-10 lg:pb-16 lg:pt-32">
             <div aria-hidden className="absolute left-1/2 top-0 h-[460px] w-[760px] -translate-x-1/2 -translate-y-1/3 rounded-full opacity-40 blur-3xl" style={{ background: `radial-gradient(closest-side, ${p.accent ?? "#7c6cff"}33, transparent)` }} />
             <div className="relative mx-auto max-w-3xl text-center">
               <div className="flex justify-center"><Breadcrumbs items={[crumbs[0], crumbs[1], { label: p.title }]} /></div>
@@ -32,11 +33,11 @@ export default function ProductPage({ product: p }: { product: Product }) {
               {p.logo && <img src={p.logo} alt="" className="mx-auto mt-6 h-14 w-auto" />}
               <SectionEyebrow className="mx-auto mt-5 w-fit">{[STAGE[p.stage], p.category].filter(Boolean).join(" · ")}</SectionEyebrow>
               <SectionTitle as="h1" size="lg">{p.title}</SectionTitle>
-              <p className="mt-4 font-urbanist text-xl font-semibold text-ink">{p.tagline}</p>
-              <SectionDescription className="mx-auto mt-4 max-w-2xl">{p.summary}</SectionDescription>
-              <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link href={main.href} className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]">{main.label}<ArrowRight size={15} strokeWidth={1.75} /></Link>
-                {demo && <a href={demo} rel="noopener" className="inline-flex items-center rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:text-ink">Open the live demo</a>}
+              <p className="mt-3 font-urbanist text-[16px] font-semibold text-ink sm:mt-4 sm:text-xl">{p.tagline}</p>
+              <SectionDescription className="mx-auto mt-3 max-w-2xl max-sm:text-[14px] sm:mt-4"><FirstSentence>{p.summary}</FirstSentence></SectionDescription>
+              <div className="mt-8 flex flex-wrap justify-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
+                <Link href={main.href} className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]">{main.label}<ArrowRight size={15} strokeWidth={1.75} /></Link>
+                {demo && <a href={demo} rel="noopener" className="inline-flex items-center rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:text-ink">Open the live demo</a>}
               </div>
               {p.pricing?.mode === "from" && p.pricing.from && <p className="mt-5 font-urbanist text-[14px] text-ink-dim">From <b className="text-ink">{p.pricing.from}</b></p>}
               {p.pricing?.mode === "free" && <p className="mt-5 font-urbanist text-[14px] font-semibold text-ink">Free</p>}

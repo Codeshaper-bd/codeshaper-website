@@ -70,7 +70,7 @@ export default function BlogFinalCta() {
   return (
     // background only (owner, 24 Nov 2026): a full-width white floating card; the content inside is unchanged
     <div className="bg-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-    <section aria-labelledby="founder-call" className="theme-light relative overflow-hidden rounded-[28px] bg-canvas py-6 sm:rounded-[32px] lg:py-10">
+    <section aria-labelledby="founder-call" className="theme-light relative overflow-hidden rounded-section bg-canvas py-6 lg:py-10">
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <Reveal>
           <div className="relative">
@@ -87,7 +87,7 @@ export default function BlogFinalCta() {
                   <span className="text-ink-dim">One to one · No obligation</span>
                 </div>
 
-                <h2 id="founder-call" className="mt-6 max-w-[15ch] text-balance font-urbanist text-[40px] font-bold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[58px]">
+                <h2 id="founder-call" className="mt-6 max-w-[15ch] text-balance font-urbanist text-[28px] font-bold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[58px]">
                   Talk it through with {whoLabel(people)}.
                   <span className="block text-fg/40">Not a sales team.</span>
                 </h2>

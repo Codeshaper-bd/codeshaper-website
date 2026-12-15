@@ -12,7 +12,7 @@
   /* heading, then the photo wall */
   grid-template-rows: auto minmax(0, 1fr);
   height: max(560px, calc(100svh - 2 * var(--frame)));
-  border-radius: 32px;
+  border-radius: var(--radius-section);
   background: linear-gradient(180deg, #fff 0%, #fdfcfb 45%, #f5f3f1 100%);
 }
 .light, .light > div { position: absolute; inset: 0; pointer-events: none; }
@@ -171,3 +171,9 @@
 :global([data-theme="dark"]) .heading { text-shadow: none; }
 :global([data-theme="dark"]) .light { opacity: .45; }
 :global([data-theme="dark"]) .backdrop { opacity: calc((.13 + .24 * var(--loose)) * .45); filter: saturate(.5) brightness(.8); }
+
+/* phones: the same 32px above the title as every other section (owner, 15 Dec 2026) */
+@media (max-width: 639.98px) {
+  .heading { padding-top: 32px; }
+  .gallery { padding-bottom: 32px; }
+}
