@@ -5,12 +5,12 @@ import { readFileSync } from "node:fs";
 // read, not imported: header.json is synced from CMS › Settings › Navigation
 const header = JSON.parse(readFileSync("src/content/header.json", "utf8"));
 
-test("Partners sits in the top menu and Products lives under Company", () => {
+test("Products sits in the top menu and Partners lives under Company", () => {
   const top = header.items.filter((i) => i.type === "link").map((i) => i.href);
-  assert.ok(top.includes("/partner-program"));
-  assert.ok(!top.includes("/products"));
+  assert.ok(top.includes("/products"));
+  assert.ok(!top.includes("/partner-program"));
   const company = header.items.find((i) => i.type === "group" && i.label === "Company");
-  assert.deepEqual(company.links.map((l) => l.href), ["/company/about", "/products", "/contact"]);
+  assert.deepEqual(company.links.map((l) => l.href), ["/company/about", "/partner-program", "/contact"]);
 });
 
 test("the partner page lives at /partner-program and nothing links to the old address", async () => {
