@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import type { Founder } from "@/lib/founders";
+import StickyAiLauncher from "./StickyAiLauncher";
 import { hideAi, returnDraft, takenDraft, useAi } from "./store";
 
 // written out here so a production build can drop the window and its code altogether
@@ -25,5 +26,11 @@ export default function AiHost({ founders }: { founders: Founder[] }) {
   }, [path]);
 
   // mounted from the first opening on, so closing it keeps the conversation
-  return Workspace && handoff ? <Workspace founders={founders} open={open} handoff={handoff} onClose={returnDraft} onTaken={takenDraft} /> : null;
+  if (!Workspace) return null;
+  return (
+    <>
+      <StickyAiLauncher founders={founders} />
+      {handoff ? <Workspace founders={founders} open={open} handoff={handoff} onClose={returnDraft} onTaken={takenDraft} /> : null}
+    </>
+  );
 }

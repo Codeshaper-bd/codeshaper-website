@@ -3,7 +3,7 @@ import { mainMeta } from "@/lib/mainPages";
 import SiteShell from "@/components/system/SiteShell";
 import CaseStudyHero from "@/components/case-studies/CaseStudyHero";
 import CaseStudyBrowser from "@/components/case-studies/CaseStudyBrowser";
-import { CASE_STUDIES } from "@/lib/caseStudies";
+import { CASES_IN_ORDER } from "@/lib/caseStudies";
 
 import { SITE_URL } from "@/lib/site";
 import JsonLd from "@/components/system/JsonLd";
@@ -11,15 +11,10 @@ import { BookCallCta } from "@/components/services/ServicePageParts";
 import { REAL_REVIEWS } from "@/data/reviews";
 import { homeCopy } from "@/lib/homeCopy";
 import type { Proof } from "@/components/case-studies/CaseStudyBrowser";
-import type { Reviewer } from "@/components/case-studies/CaseStudyCard";
+import { CASE_REVIEWERS } from "@/lib/caseReviewers";
 
 /** Browse order (owner's choice); any other case study follows in CMS order. */
-const ORDER = ["essentialist", "toi-coin", "fennec", "acculance"];
-const rank = (slug: string) => {
-  const i = ORDER.indexOf(slug);
-  return i === -1 ? ORDER.length : i;
-};
-const BROWSE_ORDER = [...CASE_STUDIES].sort((a, b) => rank(a.slug) - rank(b.slug));
+const BROWSE_ORDER = CASES_IN_ORDER;
 
 export const metadata: Metadata = mainMeta("case-studies", {
   title: "Case Studies — Real Delivery, Measurable Outcomes",
@@ -43,19 +38,9 @@ const BREADCRUMB_JSON_LD = {
 };
 
 /**
- * Real data only: each case study's own client review (by caseSlug); the faces are real clients who gave a review
- * with a photo; the line is the owner-supplied "five-star reviews" badge from CMS › Home › Our journey. No average
- * is shown because no rating is stored per review.
+ * The faces are real clients who gave a review with a photo; the line is the owner-supplied "five-star reviews"
+ * badge from CMS › Home › Our journey. No average is shown because no rating is stored per review.
  */
-const REVIEWERS: Record<string, Reviewer> = {};
-for (const r of REAL_REVIEWS)
-  if (r.real && r.caseSlug && !REVIEWERS[r.caseSlug])
-    REVIEWERS[r.caseSlug] = {
-      name: r.name,
-      role: [r.role, r.company].filter(Boolean).join(", "),
-      photo: r.photo,
-    };
-
 const FACES = REAL_REVIEWS.filter(
   (r) => r.real && r.photo && !r.photo.startsWith("https://i.ytimg.com/"),
 )
@@ -78,7 +63,7 @@ export default function CaseStudiesPage() {
         <CaseStudyHero />
         <CaseStudyBrowser
           stories={BROWSE_ORDER}
-          reviewers={REVIEWERS}
+          reviewers={CASE_REVIEWERS}
           proof={PROOF}
         />
         <BookCallCta

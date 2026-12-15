@@ -219,6 +219,15 @@ export default function Navbar() {
 
   const megaOpen = openValue === "services" || openValue === "industries";
   const docked = mode === "dock";
+  // pages can make room for the dock (e.g. the case study fact sheet): html[data-nav-dock]
+  useEffect(() => {
+    const root = document.documentElement;
+    if (docked) root.dataset.navDock = "";
+    else delete root.dataset.navDock;
+    return () => {
+      delete root.dataset.navDock;
+    };
+  }, [docked]);
   const megaPos = docked
     ? "top-[var(--nav-panel-top,96px)] max-h-[calc(100vh-var(--nav-panel-top,96px)-24px)] overflow-y-auto"
     : "top-[var(--nav-panel-top,100px)]";

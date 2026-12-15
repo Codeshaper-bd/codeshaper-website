@@ -39,7 +39,7 @@ export function GET() {
     line("Client reviews", "/reviews", "what clients say about us, word for word"),
     line("Blog", "/blog", "articles on AI, software and product"),
     line("About", "/company/about"),
-    line("Partner program", "/partner-program", "refer clients or white-label our engineering"),
+    line("Partner program", "/partner-program", "refer clients, white-label our engineering, or extend your team with our engineers"),
     line("Contact", "/contact", "start a project or book a call"),
     "",
     ...(LLMS_EXTRA ? [LLMS_EXTRA, ""] : []),

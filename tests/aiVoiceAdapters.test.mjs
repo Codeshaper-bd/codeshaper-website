@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createSilenceDetector } from "../src/lib/voice/silence.ts";
-import { localVoice, mockSpeaker, mockTranscriber } from "../src/lib/voice/adapters.ts";
+import { localVoice, mockSpeaker, mockTranscriber, spokenLang } from "../src/lib/voice/adapters.ts";
 import { at, estimate } from "../src/lib/voice/visemes.ts";
 import { parseOptions, parseReservation } from "../src/lib/voice/client.ts";
 
@@ -23,6 +23,16 @@ test("silence ends a turn only after speech, and nobody speaking is reported", (
   const quiet = createSilenceDetector({ silenceMs: 500, giveUpMs: 1000 });
   quiet(0, 0);
   assert.equal(quiet(0, 1000), "nothing");
+});
+
+test("a constant fan is the floor: speech over it ends, and the fan alone ends the turn", () => {
+  const d = createSilenceDetector({ silenceMs: 500 });
+  assert.equal(d(0.15, 0), "waiting", "fan alone is not speech");
+  assert.equal(d(0.15, 500), "waiting");
+  assert.equal(d(0.6, 600), "speaking", "a voice over the fan is speech");
+  assert.equal(d(0.6, 800), "speaking");
+  assert.equal(d(0.15, 900), "speaking", "a short pause is not the end");
+  assert.equal(d(0.15, 1400), "finished", "back to fan level for silenceMs ends the turn");
 });
 
 test("the mock transcriber reports words, stops at silence or the limit, and abort says nothing", () => {
@@ -63,6 +73,13 @@ test("the mock voice finishes once and stop is final", () => {
 test("only an on-device voice may speak", () => {
   assert.equal(localVoice([{ localService: false, lang: "en-US" }]), null);
   assert.equal(localVoice([{ localService: false, lang: "en-US" }, { localService: true, lang: "en-GB" }]).lang, "en-GB");
+});
+
+test("Bangla words are read as Bangla, other words follow the setting", () => {
+  assert.equal(spokenLang("আসসালামু আলাইকুম", "multi"), "bn");
+  assert.equal(spokenLang("Hello there", "multi"), "en");
+  assert.equal(spokenLang("Hello there", "bn"), "bn");
+  assert.equal(localVoice([{ localService: true, lang: "en-US" }, { localService: true, lang: "bn-BD" }], spokenLang("ধন্যবাদ", "multi")).lang, "bn-BD");
 });
 
 test("mouth shapes cover the text in order and rest outside it", () => {

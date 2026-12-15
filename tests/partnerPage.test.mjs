@@ -24,12 +24,14 @@ test("the FAQ claims no partners we do not have", () => {
   assert.doesNotMatch(text, /\bmany (agencies|partners)\b/i);
 });
 
-test("the hero shows the hairline illustration, labelled, and it holds still for reduced motion", async () => {
-  const { existsSync } = await import("node:fs");
+test("the hero shows the hairline illustration, labelled, and it holds still for reduced motion", () => {
   const hero = readFileSync("src/components/partners/PartnerHero.tsx", "utf8");
   assert.ok(hero.includes("<PartnerIllustration"));
   assert.ok(!hero.includes("DealFlow"));
-  assert.ok(!existsSync("src/components/partners/DealFlow.tsx"));
+  // DealFlow (S2 "The deal") is a different, later illustration; it must also hold still for reduced motion
+  const flow = readFileSync("src/components/partners/DealFlow.tsx", "utf8");
+  assert.match(flow, /usePrefersReducedMotion/);
+  assert.match(flow, /\{!reduced &&/);
   const art = readFileSync("src/components/partners/PartnerIllustration.tsx", "utf8");
   assert.match(art, /role="img"/);
   assert.match(art, /aria-label="[^"]{20,}"/);

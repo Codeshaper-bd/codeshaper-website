@@ -10,11 +10,13 @@ import { OFFICE_LIST, mapsEmbed, mapsLink, withStandIn } from "@/lib/offices";
  * TEMP: the four without an address yet use Dhaka's (see lib/offices.ts).
  */
 export default function Offices() {
+  // a city that is only a country code (USA, UK) shows the country name instead
+  const code = (c: string) => /^[A-Z]{2,3}$/.test(c);
   const rows: OfficeRowData[] = OFFICE_LIST.map(withStandIn).map((o) => ({
     key: o.key,
     role: o.title.split(" · ")[0],
-    name: o.city.length <= 3 ? o.country : o.city,
-    place: o.city.length <= 3 || o.city === o.country ? undefined : o.country,
+    name: code(o.city) ? o.country : o.city,
+    place: code(o.city) || o.city === o.country ? undefined : o.country,
     address: (o.lines ?? []).map((l) => l.replace(/,$/, "")).join(", "),
     tel: o.tel,
     zone: o.zone,

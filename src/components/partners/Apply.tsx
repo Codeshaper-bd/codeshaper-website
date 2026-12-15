@@ -11,7 +11,7 @@ export default function Apply() {
   const days = PARTNER_OWNER_INPUTS.replyBusinessDays;
   const replyText = days ? `within ${days} business days` : "soon";
   return (
-    <Section id="apply-heading" anchor="apply" tone="white" eyebrow="Apply" title="Let's grow together.">
+    <Section id="apply-heading" anchor="apply" tone="white" wash="peach" eyebrow="Apply" title="Let's grow together.">
       <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
         <Reveal>
           <p className="max-w-sm text-[15px] leading-relaxed text-ink-dim">
@@ -25,6 +25,13 @@ export default function Apply() {
               </li>
             ))}
           </ol>
+          <ul className="mt-10 flex flex-wrap gap-2">
+            {["No fee to join", "Mutual NDA", "Any of three programs"].map((t) => (
+              <li key={t} className="rounded-full border border-hairline-light bg-canvas/70 px-3.5 py-1.5 font-urbanist text-[13px] font-semibold text-ink backdrop-blur">
+                {t}
+              </li>
+            ))}
+          </ul>
         </Reveal>
         <Reveal delay={100}>
           <div className="rounded-[28px] border border-[#0b0f19]/[0.07] bg-white p-6 shadow-[0_1px_2px_rgba(11,15,25,0.04),0_30px_60px_-40px_rgba(11,15,25,0.35)] sm:p-8">
