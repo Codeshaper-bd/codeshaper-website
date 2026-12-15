@@ -16,8 +16,16 @@ export async function POST(request: Request) {
   const id = Number(body?.id);
   if (!Number.isInteger(id) || id < 1) return NextResponse.json({ ok: false }, { status: 422 });
 
-  // it outlives this request, and in production this process is restarted by it
+  // It must outlive this request — and, in production, this process: the
+  // worker restarts the website (SITE_RESTART, e.g. `pm2 restart …`), and
+  // PM2's restart tree-kills every descendant of this process (SIGINT,
+  // then SIGKILL), which used to kill the worker before it could report
+  // "live" or release its lock. `--launcher` makes publish.mjs spawn the
+  // real worker detached through a one-shot launcher that exits at once,
+  // orphaning the worker to init: no longer a descendant of this process,
+  // PM2 cannot see it. `detached: true` alone would not do — it only
+  // changes the session, the parent stays this process. See publish.mjs.
   const root = process.cwd();
-  spawn(process.execPath, [path.join(root, "scripts", "publish.mjs"), String(id), new URL(request.url).origin.replace(/host.docker.internal/, "127.0.0.1")], { cwd: root, detached: true, stdio: "ignore", windowsHide: true }).unref();
+  spawn(process.execPath, [path.join(root, "scripts", "publish.mjs"), "--launcher", String(id), new URL(request.url).origin.replace(/host.docker.internal/, "127.0.0.1")], { cwd: root, detached: true, stdio: "ignore", windowsHide: true }).unref();
   return NextResponse.json({ ok: true }, { status: 202 });
 }

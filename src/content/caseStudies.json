@@ -8,7 +8,7 @@
   "market": "Spain",
   "engagementModel": "End-to-End Delivery",
   "platforms": "Marketing Website + Application Flow",
-  "image": "/cms/973d82f0ff47-essentialist-home-web.webp",
+  "image": "/cms/75b8db192a02-essentialist-home-web.webp",
   "imageAlt": "Homepage built for premium clarity — value proposition within the first scroll",
   "accent": "#d97fc4",
   "timeline": "Nov 2020 → Jan 2021 (~8–10 weeks)",
@@ -102,15 +102,11 @@
   },
   "gallery": [
    {
-    "src": "/cms/973d82f0ff47-essentialist-home-web.webp",
+    "src": "/cms/75b8db192a02-essentialist-home-web.webp",
     "caption": "Homepage built for premium clarity — value proposition within the first scroll"
    },
    {
-    "src": "https://picsum.photos/seed/essentialist-apply/1200/800",
-    "caption": "Application flow optimized for trust and low friction"
-   },
-   {
-    "src": "/cms/55ad9b6d81fb-essentialist-editors-web.webp",
+    "src": "/cms/ecdd029ca451-essentialist-editors-web.webp",
     "caption": "Editors page designed to reinforce credibility"
    }
   ],
@@ -164,7 +160,7 @@
   "market": "Canada",
   "platforms": "Web + Mobile",
   "image": "https://picsum.photos/seed/fennec-nightlife/1200/800",
-  "accent": "#8a7bff",
+  "accent": "#615fff",
   "deliverables": [
    "Web application for venue and event operations",
    "Companion mobile app for guests",
@@ -178,25 +174,8 @@
    "Release, then continuous iteration as an ongoing engagement"
   ],
   "cadence": "Weekly demos · shared board visibility · continuous iteration",
-  "gallery": [
-   {
-    "src": "https://picsum.photos/seed/fennec-venues/1200/800",
-    "caption": "Venue operations, in one place"
-   },
-   {
-    "src": "https://picsum.photos/seed/fennec-guests/1200/800",
-    "caption": "Guest-facing mobile experience"
-   }
-  ],
-  "services": [
-   "Custom Web Apps",
-   "Mobile App Development",
-   "Product Discovery & Strategy"
-  ],
-  "tech": [
-   "Web App",
-   "Mobile App"
-  ],
+  "services": [],
+  "tech": [],
   "stats": [
    {
     "value": "Web + App",
@@ -217,7 +196,7 @@
   "market": "Global",
   "platforms": "Web (Admin + POS)",
   "image": "https://picsum.photos/seed/acculance-pos/1200/800",
-  "accent": "#5b9bdb",
+  "accent": "#615fff",
   "deliverables": [
    "Point-of-sale module",
    "Inventory tracking module",
@@ -231,24 +210,8 @@
    "QA, release, and iteration"
   ],
   "cadence": "Weekly demos · shared board visibility · release checkpoints",
-  "gallery": [
-   {
-    "src": "https://picsum.photos/seed/acculance-dashboard/1200/800",
-    "caption": "Unified dashboard across POS, inventory, and accounting"
-   },
-   {
-    "src": "https://picsum.photos/seed/acculance-inventory/1200/800",
-    "caption": "Inventory tracking built for growing catalogs"
-   }
-  ],
-  "services": [
-   "SaaS Development",
-   "Custom Web Apps"
-  ],
-  "tech": [
-   "Laravel",
-   "Vue"
-  ],
+  "services": [],
+  "tech": [],
   "stats": [
    {
     "value": "3 Modules",
