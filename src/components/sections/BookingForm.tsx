@@ -271,7 +271,7 @@ export default function BookingForm({ title, text, button, person }: { title: st
             <button
               type="submit"
               disabled={status === "sending"}
-              className="group/cta mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-fg py-2.5 pl-6 pr-2.5 font-urbanist text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
+              className="group/cta mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full bg-fg py-2 pl-6 pr-2 font-urbanist text-[13.5px] sm:py-2.5 sm:pr-2.5 sm:text-[14px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
             >
               <span className="flex-1 text-center">{status === "sending" ? "Sending…" : button}</span>
               <span className="grid h-8 w-8 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45">

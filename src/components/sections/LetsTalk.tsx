@@ -25,9 +25,9 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
   const whatsapp = contactChannels().whatsapp.replace(/\D/g, "");
 
   return (
-    <div className="bg-light-surface p-3 sm:p-4">
-    <section aria-labelledby="lets-talk-heading" className="theme-light relative rounded-section bg-canvas py-16 lg:py-24">
-      <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
+    <div className="bg-light-surface sm:p-4">
+    <section aria-labelledby="lets-talk-heading" className="theme-light relative bg-light-surface py-8 sm:rounded-section sm:bg-canvas sm:py-16 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl gap-8 px-7 sm:gap-12 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div className="lg:col-span-6">
           <Reveal>
             <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
@@ -63,7 +63,7 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
               href={`https://wa.me/${whatsapp}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 font-urbanist text-[13px] font-bold text-fg transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
+              className="inline-flex items-center gap-2 rounded-full bg-[#25d366] px-5 py-2.5 font-urbanist text-[13px] font-bold max-sm:py-2 max-sm:px-4 max-sm:text-[13px] text-fg transition-transform duration-300 hover:scale-[1.03] motion-reduce:transition-none"
             >
               <SiWhatsapp size={16} aria-hidden />
               Chat on WhatsApp

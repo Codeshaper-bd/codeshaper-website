@@ -94,10 +94,10 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
   const tint = (i: number) => (i === col ? "bg-[#f3f1ff] dark:bg-surface-soft" : i % 2 === 1 ? "bg-[#faf9fe] dark:bg-surface-soft" : "");
 
   return (
-    <section className="theme-light relative overflow-clip bg-light-surface py-16 lg:py-24" aria-labelledby="engagement-heading">
+    <section className="theme-light relative overflow-clip bg-light-surface py-8 sm:py-16 lg:py-24" aria-labelledby="engagement-heading">
       {/* the shared dotted background (as Human + AI), fading out at the top and bottom */}
       <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-7 sm:px-6 lg:px-10">
         <Reveal>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -108,7 +108,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
             </div>
             <Link
               href="/engagement"
-              className="inline-flex w-fit items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-fg px-5 py-2.5 font-urbanist text-[13px] font-semibold text-on-fg max-sm:py-2 max-sm:px-4 max-sm:text-[13px] transition-colors hover:bg-fg-hover"
             >
               {c.button}
               <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -117,7 +117,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
         </Reveal>
 
         <Reveal delay={80}>
-          <div className="mt-10 overflow-hidden rounded-[28px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.03)] lg:mt-14">
+          <div className="mt-6 overflow-hidden rounded-[16px] border border-fg/[0.07] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.03)] sm:mt-10 sm:rounded-[28px] lg:mt-14">
             {/* desktop: comparison table */}
             <table className="hidden w-full table-fixed border-collapse text-left lg:table" onMouseLeave={() => setCol(-1)}>
               <caption className="sr-only">Engagement models compared</caption>
@@ -171,13 +171,13 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
               </tbody>
             </table>
 
-            {/* below lg: one card per model, swiped sideways */}
+            {/* phones: the models one under another (owner, 15 Dec 2026); tablets: swiped sideways */}
             <ul
               aria-label="Engagement models"
-              className="flex snap-x snap-mandatory divide-x divide-fg/[0.07] overflow-x-auto [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
+              className="flex flex-col divide-y divide-fg/[0.07] sm:flex-row sm:snap-x sm:snap-mandatory sm:divide-x sm:divide-y-0 sm:overflow-x-auto [scrollbar-width:none] lg:hidden [&::-webkit-scrollbar]:hidden"
             >
               {MODELS.map((m) => (
-                <li key={m.href} className="relative w-[84%] shrink-0 snap-start p-6 sm:w-[46%] sm:p-8">
+                <li key={m.href} className="relative w-full p-5 sm:w-[46%] sm:shrink-0 sm:snap-start sm:p-8">
                   <ModelHead m={m} />
                   <dl className="mt-5 divide-y divide-fg/[0.06] border-t border-fg/[0.06]">
                     {ROWS.map((row) => (
@@ -195,7 +195,7 @@ export default function EngagementModels({ copy }: { copy?: CopyOf<"engagementMo
             </ul>
 
             {/* what never changes */}
-            <div className="border-t border-fg/[0.07] bg-[#fafaf9] dark:bg-surface-soft px-6 py-6 sm:px-8 lg:flex lg:items-center lg:gap-10">
+            <div className="border-t border-fg/[0.07] bg-[#fafaf9] dark:bg-surface-soft px-5 py-5 sm:px-8 sm:py-6 lg:flex lg:items-center lg:gap-10">
               <p className="font-urbanist text-[13px] font-semibold text-ink lg:w-[13%] lg:shrink-0">Included in every model</p>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:flex lg:flex-1 lg:justify-between">
                 {AT_A_GLANCE.map((g) => (

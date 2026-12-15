@@ -171,3 +171,9 @@
 :global([data-theme="dark"]) .heading { text-shadow: none; }
 :global([data-theme="dark"]) .light { opacity: .45; }
 :global([data-theme="dark"]) .backdrop { opacity: calc((.13 + .24 * var(--loose)) * .45); filter: saturate(.5) brightness(.8); }
+
+/* phones: the same 32px above the title as every other section (owner, 15 Dec 2026) */
+@media (max-width: 639.98px) {
+  .heading { padding-top: 32px; }
+  .gallery { padding-bottom: 32px; }
+}

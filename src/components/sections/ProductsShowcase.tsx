@@ -34,24 +34,32 @@ export default function ProductsShowcase({ copy }: { copy?: CopyOf<"products"> }
   if (!items.length) return null;
 
   return (
-    <section aria-labelledby="products-heading" className="theme-light relative overflow-clip bg-light-surface py-16 lg:py-24">
+    <section aria-labelledby="products-heading" className="theme-light relative overflow-clip bg-light-surface pb-8 pt-8 sm:pb-16 sm:pt-16 lg:py-24">
       {/* the shared dotted background (as Human + AI), fading out at the top and bottom */}
       <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-10">
         <ProductIndex
           items={items}
           header={
             <Reveal>
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="flex flex-col gap-6 px-4 sm:px-0 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
-                  <SectionTitle id="products-heading" className="max-w-[16ch] text-balance lg:max-w-none">
-                    {c.title}
+                  <SectionTitle id="products-heading" className="text-balance sm:max-w-[16ch] lg:max-w-none">
+                    {/* phones: break after the first comma ("Software we build," / "own and run.") */}
+                    {c.title.includes(", ") ? (
+                      <>
+                        {c.title.slice(0, c.title.indexOf(", ") + 1)}
+                        <br className="sm:hidden" /> {c.title.slice(c.title.indexOf(", ") + 2)}
+                      </>
+                    ) : (
+                      c.title
+                    )}
                   </SectionTitle>
                 </div>
                 <Link
                   href="/products"
-                  className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
+                  className="hidden w-fit shrink-0 items-center gap-2 rounded-full border sm:inline-flex border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
                 >
                   {c.button}
                   <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -60,6 +68,17 @@ export default function ProductsShowcase({ copy }: { copy?: CopyOf<"products"> }
             </Reveal>
           }
         />
+
+        {/* phones: the way to every product sits under the cards */}
+        <div className="mt-6 flex justify-center sm:hidden">
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
+          >
+            {c.button}
+            <ArrowRight size={15} strokeWidth={1.9} aria-hidden />
+          </Link>
+        </div>
       </div>
     </section>
   );

@@ -51,14 +51,14 @@ function Media({ items, active }: { items: ProductCardEntry[]; active: number })
         target="_blank"
         rel="noopener"
         aria-label={`${a.title}: open ${host(a.site)} (new tab)`}
-        className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-[10px] bg-card/85 text-fg shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-sm transition-colors duration-200 hover:bg-fg hover:text-on-fg sm:right-5 sm:top-5"
+        className="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-[9px] sm:h-10 sm:w-10 sm:rounded-[10px] bg-card/85 text-fg shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.08),0_0_0_1px_rgba(11,15,25,0.06)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-sm transition-colors duration-200 hover:bg-fg hover:text-on-fg sm:right-5 sm:top-5"
       >
-        <ArrowUpRight size={16} strokeWidth={2} aria-hidden />
+        <ArrowUpRight size={16} strokeWidth={2} aria-hidden className="size-3.5 sm:size-4" />
       </a>
 
-      <div className="relative flex h-full flex-col px-[7%] pb-6 pt-5 sm:pt-7">
-        <p className="pr-12 font-urbanist text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">{a.title}</p>
-        <div className="mt-4 flex flex-1 items-center sm:mt-5">
+      <div className="relative flex h-full flex-col p-3 sm:px-[7%] sm:pb-6 sm:pt-7">
+        <p className="flex min-h-8 items-center pr-10 font-urbanist text-[17px] sm:block sm:min-h-0 font-semibold leading-tight tracking-tight text-ink sm:text-2xl">{a.title}</p>
+        <div className="mt-3 flex flex-1 items-center sm:mt-5">
           <div className="w-full overflow-hidden rounded-[12px] border border-fg/[0.08] bg-card shadow-[0_1px_2px_rgba(11,15,25,0.05),0_16px_32px_-24px_rgba(11,15,25,0.25)]">
             <div aria-hidden className="flex items-center gap-1.5 border-b border-fg/[0.06] bg-[#fafaf9] dark:bg-surface-soft px-3 py-2">
               {[0, 1, 2].map((d) => (
@@ -82,7 +82,7 @@ function Media({ items, active }: { items: ProductCardEntry[]; active: number })
 function Story({ p }: { p: ProductCardEntry }) {
   return (
     <>
-      <p className="text-balance font-urbanist text-[22px] font-bold leading-[1.15] tracking-[-0.025em] text-ink">{p.line ?? p.title}</p>
+      <p className="text-balance font-urbanist text-[18px] font-bold leading-[1.25] tracking-[-0.02em] text-ink sm:text-[22px] sm:leading-[1.15] sm:tracking-[-0.025em]">{p.line ?? p.title}</p>
       {p.points.length > 0 && (
         <ul className="mt-3 space-y-1.5">
           {p.points.map((r) => (
@@ -97,10 +97,10 @@ function Story({ p }: { p: ProductCardEntry }) {
         href={p.site}
         target="_blank"
         rel="noopener"
-        className="group/cta mt-4 inline-flex w-fit items-center gap-2 rounded-full bg-fg py-1.5 pl-5 pr-1.5 font-urbanist text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
+        className="group/cta mt-3 inline-flex w-fit items-center gap-2 rounded-full bg-fg py-1.5 pl-4 pr-1.5 font-urbanist text-[13px] sm:mt-4 sm:pl-5 sm:text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover"
       >
         Visit {p.title}
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-card/15 transition-transform duration-300 group-hover/cta:rotate-45 sm:h-7 sm:w-7">
           <ArrowUpRight size={14} strokeWidth={2} aria-hidden />
         </span>
       </a>
@@ -160,15 +160,15 @@ export default function ProductIndex({ items, header }: { items: ProductCardEntr
         <div>{header}</div>
 
         {/* phones and tablets: one card each */}
-        <ul className="mt-10 space-y-5 lg:hidden">
+        <ul className="mt-6 space-y-4 sm:mt-10 sm:space-y-5 lg:hidden">
           {items.map((p, i) => (
             <li key={p.title}>
               <Reveal className={CARD}>
-                <div className="h-[280px] sm:h-[420px]">
+                <div className="sm:h-[420px]">
                   <Media items={[items[i]]} active={0} />
                 </div>
-                <div className="flex flex-col p-4 sm:p-6">
-                  <h3 className="mb-4 flex items-center gap-3">
+                <div className="flex flex-col p-3 pt-4 sm:p-6">
+                  <h3 className="mb-3 flex items-center gap-3 sm:mb-4">
                     <Mark p={p} />
                     <span className="font-urbanist text-[17px] font-semibold text-ink">{p.title}</span>
                     <span className="ml-auto font-urbanist text-[12px] text-ink-dim">{p.stage ?? p.kind}</span>

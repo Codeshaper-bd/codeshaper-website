@@ -139,7 +139,7 @@ const SOCIAL = LIVE_SOCIAL_LINKS;
 export default function Footer() {
   return (
     <FooterStage>
-      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-20 sm:px-6 lg:px-10 lg:pb-10 lg:pt-24">
+      <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-10 sm:px-6 sm:pt-20 lg:px-10 lg:pb-10 lg:pt-24">
         {/* 1 · brand + links */}
         <div className="grid gap-12 lg:grid-cols-[minmax(0,300px)_1fr] lg:gap-16">
           <div>

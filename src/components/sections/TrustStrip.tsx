@@ -164,7 +164,7 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
       aria-label={titled ? undefined : "Clients"}
       className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-10 lg:py-14" : "py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface pb-10 pt-6 lg:py-24"}`}
     >
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-7 sm:px-6 lg:px-10">
         {titled && <Reveal>
           <h2
             id="clients-heading"
@@ -222,7 +222,8 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
           </div>
         </Reveal>
 
-        {!bare && !noCountries && <Reveal delay={160}>
+        {/* phones: hidden (owner, 15 Dec 2026); the hero already says "60+ countries" */}
+        {!bare && !noCountries && <Reveal delay={160} className="max-sm:hidden">
           <p className={`mx-auto ${phoneRows ? "mt-11" : "mt-8"} flex w-fit max-w-full items-center gap-2 rounded-full border border-fg/[0.07] bg-card/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10`}>
             <Globe2 size={14} aria-hidden className="shrink-0 text-[#5b4fd6] dark:text-[#847be0]" />
             <span>

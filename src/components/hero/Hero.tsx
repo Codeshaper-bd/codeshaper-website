@@ -1,4 +1,5 @@
 import { bodyFont } from "@/lib/fonts";
+import { HEADER_BUTTON } from "@/lib/navigation";
 import { PALETTES, paletteDelay } from "./heroPalette";
 import HeroGlobe from "./HeroGlobe";
 import HeroAsk from "./HeroAsk";
@@ -337,11 +338,37 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             </span>
           </h1>
 
+          {/* phones: the description stands in for the hidden title, so it is set as the hero's headline
+              (display face, large, tight), its closing clause in the title's second-line grey (owner, 15 Dec 2026) */}
           {c.sub && (
-            <p className="mt-8 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-fg sm:mt-5 sm:text-[18px] sm:text-[#4b5263] sm:dark:text-content-muted" data-reveal>
-              {c.sub}
+            <p
+              className="font-display mt-6 max-w-[34rem] text-balance text-[clamp(19px,5.75vw,24px)] font-[600] leading-[1.18] tracking-[-0.03em] text-fg sm:mt-5 sm:font-sans sm:text-pretty sm:text-[18px] sm:font-normal sm:leading-relaxed sm:tracking-normal sm:text-[#4b5263] sm:dark:text-content-muted"
+              data-reveal
+            >
+              {c.sub.lastIndexOf(", ") > 0 ? (
+                <>
+                  {c.sub.slice(0, c.sub.lastIndexOf(", ") + 1)}{" "}
+                  <span className="text-[#757b8c] dark:text-content-muted sm:text-inherit">{c.sub.slice(c.sub.lastIndexOf(", ") + 2)}</span>
+                </>
+              ) : (
+                c.sub
+              )}
             </p>
           )}
+
+          {/* phones only (owner, 15 Dec 2026): the one main action, under the headline, in place of the
+              "Prefer to write? Contact form" line; the header shows only a small call icon there */}
+          <div className="mt-6 w-full sm:hidden" data-reveal>
+            <Link
+              href={HEADER_BUTTON.href}
+              className="cta-glossy group flex h-10 w-full items-center justify-center gap-1.5 rounded-full px-5 font-urbanist text-[14px] font-semibold text-white"
+            >
+              Let&rsquo;s Talk
+              <svg aria-hidden viewBox="0 0 16 16" className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 8h10M9 4l4 4-4 4" />
+              </svg>
+            </Link>
+          </div>
 
           {/* project prompt: the one main action of the hero. Desktop only (owner, 15 Dec 2026): on phones
               and tablets (<1024px) the AI chat opens from the chat button in the bottom tab bar instead. */}
@@ -378,6 +405,8 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
               </RatingWrap>
             )}
             <span aria-hidden className="hidden h-4 w-px bg-fg/12 sm:block" />
+            {/* phones: the Let's Talk button above replaces this line */}
+            <span className="contents max-sm:hidden">
             {ContactLink ? (
               <ContactLink />
             ) : (
@@ -389,6 +418,7 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
                 </svg>
               </Link>
             )}
+            </span>
           </div>
         </div>
 

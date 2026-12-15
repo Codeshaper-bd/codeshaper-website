@@ -57,7 +57,7 @@ const CARDS: Card[] = [
       <Link
         href="/contact"
         data-booking
-        className="relative z-20 inline-flex w-fit items-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-[13px] font-semibold text-[#06231f] transition-transform duration-300 hover:scale-[1.03]"
+        className="relative z-20 inline-flex w-fit items-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-[13px] max-sm:py-2 max-sm:px-4 max-sm:text-[13px] font-semibold text-[#06231f] transition-transform duration-300 hover:scale-[1.03]"
       >
         Get a 5-day audit <ArrowRight size={14} strokeWidth={2} aria-hidden />
       </Link>
@@ -189,7 +189,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
 
   const section = (
     <section
-      className={`${framed ? "overflow-hidden rounded-section bg-canvas py-4 sm:py-16 dark:rounded-none dark:bg-light-surface" : "bg-light-surface py-16"} lg:pb-24 lg:pt-[92px]`}
+      className={`${framed ? "overflow-hidden rounded-section bg-canvas py-8 sm:py-16 dark:rounded-none dark:bg-light-surface" : "bg-light-surface py-16"} lg:pb-24 lg:pt-[92px]`}
       aria-labelledby={headingId}
     >
     <div className="mx-auto max-w-[1248px] px-4 sm:px-6">
@@ -217,7 +217,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
         </div>
       </Reveal>
 
-      <ul className="mt-6 grid gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:mt-10 xl:grid-cols-3">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:mt-10 xl:grid-cols-3">
         {CARDS.map((card, i) => {
           const Visual = card.visual;
           return (
@@ -287,7 +287,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
       <div className="mt-6 flex justify-center sm:hidden">
         <a
           href={exploreHref}
-          className="inline-flex h-10 items-center gap-2 rounded-full border border-fg/10 bg-card px-5 text-[14px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
         >
           {copy?.button ?? "Explore all services"} →
         </a>
@@ -295,7 +295,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
 
       <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:mt-11 sm:flex-row sm:gap-4">
         <p className="text-[15px] font-semibold text-ink">{copy?.helpText ?? "Not sure which one you need?"}</p>
-        <Link href="/contact" data-booking className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover">
+        <Link href="/contact" data-booking className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-[13px] font-semibold text-on-fg max-sm:py-2 max-sm:px-4 max-sm:text-[13px] transition-colors hover:bg-fg-hover">
           {copy?.helpButton ?? "Book a free call"} <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
         </Link>
       </div>
@@ -315,7 +315,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
               <ServiceDialogBody
                 {...active}
                 dot={activeAccent}
-                visualClass={open === "run" ? "h-auto p-3 pb-4" : "h-[380px]"}
+                visualClass={open === "run" ? "h-auto p-3 pb-4" : "h-[300px] sm:h-[380px]"}
                 wash={<div className="absolute inset-0" style={{ background: `radial-gradient(90% 80% at 70% 110%, color-mix(in srgb, ${activeAccent} 30%, transparent), transparent)` }} />}
                 Visual={DialogVisual}
                 onClose={close}
