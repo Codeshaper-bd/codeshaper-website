@@ -205,7 +205,7 @@ function IndustryCard({
           onFocus={onOpen}
           onBlur={onClose}
           aria-label={`${ind.name}: ${ind.outcome}`}
-          className={`group/card relative block h-full overflow-hidden rounded-[22px] bg-[#0b0f19] shadow-[0_1px_2px_rgba(11,15,25,0.06)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          className={`group/card relative block h-full overflow-hidden rounded-[12px] bg-[#0b0f19] sm:rounded-[22px] shadow-[0_1px_2px_rgba(11,15,25,0.06)] transition-[transform,box-shadow] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
             open ? "-translate-y-1 shadow-[0_28px_50px_-24px_rgba(11,15,25,0.55)]" : ""
           }`}
         >
@@ -228,7 +228,7 @@ function IndustryCard({
             className={`absolute inset-0 transition-opacity duration-500 ${open ? "opacity-100" : "opacity-0"}`}
             style={{ background: "linear-gradient(to top, rgba(11,15,25,0.55) 0%, rgba(11,15,25,0.25) 60%, rgba(11,15,25,0.1) 100%)" }}
           />
-          <span aria-hidden className="absolute inset-0 rounded-[22px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)]" />
+          <span aria-hidden className="absolute inset-0 rounded-[12px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] sm:rounded-[22px]" />
 
           {/* index */}
           <span
@@ -241,17 +241,17 @@ function IndustryCard({
           {/* glass bar: name + outcome; grows to show the story when open */}
           <div
             aria-hidden={!open}
-            className="absolute inset-x-2.5 bottom-2.5 rounded-[16px] border border-white/20 bg-white/[0.1] p-2.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_30px_-12px_rgba(11,15,25,0.5)] backdrop-blur-xl backdrop-saturate-150"
+            className="absolute inset-x-2 bottom-2 rounded-[10px] border max-sm:p-2 sm:inset-x-2.5 sm:bottom-2.5 sm:rounded-[16px] border-white/20 bg-white/[0.1] p-2.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_30px_-12px_rgba(11,15,25,0.5)] backdrop-blur-xl backdrop-saturate-150"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 sm:gap-2.5">
               <span
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]"
+                className="grid h-7 w-7 shrink-0 place-items-center rounded-[9px] sm:h-8 sm:w-8 sm:rounded-[10px] shadow-[inset_0_1px_0_rgba(255,255,255,0.6)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)]"
                 style={{ background: ind.tone.tint, color: ind.tone.text }}
               >
                 <Icon size={15} strokeWidth={1.9} />
               </span>
               <div className="min-w-0 flex-1 leading-tight">
-                <h3 className="truncate font-urbanist text-[14px] font-semibold tracking-[-0.005em] sm:text-[15px]">{ind.name}</h3>
+                <h3 className="line-clamp-2 font-urbanist text-[13px] font-semibold leading-tight tracking-[-0.005em] sm:truncate sm:text-[15px]">{ind.name}</h3>
                 <p className="mt-0.5 hidden truncate font-urbanist text-[11px] text-white/70 sm:block">{ind.outcome}</p>
               </div>
               <span
@@ -293,7 +293,7 @@ export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="industries-heading">
+      <section className={`theme-light relative overflow-hidden py-8 sm:py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-section bg-canvas"}`} aria-labelledby="industries-heading">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -305,7 +305,7 @@ export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">
               </div>
               <Link
                 href="/industries"
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                className="hidden w-fit items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2.5 sm:inline-flex font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
               >
                 {c.button}
                 <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -313,7 +313,7 @@ export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">
             </div>
           </Reveal>
 
-          <ul aria-label="Industries we serve" className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:mt-14 lg:grid-cols-4">
+          <ul aria-label="Industries we serve" className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-10 sm:grid-cols-2 sm:gap-4 lg:mt-14 lg:grid-cols-4">
             {INDUSTRIES.map((ind, i) => (
                 <IndustryCard
                   key={ind.name}
@@ -326,6 +326,17 @@ export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">
                 />
             ))}
           </ul>
+
+          {/* phones: the way to every industry sits under the cards */}
+          <div className="mt-6 flex justify-center sm:hidden">
+            <Link
+              href="/industries"
+              className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+            >
+              {c.button}
+              <ArrowRight size={15} strokeWidth={1.9} aria-hidden />
+            </Link>
+          </div>
         </div>
       </section>
     </div>

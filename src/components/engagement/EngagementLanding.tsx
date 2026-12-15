@@ -18,6 +18,14 @@ import AskAiAbout from "./AskAiAbout";
 import ReviewMarquee from "./ReviewMarquee";
 import type { Faq } from "@/lib/engagementContent";
 
+/* phones: a three-line version of each model's intro (owner, 15 Dec 2026);
+   the full CMS wording shows from 640px */
+const PHONE_INTRO: Record<string, string> = {
+  "/offshore-development-center": "We set up and run your offshore team — hiring, onboarding and delivery — with one accountable lead.",
+  "/hire-dedicated-developers": "A dedicated team of engineers, QA and a delivery lead that works your roadmap, managed by us.",
+  "/staff-augmentation": "Add engineers, designers or QA to your team. They ramp fast and work your way.",
+};
+
 /**
  * An engagement model page in the MVP Sprint page's structure and design
  * (owner, 14 Dec 2026: "follow this page structure"): hero, client logos,
@@ -73,6 +81,7 @@ export default function EngagementLanding({ c }: { c: EngagementLandingContent }
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "Engagement Models", href: "/engagement" }, { label: c.crumb }]}
           title={c.title}
           intro={c.intro}
+          phoneIntro={PHONE_INTRO[c.href]}
           primary={{ label: "Get free consultancy", href: "/contact" }}
           secondary={{ label: "See success stories", href: "/case-studies" }}
           art={c.art}
@@ -82,7 +91,7 @@ export default function EngagementLanding({ c }: { c: EngagementLandingContent }
 
         {/* what you get: words and a photo on the left, four points and Ask AI on the right */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
+          <section className="rounded-section bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
             <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-2 lg:gap-16">
               <Reveal className="lg:sticky lg:top-28 lg:self-start">
                 <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">What You Get</p>

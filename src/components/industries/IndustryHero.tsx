@@ -1,13 +1,15 @@
 import { existsSync } from "node:fs";
 import { industryBannerPhoto } from "@/lib/industryPhotos";
 import { join } from "node:path";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import ClientLogos from "@/components/sections/ClientLogos";
 import { SectionEyebrow, SectionTitle, SectionDescription } from "@/components/system/SectionHeading";
+import FirstSentence from "@/components/system/FirstSentence";
+import PhoneLabel from "@/components/system/PhoneLabel";
 
 /**
  * The hero of every industry page (owner, 10 Dec 2026): a full photo behind
@@ -68,11 +70,27 @@ export default function IndustryHero({
         className={`page-hero relative isolate overflow-hidden rounded-b-[28px] bg-canvas pt-28 sm:rounded-b-[32px] lg:flex lg:min-h-[540px] lg:flex-col lg:justify-center lg:pb-14 lg:pt-32 ${photo ? "pb-72" : "pb-14"}`}
       >
         {photo ? (
-          <div aria-hidden className="absolute inset-0 -z-10">
+          <>
+          {/* phones: no photo, the plain hero backdrop (owner, 15 Dec 2026) */}
+          <div aria-hidden className="absolute inset-0 -z-10 sm:hidden">
+            <HeroBackdrop />
+          </div>
+          <div aria-hidden className="absolute inset-0 -z-10 max-sm:hidden">
             <style>{MASK_CSS}</style>
             {/* on phones the photo sits under the words, so faces are not cropped away */}
             <div className="absolute inset-x-0 bottom-0 h-[350px] lg:top-0 lg:h-auto">
-              <Image src={photo} alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: FOCUS[slug] ?? "65% 30%" }} />
+              {/* a <picture> whose only source is for 640px+: phones (no photo there) never download it */}
+              <picture>
+                <source media="(min-width: 640px)" srcSet={getImageProps({ src: photo, alt: "", fill: true, sizes: "100vw" }).props.srcSet} sizes="100vw" />
+                <img
+                  src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: FOCUS[slug] ?? "65% 30%" }}
+                />
+              </picture>
             </div>
             <div className="absolute inset-0 bg-[#8f80f0]/15 mix-blend-multiply" />
             <div className="industry-mask absolute inset-0 isolate">
@@ -81,6 +99,7 @@ export default function IndustryHero({
             {/* keeps the menu readable over the photo */}
             <div className="absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-card via-card/75 to-transparent" />
           </div>
+          </>
         ) : (
           <HeroBackdrop />
         )}
@@ -93,16 +112,16 @@ export default function IndustryHero({
             <SectionTitle as="h1" size="lg" id="industry-hero-heading" className="text-balance">
               {title}
             </SectionTitle>
-            <SectionDescription className="mt-5 !text-ink">{intro}</SectionDescription>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <SectionDescription className="mt-5 !text-ink"><FirstSentence>{intro}</FirstSentence></SectionDescription>
+            <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
               {/* without JavaScript it still goes to the contact page */}
-              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 font-urbanist text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover">
-                {ctaLabel}
+              <Link href="/contact" data-booking={booking} className="inline-flex items-center gap-2 rounded-full bg-fg px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-6 sm:py-3 sm:text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover">
+                <PhoneLabel>{ctaLabel}</PhoneLabel>
                 <ArrowRight size={15} strokeWidth={1.75} aria-hidden />
               </Link>
               {secondary && (
-                <a href={secondary.href} className="inline-flex items-center rounded-full border border-fg/15 bg-card/60 px-6 py-3 font-urbanist text-sm font-semibold text-ink transition-colors hover:bg-card">
-                  {secondary.label}
+                <a href={secondary.href} className="inline-flex items-center rounded-full border border-fg/15 bg-card/60 px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-6 sm:py-3 sm:text-sm font-semibold text-ink transition-colors hover:bg-card">
+                  <PhoneLabel>{secondary.label}</PhoneLabel>
                 </a>
               )}
             </div>

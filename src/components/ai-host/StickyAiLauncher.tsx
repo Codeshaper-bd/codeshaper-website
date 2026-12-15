@@ -6,23 +6,24 @@ import { Sparkles } from "lucide-react";
 import MarkSvg from "@/components/brand/MarkSvg";
 import type { Founder } from "@/lib/founders";
 import FloatingAiChat from "./FloatingAiChat";
-import { useAi } from "./store";
+import { closeChatDock, openChatDock, useAi, useChatDock } from "./store";
 
 /**
  * Clean, modern professional AI launcher shown on the homepage once the
- * visitor scrolls past the hero prompt. Clicking opens the floating chat
- * widget at the bottom-right corner.
+ * visitor scrolls past the hero prompt (desktop only). Clicking opens the
+ * floating chat widget at the bottom-right corner. On phones the pill is
+ * hidden: the CodeShaper logo in the bottom tab bar opens the chat instead,
+ * on every page.
  */
 export default function StickyAiLauncher({ founders }: { founders: Founder[] }) {
   const path = usePathname();
   const { open: workspaceOpen } = useAi();
   const [visible, setVisible] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
+  const chatOpen = useChatDock();
 
   useEffect(() => {
     if (path !== "/") {
       setVisible(false);
-      setChatOpen(false);
       return;
     }
 
@@ -60,7 +61,7 @@ export default function StickyAiLauncher({ founders }: { founders: Founder[] }) 
   }, [path]);
 
   useEffect(() => {
-    if (workspaceOpen) setChatOpen(false);
+    if (workspaceOpen) closeChatDock();
   }, [workspaceOpen]);
 
   const showButton = visible && !workspaceOpen && !chatOpen;
@@ -68,7 +69,7 @@ export default function StickyAiLauncher({ founders }: { founders: Founder[] }) 
   return (
     <>
       <div
-        className={`theme-light fixed right-4 z-40 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:bottom-6 lg:right-6 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
+        className={`theme-light fixed bottom-6 right-6 z-40 max-lg:hidden transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${
           showButton ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-95 opacity-0"
         }`}
         aria-hidden={!showButton}
@@ -76,7 +77,7 @@ export default function StickyAiLauncher({ founders }: { founders: Founder[] }) 
         <button
           type="button"
           tabIndex={showButton ? 0 : -1}
-          onClick={() => setChatOpen(true)}
+          onClick={openChatDock}
           aria-label="Ask CodeShaper AI"
           className="flex items-center gap-2.5 rounded-full border border-[#0f172a]/10 bg-white/95 py-1.5 pl-1.5 pr-4 text-[#0f172a] shadow-[0_10px_28px_-6px_rgba(15,23,42,0.14),0_2px_8px_-2px_rgba(15,23,42,0.06)] backdrop-blur-xl active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#615fff] focus-visible:ring-offset-2"
         >
@@ -92,7 +93,7 @@ export default function StickyAiLauncher({ founders }: { founders: Founder[] }) 
         </button>
       </div>
 
-      <FloatingAiChat open={chatOpen && !workspaceOpen} founders={founders} onClose={() => setChatOpen(false)} />
+      <FloatingAiChat open={chatOpen && !workspaceOpen} founders={founders} onClose={closeChatDock} />
     </>
   );
 }

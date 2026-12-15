@@ -40,7 +40,7 @@ export default function ClientsComeBack() {
   if (QUOTES.length < 2) return null;
   return (
     <div className="bg-light-surface px-3 sm:px-4">
-      <section aria-labelledby="comeback-heading" className="theme-light relative isolate overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24">
+      <section aria-labelledby="comeback-heading" className="theme-light relative isolate overflow-hidden rounded-section bg-canvas py-16 lg:py-24">
         <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_100%_0%,rgba(207,200,255,0.35),transparent_70%),radial-gradient(45%_55%_at_0%_100%,rgba(255,207,178,0.3),transparent_70%)] night:opacity-40" />
         <div className="mx-auto grid max-w-7xl gap-12 px-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:px-10">
           <Reveal className="lg:sticky lg:top-28 lg:self-start">

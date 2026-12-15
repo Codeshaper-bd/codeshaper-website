@@ -42,7 +42,7 @@ function Heading({ id, label, title }: { id: string; label: string; title: strin
 function White({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="px-3 sm:px-4">
-      <div className="rounded-[28px] bg-card py-14 sm:rounded-[32px] lg:py-20">
+      <div className="rounded-section bg-card py-14 lg:py-20">
         <div className={WRAP}>{children}</div>
       </div>
     </section>

@@ -22,7 +22,7 @@ const POINTS = [
 export default function AboutMissionVision() {
   return (
     <div className="theme-light bg-light-surface p-3 sm:p-4">
-      <section className="flex min-h-[80vh] flex-col justify-center rounded-[32px] bg-canvas px-6 py-20 lg:py-28" aria-labelledby="mission-heading">
+      <section className="flex min-h-[80vh] flex-col justify-center rounded-section bg-canvas px-6 py-20 lg:py-28" aria-labelledby="mission-heading">
         <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,500px)] lg:gap-16">
           <div>
             <Reveal>

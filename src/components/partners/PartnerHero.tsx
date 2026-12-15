@@ -8,6 +8,7 @@ import { SectionDescription, SectionTitle } from "@/components/system/SectionHea
 import { SITE } from "@/lib/siteSettings";
 import { PARTNER_HERO } from "@/lib/partnerContent";
 import PartnerIllustration from "./PartnerIllustration";
+import FirstSentence from "@/components/system/FirstSentence";
 
 // years, brands and reviews: CMS › Clients & trust indicators, same fallbacks as the homepage hero
 const P = SITE.proof ?? {};
@@ -31,13 +32,13 @@ export default function PartnerHero() {
               <SectionTitle as="h1" size="lg" id="partners-hero-heading">
                 {PARTNER_HERO.title}
               </SectionTitle>
-              <SectionDescription className="mt-5 max-w-2xl">{PARTNER_HERO.lede}</SectionDescription>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="#apply" className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]">
+              <SectionDescription className="mt-5 max-w-2xl"><FirstSentence>{PARTNER_HERO.lede}</FirstSentence></SectionDescription>
+              <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
+                <Link href="#apply" className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]">
                   Apply to partner
                   <ArrowRight size={15} strokeWidth={1.75} />
                 </Link>
-                <Link href="#how-it-works" className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink">
+                <Link href="#how-it-works" className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink">
                   How it works
                 </Link>
               </div>

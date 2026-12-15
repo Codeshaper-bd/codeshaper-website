@@ -42,7 +42,7 @@ export default function ContactPage() {
             <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Contact" }]} />
             <Reveal>
               <SectionEyebrow>Contact</SectionEyebrow>
-              <h1 id="cta-heading" className="font-urbanist text-3xl font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
+              <h1 id="cta-heading" className="font-urbanist text-[24px] font-bold tracking-tight text-ink sm:text-4xl lg:text-5xl">
                 Tell us your goal — we&apos;ll recommend the best path.
               </h1>
               <p className="mt-6 max-w-lg font-urbanist text-lg leading-relaxed text-ink-dim">

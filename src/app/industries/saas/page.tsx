@@ -124,7 +124,7 @@ export default function SaasIndustryPage() {
 
         {/* 3 & 4. Common problems + what changes after — floating white card */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="problems-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="problems-heading">
             <div className="mx-auto max-w-6xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>Before / After</SectionLabel>
@@ -215,7 +215,7 @@ export default function SaasIndustryPage() {
 
         {/* 6. Use cases — floating white card */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="use-cases-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="use-cases-heading">
             <div className="mx-auto max-w-7xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>Use Cases</SectionLabel>
@@ -305,7 +305,7 @@ export default function SaasIndustryPage() {
 
         {/* 8. How we work — floating white card, connecting timeline line */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="process-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="process-heading">
             <div className="mx-auto max-w-5xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>How We Work</SectionLabel>
@@ -386,7 +386,7 @@ export default function SaasIndustryPage() {
         {/* 12. Final CTA */}
         <div className="bg-light-surface p-3 sm:p-4">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+            <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
               <div
                 aria-hidden
                 className="absolute inset-0 opacity-[0.03]"
@@ -407,17 +407,17 @@ export default function SaasIndustryPage() {
                     Tell us where your product is today — MVP, growth stage, or mid-rebuild — and we&apos;ll recommend a starting
                     point.
                   </SectionDescription>
-                  <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
                     <Link
                       href="/contact"
-                      className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                      className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
                     >
                       Book a Call
                       <ArrowRight size={15} strokeWidth={1.75} />
                     </Link>
                     <Link
                       href="/engagement/mvp-sprint"
-                      className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                      className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
                     >
                       Explore MVP Sprint
                     </Link>

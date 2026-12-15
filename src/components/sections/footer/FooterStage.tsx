@@ -39,6 +39,9 @@ function Frame({ children }: { children: ReactNode }) {
       aria-label="Site footer"
       data-scene={scene}
       className="footer-stage theme-light relative isolate overflow-hidden bg-light-surface"
+      // ~770 elements on every page: the browser skips their layout and paint
+      // until the footer nears the screen (performance audit, Dec 2026)
+      style={{ contentVisibility: "auto", containIntrinsicSize: "auto 900px" }}
     >
       <MeshGradient
         key={night ? "night" : "day"}

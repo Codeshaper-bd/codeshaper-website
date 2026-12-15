@@ -159,7 +159,7 @@ export default function ServicesBento({ copy }: { copy?: CopyOf<"servicesBento">
       <section
         ref={sectionRef}
         data-anim={playing ? "on" : "off"}
-        className="svc-bento theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24"
+        className="svc-bento theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24"
         aria-labelledby="services-heading"
       >
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">

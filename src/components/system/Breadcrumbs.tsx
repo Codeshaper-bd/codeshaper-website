@@ -7,13 +7,14 @@ export type Crumb = { label: string; href?: string };
  * Breadcrumbs: one frosted pill at the top of every page hero (the same
  * shape as the homepage hero's chip), home as an icon, the current page in
  * ink. Sits wherever its parent puts it (centred heroes wrap it in
- * `flex justify-center`).
+ * `flex justify-center`). Hidden on phones (owner, 15 Dec 2026); the
+ * BreadcrumbList structured data stays, so search engines still get the trail.
  */
 export default function Breadcrumbs({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="mb-7 inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-full border border-card/80 bg-card/70 py-1.5 pl-2 pr-3.5 font-urbanist text-[12.5px] text-ink-dim shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.05),0_8px_20px_-12px_rgba(59,47,122,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-md"
+      className="mb-7 hidden max-w-full flex-wrap sm:inline-flex items-center gap-1.5 rounded-full border border-card/80 bg-card/70 py-1.5 pl-2 pr-3.5 font-urbanist text-[12.5px] text-ink-dim shadow-[inset_0_1px_0_#fff,0_1px_2px_rgba(11,15,25,0.05),0_8px_20px_-12px_rgba(59,47,122,0.25)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_0_0_1px_rgba(255,255,255,0.07)] backdrop-blur-md"
     >
       {items.map((item, i) => {
         const home = i === 0 && item.href === "/";

@@ -27,7 +27,7 @@ export default function IndustryProof({ card = true, caseSlug, picked, title }: 
 
   return (
     <div className={`bg-light-surface ${card ? "p-3 sm:p-4" : ""}`}>
-      <section aria-labelledby="proof-heading" className={`theme-light relative overflow-hidden py-14 lg:py-20 ${card ? "rounded-[32px] bg-canvas" : ""}`}>
+      <section aria-labelledby="proof-heading" className={`theme-light relative overflow-hidden py-14 lg:py-20 ${card ? "rounded-section bg-canvas" : ""}`}>
         <div className="mx-auto max-w-[1200px] px-5 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">

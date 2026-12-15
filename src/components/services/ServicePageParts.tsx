@@ -13,6 +13,8 @@ import { SITE_URL } from "@/lib/site";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import JsonLd from "@/components/system/JsonLd";
 import type { ServiceArt } from "./serviceArt";
+import FirstSentence from "@/components/system/FirstSentence";
+import PhoneLabel from "@/components/system/PhoneLabel";
 
 /**
  * Building blocks shared by every page under /services/* — the AI Agents
@@ -49,6 +51,7 @@ export function ServicesHero({
   breadcrumbs,
   title,
   intro,
+  phoneIntro,
   primary,
   secondary,
   art,
@@ -58,6 +61,8 @@ export function ServicesHero({
   breadcrumbs: Crumb[];
   title: string;
   intro: string;
+  /** A shorter intro shown on phones only (about three lines). */
+  phoneIntro?: string;
   primary: CtaLink;
   secondary?: CtaLink;
   /** picture on the right, on wide screens */
@@ -82,27 +87,36 @@ export function ServicesHero({
               <SectionTitle as="h1" size="lg" id={id}>
                 {title}
               </SectionTitle>
-              <SectionDescription className="mt-5 max-w-2xl">{intro}</SectionDescription>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <SectionDescription className="mt-5 max-w-2xl">
+                {phoneIntro ? (
+                  <>
+                    <span className="sm:hidden">{phoneIntro}</span>
+                    <span className="max-sm:hidden">{intro}</span>
+                  </>
+                ) : (
+                  <FirstSentence>{intro}</FirstSentence>
+                )}
+              </SectionDescription>
+              <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
                 <Link
                   href={primary.href}
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                  className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
                 >
-                  {primary.label}
+                  <PhoneLabel>{primary.label}</PhoneLabel>
                   <ArrowRight size={15} strokeWidth={1.75} />
                 </Link>
                 {secondary && (
                   <Link
                     href={secondary.href}
-                    className="group inline-flex items-center gap-2 rounded-full border border-hairline-light bg-canvas px-7 py-3.5 font-urbanist text-sm font-semibold text-ink transition-colors hover:border-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-violet"
+                    className="group inline-flex items-center gap-2 rounded-full border border-hairline-light bg-canvas px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink transition-colors hover:border-ink-faint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aurora-violet"
                   >
-                    {secondary.label}
+                    <PhoneLabel>{secondary.label}</PhoneLabel>
                     <ArrowUpRight size={15} strokeWidth={1.75} className="text-ink-dim transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
                   </Link>
                 )}
               </div>
               {proof && (
-                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-hairline-light pt-5">
+                <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2.5 border-t border-hairline-light pt-5 max-sm:hidden">
                   {proof.map((p) => (
                     <li key={p} className="flex items-center gap-2.5 font-urbanist text-[13px] leading-snug text-ink-dim">
                       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-aurora-amber" />
@@ -141,6 +155,7 @@ export function ServicesSection({
   first = false,
   backgroundImage,
   white = false,
+  action,
   children,
 }: {
   id: string;
@@ -154,11 +169,13 @@ export function ServicesSection({
   backgroundImage?: string;
   /** A rounded white card on the page surface (the homepage pattern) instead of the flat page surface. */
   white?: boolean;
+  /** Optional control in the header's top-right corner (e.g. slider arrows). */
+  action?: ReactNode;
   children: ReactNode;
 }) {
   const section = (
     <section
-      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
+      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-section bg-canvas" : "bg-light-surface"} py-8 sm:py-14 lg:py-20`}
       aria-labelledby={id}
     >
       {backgroundImage && (
@@ -172,12 +189,13 @@ export function ServicesSection({
         </>
       )}
       <div className={`mx-auto ${width} px-6 lg:px-10`}>
-        <Reveal>
+        <Reveal className={action ? "relative" : ""}>
+          {action && <div className="absolute right-0 top-0">{action}</div>}
           <SectionLabel>{label}</SectionLabel>
-          <SectionTitle as="h2" id={id} className="max-w-xl">
+          <SectionTitle as="h2" id={id} className="max-w-xl max-sm:text-[22px]">
             {title}
           </SectionTitle>
-          {description && <SectionDescription className="mt-4 max-w-2xl">{description}</SectionDescription>}
+          {description && <SectionDescription className="mt-3 max-w-2xl max-sm:text-[14px] sm:mt-4">{description}</SectionDescription>}
         </Reveal>
         {children}
       </div>
@@ -190,25 +208,25 @@ export function ServicesSection({
 /** Grid of service cards (icon, title, summary, link) — the AI page's "What's included" card. */
 export function ServiceCardGrid({ services, columns = "sm:grid-cols-2 lg:grid-cols-3" }: { services: Service[]; columns?: string }) {
   return (
-    <div className={`mt-10 grid gap-5 ${columns}`}>
+    <div className={`mt-6 grid gap-3 sm:mt-10 sm:gap-5 ${columns}`}>
       {services.map((svc, i) => (
         <Reveal key={svc.slug} delay={i * 70}>
           <Link
             href={servicePath(svc.slug)}
-            className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-light-raised p-6 transition-colors duration-300 hover:border-aurora-violet/40"
+            className="group flex h-full flex-col rounded-2xl border border-hairline-light bg-light-raised p-4 transition-colors duration-300 hover:border-aurora-violet/40 sm:p-6"
           >
             <div className="flex items-center justify-between">
               {hasServiceIllustration(svc.slug) ? (
-                <ServiceIllustration slug={svc.slug} className="-ml-0.5 h-[64px] w-[76px] transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <ServiceIllustration slug={svc.slug} className="-ml-0.5 h-[44px] w-[52px] transition-transform sm:h-[64px] sm:w-[76px] duration-300 group-hover:-translate-y-0.5" />
               ) : (
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors duration-300 group-hover:border-aurora-violet/50 group-hover:text-aurora-violet">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-hairline-light text-ink-dim transition-colors duration-300 sm:h-10 sm:w-10 group-hover:border-aurora-violet/50 group-hover:text-aurora-violet">
                   <Icon name={svc.icon} size={17} />
                 </span>
               )}
               <ArrowUpRight size={15} strokeWidth={1.75} className="self-start text-ink-faint transition-colors group-hover:text-aurora-violet" />
             </div>
-            <h3 className="mt-4 font-urbanist text-[18px] font-bold leading-snug text-ink">{svc.title}</h3>
-            <p className="mt-2 flex-1 font-urbanist text-[13.5px] leading-relaxed text-ink-dim">{svc.summary}</p>
+            <h3 className="mt-3 font-urbanist text-[16px] font-bold leading-snug text-ink sm:mt-4 sm:text-[18px]">{svc.title}</h3>
+            <p className="mt-1.5 flex-1 font-urbanist text-[14px] sm:mt-2 sm:text-[13.5px] leading-relaxed text-ink-dim">{svc.summary}</p>
           </Link>
         </Reveal>
       ))}
@@ -236,7 +254,7 @@ export function BookCallCta({
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas px-6 py-14 text-center sm:px-12 lg:px-16 lg:py-20">
+        <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas px-6 py-14 text-center sm:px-12 lg:px-16 lg:py-20">
           <div
             aria-hidden
             className="absolute inset-0 opacity-[0.03]"
@@ -253,17 +271,17 @@ export function BookCallCta({
               {title}
             </SectionTitle>
             <SectionDescription className="mx-auto mt-4 max-w-xl">{description}</SectionDescription>
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
               >
                 Book a Call
                 <ArrowRight size={15} strokeWidth={1.75} />
               </Link>
               <Link
                 href={secondary.href}
-                className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
               >
                 {secondary.label}
               </Link>
@@ -283,7 +301,7 @@ function SplitCta({ title, description, secondary, image, bleed }: { title: stri
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas">
+        <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas">
           <div
             aria-hidden
             className="absolute inset-0 opacity-[0.03]"
@@ -307,24 +325,26 @@ function SplitCta({ title, description, secondary, image, bleed }: { title: stri
                 </li>
               ))}
             </ul>
-            <div className="mt-9 flex flex-wrap items-center gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
               >
                 Book a Call
                 <ArrowRight size={15} strokeWidth={1.75} />
               </Link>
               <Link
                 href={secondary.href}
-                className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
               >
                 {secondary.label}
               </Link>
             </div>
           </div>
             <div className={`relative min-h-[300px] p-3 sm:min-h-[380px] lg:min-h-0 ${bleed ? "lg:static lg:p-0" : "lg:px-0 lg:py-10"}`}>
-            <div className={`relative h-full min-h-[inherit] overflow-hidden rounded-[24px] ${bleed ? "lg:absolute lg:inset-y-3 lg:right-3 lg:left-[calc((100%_-_min(100%,80rem))/2_+_2.5rem_+_(min(100%,80rem)_-_5rem)*0.5122)] lg:h-auto lg:min-h-0" : ""}`}>
+            {/* left edge = (100% − m)/2 + 2.5rem + (m − 5rem)·0.5122 with m = min(100%,80rem), written
+                simplified: the long form sends lightningcss into endless recursion and crashes `next build` */}
+            <div className={`relative h-full min-h-[inherit] overflow-hidden rounded-[24px] ${bleed ? "lg:absolute lg:inset-y-3 lg:right-3 lg:left-[calc(50%_+_min(100%,80rem)*0.0122_-_0.061rem)] lg:h-auto lg:min-h-0" : ""}`}>
               <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.35),transparent_45%)]" />
               <dl className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-8 gap-y-3 rounded-2xl border border-white/60 bg-white/85 px-5 py-4 backdrop-blur-md sm:right-auto">

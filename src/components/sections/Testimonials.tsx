@@ -103,6 +103,9 @@ const ALL: Review[] = [
 const REVIEWS = process.env.NODE_ENV === "production" ? ALL.filter((r) => r.real) : ALL;
 const GAP = 16;
 const SPEED = 30; // marquee, px per second
+/** phones: one whole review at a time, swiped or stepped with the arrows; no marquee (owner, 15 Dec 2026) */
+const PHONE = "(max-width: 639.98px)";
+const AUTO_MS = 4500; // phones: time on each review before the next slides in
 const GLIDE_MS = 900;
 const easeInOut = (p: number) => (1 - Math.cos(Math.PI * p)) / 2; // sine: no sharp middle
 const initials = (n: string) => n.split(" ").map((w) => w[0]).join("").slice(0, 2);
@@ -219,7 +222,7 @@ function PhotoCard({ r, tone, onPlay, drag = true }: { r: Review & { photo: stri
 
 function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; onPlay: (r: Review, from: HTMLElement) => void; drag?: boolean }) {
   return (
-    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] dark:bg-surface p-6`}>
+    <figure onPointerMove={followMouse} className={`group/c relative flex h-full ${drag ? "cursor-none" : ""} flex-col isolate overflow-hidden rounded-[16px] bg-[#f7f5f2] dark:bg-surface p-5 sm:p-6`}>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 dark:opacity-30"
@@ -229,11 +232,11 @@ function QuoteCard({ r, tone, onPlay, drag = true }: { r: Review; tone: Tone; on
         {r.company && <Company r={r} />}
         <Tag r={r} />
       </span>
-      <svg viewBox="0 0 32 24" className="relative mt-8 h-6 w-8" style={{ color: tone.mark }} aria-hidden>
+      <svg viewBox="0 0 32 24" className="relative mt-5 h-6 w-8 sm:mt-8" style={{ color: tone.mark }} aria-hidden>
         <path fill="currentColor" d="M0 24V14.4C0 6.6 4.1 1.8 12.3 0l1.5 3.2C9.6 4.6 7.6 7.2 7.3 11H13v13H0zm18.6 0V14.4C18.6 6.6 22.7 1.8 30.9 0l1.1 3.2c-4.2 1.4-6.2 4-6.5 7.8h5.9v13H18.6z" />
       </svg>
-      <blockquote className="relative mt-4 flex-1 font-urbanist text-[17px] font-medium leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
-      <figcaption className="mt-6 flex items-center justify-between gap-3 border-t border-fg/[0.08] pt-4">
+      <blockquote className="relative mt-3 flex-1 font-urbanist text-[15px] font-medium sm:mt-4 sm:text-[17px] leading-snug tracking-[-0.01em] text-ink">{r.quote}</blockquote>
+      <figcaption className="mt-4 flex items-center sm:mt-6 justify-between gap-3 border-t border-fg/[0.08] pt-4">
         <span className="flex items-center gap-3">
           <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-card font-urbanist text-[13px] font-semibold text-ink shadow-[0_1px_2px_rgba(11,15,25,0.08)]">
             {initials(r.name)}
@@ -424,6 +427,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
   const stop = () => {
     cancelAnimationFrame(frame.current);
     heading.current = null;
+    if (railRef.current) railRef.current.style.scrollSnapType = "";
   };
   /** Our own eased scroll: the native "smooth" one is short and differs by browser. */
   const glide = (to: number, ms = GLIDE_MS) => {
@@ -437,6 +441,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
       return;
     }
     heading.current = target;
+    el.style.scrollSnapType = "none"; // snapping would fight the eased steps
     let began: number | undefined;
     const step = (now: number) => {
       began ??= now;
@@ -512,7 +517,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
   const paused = hovered || focused || dragging || !inView || open !== null;
   useEffect(() => {
     const el = railRef.current;
-    if (!el || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!el || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia(PHONE).matches) return;
     let raf = 0;
     let before: number | undefined;
     let x = el.scrollLeft; // kept here: the browser rounds scrollLeft
@@ -537,10 +542,41 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
     return () => cancelAnimationFrame(raf);
   }, [paused]);
 
+  // phones: no marquee; one whole review at a time, moving on by itself every few seconds
+  // (owner, 15 Dec 2026). A touch, focus, the video or leaving the screen pauses it.
+  // phones: always rest on a whole card, also after a resize or rotation (and never keep the
+  // marquee's sub-pixel shift from a wider screen), so no review is left half off the row
+  useEffect(() => {
+    const el = railRef.current;
+    if (!el) return;
+    const phone = window.matchMedia(PHONE);
+    const align = () => {
+      if (!phone.matches || heading.current !== null) return;
+      el.style.transform = "";
+      const w = (el.querySelector<HTMLElement>("li")?.offsetWidth ?? 0) + GAP;
+      if (w > GAP) el.scrollLeft = Math.round(el.scrollLeft / w) * w;
+    };
+    align();
+    window.addEventListener("resize", align);
+    phone.addEventListener("change", align);
+    return () => {
+      window.removeEventListener("resize", align);
+      phone.removeEventListener("change", align);
+    };
+  }, []);
+
+  const pageRef = useRef(page);
+  pageRef.current = page;
+  useEffect(() => {
+    if (paused || !window.matchMedia(PHONE).matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = window.setInterval(() => pageRef.current(1), AUTO_MS);
+    return () => window.clearInterval(t);
+  }, [paused]);
+
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-card" : "rounded-[32px] bg-canvas"}`} aria-labelledby="testimonials-heading">
+      <section className={`theme-light relative overflow-hidden py-8 sm:py-16 lg:py-24 ${flat ? "bg-card" : "rounded-section bg-canvas"}`} aria-labelledby="testimonials-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
@@ -550,11 +586,11 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
                   {c.title}
                 </SectionTitle>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="hidden items-center gap-2 sm:flex">
                 {/* same pill as "All case studies" */}
                 <Link
                   href="/reviews"
-                  className="mr-2 inline-flex h-11 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
+                  className="mr-2 hidden h-11 items-center gap-2 rounded-full border sm:inline-flex border-fg/10 bg-card px-4 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4]"
                 >
                   All reviews
                   <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
@@ -579,7 +615,22 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
         </div>
 
         {/* outside the container: the row runs the full width of the screen */}
-        <Reveal delay={80}>
+        <Reveal delay={80} className="relative px-4 sm:px-0">
+          {/* phones: the arrows sit on the row's left and right edges, centred on the cards */}
+          {[
+            { d: -1 as const, label: "Previous reviews", Icon: ArrowLeft, pos: "left-2" },
+            { d: 1 as const, label: "Next reviews", Icon: ArrowRight, pos: "right-2" },
+          ].map(({ d, label, Icon, pos }) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onClick={() => page(d)}
+              className={`absolute ${pos} top-[calc(50%-1.5px)] z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-fg/10 bg-card text-ink shadow-[0_4px_14px_-6px_rgba(11,15,25,0.3)] transition-[background-color,color] duration-200 hover:bg-fg hover:text-on-fg active:scale-95 sm:hidden`}
+            >
+              <Icon size={16} strokeWidth={1.9} aria-hidden />
+            </button>
+          ))}
           <ul
             ref={railRef}
             onScroll={wrap}
@@ -604,7 +655,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
             onFocus={(e) => setFocused(e.target.matches(":focus-visible"))}
             onBlur={() => setFocused(false)}
             aria-label="Client reviews"
-            className="mt-10 flex select-none will-change-transform [--fade:40px] [mask-image:linear-gradient(to_right,rgb(0_0_0/0.35),rgb(0_0_0/0.68)_calc(var(--fade)*0.3),rgb(0_0_0/0.9)_calc(var(--fade)*0.6),black_var(--fade),black_calc(100%_-_var(--fade)),rgb(0_0_0/0.9)_calc(100%_-_var(--fade)*0.6),rgb(0_0_0/0.68)_calc(100%_-_var(--fade)*0.3),rgb(0_0_0/0.35))] sm:[--fade:130px] overflow-x-auto pb-4 pt-1 [scrollbar-width:none] lg:mt-14 [&::-webkit-scrollbar]:hidden"
+            className="mt-6 flex snap-x snap-mandatory select-none will-change-transform [--fade:0px] sm:snap-none [mask-image:linear-gradient(to_right,rgb(0_0_0/0.35),rgb(0_0_0/0.68)_calc(var(--fade)*0.3),rgb(0_0_0/0.9)_calc(var(--fade)*0.6),black_var(--fade),black_calc(100%_-_var(--fade)),rgb(0_0_0/0.9)_calc(100%_-_var(--fade)*0.6),rgb(0_0_0/0.68)_calc(100%_-_var(--fade)*0.3),rgb(0_0_0/0.35))] sm:[--fade:130px] overflow-x-auto pb-4 pt-1 [scrollbar-width:none] sm:mt-10 lg:mt-14 [&::-webkit-scrollbar]:hidden"
             style={{ gap: GAP }}
           >
             {[...REVIEWS, ...REVIEWS].map((r, i) => {
@@ -614,8 +665,9 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
                 <li
                   key={`${r.photo ?? r.name}-${i}`}
                   aria-hidden={copy || undefined}
+                  inert={copy || undefined}
                   ref={copy ? (li) => li?.querySelectorAll<HTMLElement>("a, button").forEach((x) => (x.tabIndex = -1)) : undefined}
-                  className="relative h-[480px] w-[290px] shrink-0 lg:h-[540px] lg:w-[340px]"
+                  className="relative h-[420px] w-full shrink-0 snap-start sm:h-[480px] sm:w-[290px] lg:h-[540px] lg:w-[340px]"
                 >
                   {r.photo ? (
                     <PhotoCard
@@ -641,6 +693,17 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
             })}
           </ul>
         </Reveal>
+
+        {/* phones: the way to every review sits under the row */}
+        <div className="mt-4 flex justify-center px-4 sm:hidden">
+          <Link
+            href="/reviews"
+            className="inline-flex items-center gap-2 rounded-full border border-fg/10 bg-card px-4 py-2 font-urbanist text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
+          >
+            All reviews
+            <ArrowRight size={15} strokeWidth={1.9} aria-hidden />
+          </Link>
+        </div>
       </section>
 
       <VideoDialog

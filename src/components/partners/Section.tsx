@@ -15,7 +15,7 @@ const WASHES = {
 
 export default function Section({ id, tone, eyebrow, title, children, anchor, wash }: { id: string; tone: "default" | "white"; eyebrow: string; title: string; children: ReactNode; anchor?: string; wash?: keyof typeof WASHES }) {
   const inner = (
-    <section id={anchor} aria-labelledby={id} className={`theme-light relative isolate scroll-mt-24 py-16 lg:py-24 ${tone === "white" ? "overflow-hidden rounded-[32px] bg-canvas" : "bg-light-surface"}`}>
+    <section id={anchor} aria-labelledby={id} className={`theme-light relative isolate scroll-mt-24 py-16 lg:py-24 ${tone === "white" ? "overflow-hidden rounded-section bg-canvas" : "bg-light-surface"}`}>
       {wash && <div aria-hidden className="absolute inset-0 -z-10 night:opacity-35" style={{ background: WASHES[wash] }} />}
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <Reveal>
