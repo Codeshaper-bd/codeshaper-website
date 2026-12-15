@@ -88,7 +88,7 @@ export default function MvpProcessCycle({
 }: CycleProps = {}) {
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-      <section className="rounded-[32px] bg-canvas px-6 py-16 lg:py-24" aria-labelledby="process-heading">
+      <section className="rounded-section bg-canvas px-6 py-16 lg:py-24" aria-labelledby="process-heading">
         {/* the hero's container: 1200px inside the card's 24px padding */}
         <div className="mx-auto max-w-[1200px]">
           <Reveal className="mx-auto max-w-3xl text-center">

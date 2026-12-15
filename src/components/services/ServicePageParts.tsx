@@ -158,7 +158,7 @@ export function ServicesSection({
 }) {
   const section = (
     <section
-      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-[32px] bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
+      className={`${first || white ? "" : "border-t border-hairline-light "}${backgroundImage || white ? "relative isolate overflow-clip " : ""}${white ? "rounded-section bg-canvas" : "bg-light-surface"} py-14 lg:py-20`}
       aria-labelledby={id}
     >
       {backgroundImage && (
@@ -236,7 +236,7 @@ export function BookCallCta({
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas px-6 py-14 text-center sm:px-12 lg:px-16 lg:py-20">
+        <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas px-6 py-14 text-center sm:px-12 lg:px-16 lg:py-20">
           <div
             aria-hidden
             className="absolute inset-0 opacity-[0.03]"
@@ -283,7 +283,7 @@ function SplitCta({ title, description, secondary, image, bleed }: { title: stri
   return (
     <div className="bg-light-surface p-3 sm:p-4">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas">
+        <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas">
           <div
             aria-hidden
             className="absolute inset-0 opacity-[0.03]"

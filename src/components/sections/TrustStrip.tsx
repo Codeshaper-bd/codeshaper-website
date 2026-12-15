@@ -93,6 +93,10 @@ for (let start = 0; start < SORTED_CLIENTS.length; start += CLIENT_ROWS[CLIENT_R
   CLIENT_ROWS.push(SORTED_CLIENTS.slice(start, start + (ROW_SIZES[CLIENT_ROWS.length] ?? 6)));
 }
 
+/** Phones on the homepage (owner, 15 Dec 2026): the same clients in three sliding rows, alternating direction. */
+const MOBILE_ROWS: Client[][] = [0, 1, 2].map((r) => SORTED_CLIENTS.filter((_, i) => i % 3 === r));
+const MOBILE_SPEEDS = ["48s", "56s", "52s"];
+
 const TINTS = {
   violet: "bg-[#f1eeff] dark:bg-surface-soft text-[#4b3fb8] dark:text-[#867dcf] border-[#5b4fd6]/15", // technology, SaaS, design
   blue: "bg-[#eaf3fd] dark:bg-surface-soft text-[#1d5f9e] dark:text-[#5b8bb9] border-[#1b78cc]/15", // finance, security
@@ -150,13 +154,15 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
 /** `compact`: tighter spacing (industry pages). `bare`: the logos only (industries list). `noCountries`: hides the "Clients in N countries" pill (service pages). `noTitle`: hides the heading. `marquee`: one row sliding slowly (service pages); still rows under reduced motion. */
 export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, marquee }: { copy?: CopyOf<"trustStrip">; compact?: boolean; bare?: boolean; noCountries?: boolean; noTitle?: boolean; marquee?: boolean }) {
   const titled = !bare && !noTitle;
+  // the homepage strip (not compact, bare or already a marquee) slides in three rows on phones
+  const phoneRows = !compact && !bare && !marquee;
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
       aria-labelledby={titled ? "clients-heading" : undefined}
       aria-label={titled ? undefined : "Clients"}
-      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-10 lg:py-14" : "py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface py-16 lg:py-24"}`}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-10 lg:py-14" : "py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface pb-10 pt-6 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
         {titled && <Reveal>
@@ -164,7 +170,9 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
             id="clients-heading"
             className="mx-auto max-w-none text-balance text-center text-[22px] font-semibold leading-snug tracking-[-0.01em] text-ink"
           >
-            {c.title} <span className="block text-ink-dim">{c.titleDim}</span>
+            {c.title}{" "}
+            {/* the smallest phones (<375px, owner 15 Dec 2026): both halves flow together, so the title takes three lines, not four */}
+            <span className="block text-ink-dim max-[374px]:inline">{c.titleDim}</span>
           </h2>
         </Reveal>}
 
@@ -183,8 +191,27 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
               </div>
             </div>
           )}
-          {/* every client at once, static (owner: no moving carousel); set rows on wide screens, free wrapping below */}
-          <div className={`mx-auto max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 xl:flex-col ${titled ? "mt-8 lg:mt-12" : ""} ${marquee ? "hidden motion-reduce:flex" : "flex"}`}>
+          {phoneRows && (
+            // homepage on phones/tablets (owner, 15 Dec 2026): three rows sliding in opposite directions, pausing on touch/hover
+            <div aria-hidden className={`-mx-4 space-y-5 sm:-mx-6 lg:hidden motion-reduce:hidden ${titled ? "mt-10" : ""}`}>
+              {MOBILE_ROWS.map((row, r) => (
+                <div key={r} className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
+                  <div className={`marquee-track flex w-max ${r % 2 ? "marquee-reverse" : ""}`} style={{ animationDuration: MOBILE_SPEEDS[r] }}>
+                    {[0, 1].map((copyIndex) => (
+                      <ul key={copyIndex} className="flex shrink-0 items-center gap-x-6 pr-6">
+                        {row.map((c) => (
+                          <Wordmark key={c.name} {...c} />
+                        ))}
+                      </ul>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+          {/* every client at once, static (owner: no moving carousel); set rows on wide screens, free wrapping below.
+              With phoneRows this is the desktop view, and the list screen readers get on phones too (visually hidden there). */}
+          <div className={`mx-auto max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-5 sm:gap-x-11 xl:flex-col ${titled ? "mt-8 lg:mt-12" : ""} ${marquee ? "hidden motion-reduce:flex" : phoneRows ? "max-lg:sr-only motion-reduce:max-lg:not-sr-only flex" : "flex"}`}>
             {CLIENT_ROWS.map((row, i) => (
               <ul key={row[0].name} aria-label={`Clients, row ${i + 1}`} className="contents xl:flex xl:items-center xl:justify-center xl:gap-x-11">
                 {row.map((c) => (
@@ -196,7 +223,7 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
         </Reveal>
 
         {!bare && !noCountries && <Reveal delay={160}>
-          <p className="mx-auto mt-8 flex w-fit max-w-full items-center gap-2 rounded-full border border-fg/[0.07] bg-card/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10">
+          <p className={`mx-auto ${phoneRows ? "mt-11" : "mt-8"} flex w-fit max-w-full items-center gap-2 rounded-full border border-fg/[0.07] bg-card/70 px-3.5 py-1.5 text-center text-[12.5px] font-medium text-ink-dim lg:mt-10`}>
             <Globe2 size={14} aria-hidden className="shrink-0 text-[#5b4fd6] dark:text-[#847be0]" />
             <span>
               Clients in <span className="font-semibold text-ink">{countries} countries</span>

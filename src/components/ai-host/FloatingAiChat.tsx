@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowUp, AudioLines, CalendarClock, Maximize2, Mic, MicOff, Square, SquarePen, UserRound, X } from "lucide-react";
+import { ArrowUp, AudioLines, CalendarClock, ChevronLeft, Maximize2, Mic, MicOff, Square, SquarePen, UserRound, X } from "lucide-react";
 import MarkSvg from "@/components/brand/MarkSvg";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import { addDictated } from "@/lib/ai/liveMachine";
@@ -37,7 +37,9 @@ type Props = {
 };
 
 /**
- * Compact, floating AI consultation widget anchored to the bottom-right corner.
+ * AI consultation chat: a compact floating panel bottom-right on desktop; on phones (<1024px) a
+ * full-screen chat like a messaging app (back arrow, avatar + name, X), opened by the chat button
+ * in the middle of the bottom tab bar.
  * Uses the same live/mock consultation and voice engine as the hero Workspace
  * so visitors can chat or speak directly while staying on the page.
  */
@@ -102,9 +104,20 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
     void chat.live.restore().then((held) => held && setAccepted(true));
   }, [open, chat.live]);
 
+  // phones: the chat is full screen, so the page behind must not scroll
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 1023.98px)").matches) return;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = before;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent | globalThis.KeyboardEvent) => {
+    const onKey =(e: KeyboardEvent | globalThis.KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
@@ -230,8 +243,8 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
       role="dialog"
       aria-label="CodeShaper AI chat"
       aria-hidden={!open}
-      className={`theme-light fixed right-4 z-40 bottom-[calc(76px+env(safe-area-inset-bottom))] lg:bottom-6 lg:right-6 flex h-[min(520px,calc(100dvh-7.5rem))] w-[min(380px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-[20px] border border-border-strong/80 bg-card text-content shadow-[0_24px_64px_-16px_rgba(15,18,36,0.34),0_8px_24px_-8px_rgba(97,95,255,0.2)] transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${styles.canvas} ${
-        open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[0.94] opacity-0"
+      className={`theme-light fixed inset-0 z-[60] flex h-[100dvh] w-full flex-col overflow-hidden bg-card text-content transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none lg:inset-auto lg:bottom-6 lg:right-6 lg:z-40 lg:h-[min(520px,calc(100dvh-7.5rem))] lg:w-[380px] lg:origin-bottom-right lg:rounded-[20px] lg:border lg:border-border-strong/80 lg:shadow-[0_24px_64px_-16px_rgba(15,18,36,0.34),0_8px_24px_-8px_rgba(97,95,255,0.2)] ${styles.canvas} ${
+        open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "pointer-events-none translate-y-6 opacity-0 lg:translate-y-4 lg:scale-[0.94]"
       }`}
     >
       {/* Subtle hero-matched ambient backdrop */}
@@ -247,22 +260,33 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
       </span>
 
       {/* Compact Header */}
-      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-card/80 px-3.5 py-2.5 backdrop-blur-md">
+      <header className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-card/80 px-2 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] backdrop-blur-md lg:px-3.5 lg:pt-2.5">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 ring-1 ring-brand/20">
+          {/* phones: full screen, so a back arrow like a messaging app (closes the chat) */}
+          <button
+            type="button"
+            tabIndex={open ? 0 : -1}
+            onClick={handleClose}
+            aria-label="Back"
+            className={`${ICON} !h-10 !w-10 shrink-0 !text-content lg:hidden`}
+          >
+            <ChevronLeft size={22} aria-hidden />
+          </button>
+          <span className="relative flex h-10 w-10 lg:h-8 lg:w-8 shrink-0 items-center justify-center rounded-full bg-brand/10 ring-1 ring-brand/20">
             <MarkSvg premium pearls className="h-4.5 w-4.5" id="floating-ai-mark" />
             <span aria-hidden className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-emerald-400" />
           </span>
           <div className="min-w-0">
-            <h2 className="truncate font-urbanist text-[14.5px] font-extrabold leading-tight tracking-[-0.015em] text-content">
+            <h2 className="truncate font-urbanist text-[16px] lg:text-[14.5px] font-extrabold leading-tight tracking-[-0.015em] text-content">
               CodeShaper AI
             </h2>
-            <p className="truncate text-[11px] font-medium text-content-muted">
+            <p className="truncate text-[12px] lg:text-[11px] font-medium text-content-muted">
               AI consultant · {LIVE_SITE ? "beta" : "prototype"}
             </p>
           </div>
         </div>
 
+        {/* phones: only the X here, like a messaging app (owner, 15 Dec 2026); the other actions stay in the conversation */}
         <div className="flex shrink-0 items-center gap-0.5">
           <button
             type="button"
@@ -270,7 +294,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
             onClick={() => step("contact")}
             title="Contact the team"
             aria-label="Contact the team"
-            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content`}
+            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content max-lg:!hidden`}
           >
             <UserRound size={14} aria-hidden />
           </button>
@@ -280,7 +304,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
             onClick={() => step("booking")}
             title="Book a call"
             aria-label="Book a call"
-            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content`}
+            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content max-lg:!hidden`}
           >
             <CalendarClock size={14} aria-hidden />
           </button>
@@ -291,7 +315,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
               onClick={fresh}
               title="New conversation"
               aria-label="New conversation"
-              className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content`}
+              className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content max-lg:!hidden`}
             >
               <SquarePen size={14} aria-hidden />
             </button>
@@ -302,7 +326,7 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
             onClick={expandToWorkspace}
             title="Expand to full view"
             aria-label="Expand to full view"
-            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content`}
+            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content max-lg:!hidden`}
           >
             <Maximize2 size={13.5} aria-hidden />
           </button>
@@ -310,11 +334,11 @@ export default function FloatingAiChat({ open, founders, onClose }: Props) {
             type="button"
             tabIndex={open ? 0 : -1}
             onClick={handleClose}
-            title="Minimize chat"
-            aria-label="Minimize chat"
-            className={`${ICON} !h-8 !w-8 !text-content-muted hover:!text-content`}
+            title="Close chat"
+            aria-label="Close chat"
+            className={`${ICON} !h-10 !w-10 !text-content lg:!h-8 lg:!w-8 lg:!text-content-muted hover:!text-content`}
           >
-            <X size={15} aria-hidden />
+            <X size={20} aria-hidden className="lg:h-[15px] lg:w-[15px]" />
           </button>
         </div>
       </header>

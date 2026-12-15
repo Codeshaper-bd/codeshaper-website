@@ -323,27 +323,29 @@ export default function Hero({ copy }: { copy?: CopyOf<"hero"> }) {
             </p>
           )}
 
-          {/* two lines from lg (explicit breaks); natural wrapping below */}
+          {/* two lines from lg (explicit breaks). Phones (<640px, owner 15 Dec 2026): the title is hidden on
+              screen (kept for screen readers and search); the description leads, in the title's dark colour */}
           <h1
             id="hero-heading"
-            className="font-display mt-6 text-balance text-[clamp(28px,7.6vw,34px)] font-[580] leading-[1.1] tracking-[-0.032em] text-fg sm:text-[40px] lg:text-[44px] xl:text-[48px]"
+            className="font-display max-sm:sr-only mt-9 w-full sm:mt-6 text-[clamp(22px,7.1vw,30px)] font-[580] leading-[1.12] tracking-[-0.032em] text-fg sm:text-balance sm:text-[40px] lg:text-[44px] xl:text-[48px]"
           >
-            <span className="inline-block lg:block lg:whitespace-nowrap" data-reveal>
+            <span className="inline sm:inline-block lg:block lg:whitespace-nowrap" data-reveal>
               {c.line1}
             </span>{" "}
-            <span className="inline-block lg:block lg:whitespace-nowrap" data-reveal>
+            <span className="inline sm:inline-block lg:block lg:whitespace-nowrap" data-reveal>
               <span className="text-[#757b8c] dark:text-content-muted">{c.line2}</span>
             </span>
           </h1>
 
           {c.sub && (
-            <p className="mt-5 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-[#4b5263] dark:text-content-muted sm:text-[18px]" data-reveal>
+            <p className="mt-8 max-w-[34rem] text-pretty text-[16px] leading-relaxed text-fg sm:mt-5 sm:text-[18px] sm:text-[#4b5263] sm:dark:text-content-muted" data-reveal>
               {c.sub}
             </p>
           )}
 
-          {/* project prompt: the one main action of the hero */}
-          <div className="mt-8 flex w-full justify-center sm:mt-9" data-reveal>
+          {/* project prompt: the one main action of the hero. Desktop only (owner, 15 Dec 2026): on phones
+              and tablets (<1024px) the AI chat opens from the chat button in the bottom tab bar instead. */}
+          <div className="mt-9 hidden w-full justify-center lg:flex" data-reveal>
             <HeroAsk />
           </div>
 

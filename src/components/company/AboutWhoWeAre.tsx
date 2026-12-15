@@ -14,7 +14,7 @@ import { SectionTitle } from "@/components/system/SectionHeading";
 export default function AboutWhoWeAre() {
   return (
     <div className="theme-light bg-light-surface p-3 sm:p-4">
-      <section className="flex min-h-[80vh] flex-col justify-center rounded-[32px] bg-canvas px-6 py-24 lg:py-40" aria-labelledby="who-we-are-heading">
+      <section className="flex min-h-[80vh] flex-col justify-center rounded-section bg-canvas px-6 py-24 lg:py-40" aria-labelledby="who-we-are-heading">
         <div className="mx-auto grid w-full max-w-[1200px] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,520px)] lg:gap-16">
           <Reveal>
             <span className="inline-flex items-center rounded-full border border-brand-text/40 px-4 py-1.5 font-urbanist text-[13px] font-semibold text-brand-text">

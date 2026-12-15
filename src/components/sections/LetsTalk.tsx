@@ -26,7 +26,7 @@ export default function LetsTalk({ copy }: { copy?: CopyOf<"letsTalk"> }) {
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-    <section aria-labelledby="lets-talk-heading" className="theme-light relative rounded-[32px] bg-canvas py-16 lg:py-24">
+    <section aria-labelledby="lets-talk-heading" className="theme-light relative rounded-section bg-canvas py-16 lg:py-24">
       <div className="relative mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-10">
         <div className="lg:col-span-6">
           <Reveal>

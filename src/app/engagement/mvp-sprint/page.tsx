@@ -95,7 +95,7 @@ export default function MvpSprintPage() {
 
         {/* 2. What you get (speed, money saved, quick handover): words and a photo on the left, the three benefits and Ask AI on the right, no cards (owner, 14 Dec 2026) */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
+          <section className="rounded-section bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
             {/* the hero's container: 1200px inside the card's 24px padding */}
             <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-2 lg:gap-16">
               <Reveal className="lg:sticky lg:top-28 lg:self-start">

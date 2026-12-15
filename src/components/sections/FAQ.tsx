@@ -80,7 +80,7 @@ export default function FAQ({
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"} ${className}`} aria-labelledby="faq-heading">
+    <section className={`theme-light relative overflow-clip py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-section bg-canvas"} ${className}`} aria-labelledby="faq-heading">
 
       <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
         <div className="grid gap-12 lg:grid-cols-[360px_1fr] lg:gap-16">

@@ -92,25 +92,25 @@ export function BadgeCard({ b }: { b: Badge }) {
   const line = b.text || SOURCE[kind];
   const inner = (
     <>
-      <span className="grid h-[88px] place-items-center">
+      <span className="grid h-14 place-items-center sm:h-[88px]">
         {kind === "clutch" ? (
-          <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={164} height={176} style={{ width: 82, height: 88 }} className="object-contain" />
+          <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={164} height={176} className="h-14 w-auto object-contain sm:h-[88px]" />
         ) : (
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-border bg-surface-soft">
-            <Icon size={32} className={tint} aria-hidden />
+          <span className="grid size-12 place-items-center rounded-full border border-border bg-surface-soft sm:size-[72px]">
+            <Icon className={`size-6 sm:size-8 ${tint}`} aria-hidden />
           </span>
         )}
       </span>
-      <span className="mt-4 block text-balance font-urbanist text-[15px] font-bold leading-snug text-content">{b.title}</span>
+      <span className="mt-2.5 block text-balance font-urbanist text-[13px] font-bold leading-snug sm:mt-4 sm:text-[15px] text-content">{b.title}</span>
       {STARRED.includes(kind) && (
-        <span aria-label="Five stars" className="mt-1.5 block text-[12px] leading-none tracking-[0.08em] text-[#f5a524]">
+        <span aria-label="Five stars" className="mt-1.5 hidden text-[12px] leading-none tracking-[0.08em] text-[#f5a524] sm:block">
           ★★★★★
         </span>
       )}
-      {line && <span className="mt-1.5 block font-urbanist text-[13px] leading-snug text-content-muted">{line}</span>}
+      {line && <span className="mt-1.5 hidden font-urbanist text-[13px] leading-snug text-content-muted sm:block">{line}</span>}
     </>
   );
-  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-card px-3 py-6 text-center sm:px-5 sm:py-7";
+  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-card px-2.5 py-4 text-center sm:px-5 sm:py-7";
   return proof ? (
     <a
       href={b.href}

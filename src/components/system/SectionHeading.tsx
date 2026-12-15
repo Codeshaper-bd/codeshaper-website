@@ -33,7 +33,7 @@ export const SectionTitle = forwardRef<
   HTMLHeadingElement,
   { children: ReactNode; id?: string; size?: "md" | "lg"; className?: string; as?: "h1" | "h2" }
 >(function SectionTitle({ children, id, size = "md", className = "", as: Tag = "h2" }, ref) {
-  const sizeCls = size === "lg" ? "text-4xl sm:text-5xl" : "text-3xl sm:text-4xl";
+  const sizeCls = size === "lg" ? "text-4xl sm:text-5xl" : "text-[28px] sm:text-4xl";
   return (
     <Tag
       ref={ref}

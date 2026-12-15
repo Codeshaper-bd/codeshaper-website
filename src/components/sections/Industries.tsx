@@ -293,7 +293,7 @@ export default function Industries({ copy, flat }: { copy?: CopyOf<"industries">
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-[32px] bg-canvas"}`} aria-labelledby="industries-heading">
+      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-light-surface" : "rounded-section bg-canvas"}`} aria-labelledby="industries-heading">
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

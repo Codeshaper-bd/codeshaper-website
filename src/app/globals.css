@@ -87,6 +87,12 @@
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Phones: section corners drop to 12px (owner, 15 Dec 2026). Every section
+   card uses `rounded-section`, so this one override covers them all. */
+@media (max-width: 639.98px) {
+  :root { --radius-section: 12px; }
+}
+
 /* ── Light theme scope ─────────────────────────────────────
    Used by the Navbar, Hero, homepage sections and light marketing-page
    regions. It redefines the legacy utility names plus the semantic tokens,

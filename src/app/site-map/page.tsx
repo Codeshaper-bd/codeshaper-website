@@ -56,7 +56,7 @@ export default function SiteMapPage() {
       </div>
       {/* the list: a white card on the page background */}
       <div className="bg-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-        <section className="theme-light rounded-[28px] bg-canvas py-14 sm:rounded-[32px] lg:py-20">
+        <section className="theme-light rounded-section bg-canvas py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <div className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
               <Group

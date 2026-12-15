@@ -124,7 +124,7 @@ export default function SaasIndustryPage() {
 
         {/* 3 & 4. Common problems + what changes after — floating white card */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="problems-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="problems-heading">
             <div className="mx-auto max-w-6xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>Before / After</SectionLabel>
@@ -215,7 +215,7 @@ export default function SaasIndustryPage() {
 
         {/* 6. Use cases — floating white card */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="use-cases-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="use-cases-heading">
             <div className="mx-auto max-w-7xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>Use Cases</SectionLabel>
@@ -305,7 +305,7 @@ export default function SaasIndustryPage() {
 
         {/* 8. How we work — floating white card, connecting timeline line */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-20" aria-labelledby="process-heading">
+          <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-20" aria-labelledby="process-heading">
             <div className="mx-auto max-w-5xl px-6 lg:px-10">
               <Reveal>
                 <SectionLabel>How We Work</SectionLabel>
@@ -386,7 +386,7 @@ export default function SaasIndustryPage() {
         {/* 12. Final CTA */}
         <div className="bg-light-surface p-3 sm:p-4">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[32px] border border-hairline-light bg-canvas px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
+            <div className="relative overflow-hidden rounded-section border border-hairline-light bg-canvas px-6 py-14 sm:px-12 lg:px-16 lg:py-20">
               <div
                 aria-hidden
                 className="absolute inset-0 opacity-[0.03]"

@@ -197,7 +197,7 @@ export default function LifeGallery({ heading }: { heading: ReactNode[] }) {
 
   return (
     <section
-      className="night-surface theme-light relative isolate overflow-clip rounded-[32px]"
+      className="night-surface theme-light relative isolate overflow-clip rounded-section"
       style={{ background: "linear-gradient(180deg, #fff 0%, #fdfcfb 45%, #f5f3f1 100%)" }}
       aria-labelledby="impact-heading"
     >

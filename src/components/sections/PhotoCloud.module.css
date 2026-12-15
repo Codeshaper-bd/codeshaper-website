@@ -12,7 +12,7 @@
   /* heading, then the photo wall */
   grid-template-rows: auto minmax(0, 1fr);
   height: max(560px, calc(100svh - 2 * var(--frame)));
-  border-radius: 32px;
+  border-radius: var(--radius-section);
   background: linear-gradient(180deg, #fff 0%, #fdfcfb 45%, #f5f3f1 100%);
 }
 .light, .light > div { position: absolute; inset: 0; pointer-events: none; }

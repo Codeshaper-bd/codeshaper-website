@@ -2,6 +2,21 @@
 
 Standing decisions from the owner. They override general best practice. Add new ones at the top with a date; never delete. Mark replaced ones as superseded.
 
+## Mobile tab bar (owner, 15 Dec 2026)
+
+| Date | Decision |
+|---|---|
+| 2026-12-15 | **Mobile bottom tab bar = "focus" design** (owner reference): a dark bar (light `#0b0f19`, dark `#1f1d30`) with rounded top corners and a notch in the middle holding a raised violet brand button (the CodeShaper mark). Menu items unchanged: Services, Work · [Home] · Blog, Menu. A deliberate exception to "no dark sections in the light theme" (nav chrome only). Code: `components/nav/MobileTabBar.tsx`. |
+| 2026-12-15 | **On phones the AI chat is reached only from the tab bar logo** (owner): the floating "Ask AI" pill is hidden below 1024px; tapping the CodeShaper logo in the bar opens/closes the chat, which shows centred just above the logo, on every page (not only the homepage). Tapping Work/Blog or opening Services/Menu closes it. The logo is a chat button, no longer Home (Home stays on the navbar logo); without the AI build flag it falls back to a Home link. Desktop unchanged. |
+| 2026-12-15 | **Tab bar restyled (owner reference, supersedes the dark notched bar):** Apple-style frosted glass in the bar's original light colours (card at 70%, 85% in dark; blur + saturation, hairline edge, soft top sheen); the glass rises into a round bump in the middle holding a round violet chat button. Items unchanged. |
+| 2026-12-15 | **The middle button shows a chat icon**, not the CodeShaper logo (owner): a white speech bubble with a violet smile (as in the reference), an X while the floating chat is open. |
+| 2026-12-15 | **On phones the AI chat opens full screen** (owner reference, a messaging-app style): back arrow, avatar + "CodeShaper AI" + status line and only the X on the right of the header (contact, booking, new conversation and expand icons hidden on phones; Contact team stays in the intro card); conversation in the middle; message box at the bottom; covers the tab bar, page behind does not scroll. Expand button hidden there. Desktop keeps the floating panel. No attachment or emoji buttons (UX03B composer decision stands). Supersedes "shows just above the logo". |
+| 2026-12-15 | **Homepage hero AI box is desktop only** (owner): on phones/tablets (<1024px) the box under the hero description (prompt, Voice, Try chips) is hidden; the AI chat is reached from the bottom tab bar's chat button. Desktop hero unchanged. |
+| 2026-12-15 | **Homepage hero title on phones: full width, three lines** (owner): both halves flow as one text (no balancing), size `clamp(22px,7.1vw,30px)`; measured three lines at 320–430px. Tablet/desktop unchanged. |
+| 2026-12-15 | **Phones (<640px): the whole hero title is hidden on screen** (kept for screen readers and search); the pill is followed by the description, in the title's dark text colour. Supersedes the three-line title on phones. |
+| 2026-12-15 | **Homepage client logos on phones/tablets (<1024px): three sliding rows**, the middle one in the opposite direction (48s/56s/52s a loop, pauses on touch/hover, still grid under reduced motion), and less space above the section (24px top instead of 64px). Supersedes "home stays static" for phones only; desktop keeps the static rows. Screen readers get the one plain list. |
+| 2026-12-15 | **"Our journey" glass "10" is desktop only** (owner): hidden below 1024px (three.js not started there); the section opens with the eyebrow and title on phones/tablets. |
+
 ## Case study detail page (owner, 14 Dec 2026)
 
 | Date | Decision |
@@ -376,3 +391,4 @@ Standing decisions from the owner. They override general best practice. Add new 
 - 2026-12-14 (owner request): /company/about ends with the shared client-reviews marquee (`components/engagement/ReviewMarquee.tsx`, default background) and then the shared FAQ section (`components/sections/FAQ.tsx`, white card), both reading the homepage sections' CMS words as on /services, each at least 80vh tall on this page.
 - 2026-12-14 (owner request): the mission & vision section of /company/about is removed (`components/company/AboutMissionVision.tsx` is no longer used on the page); Our Story (default) now runs into Our Journey (default).
 - 2026-12-14 (owner request): Our Journey on /company/about has a white background (`bg-canvas` in both the sticky and reduced-motion variants).
+- 2026-12-15 (owner request): on phones (<640px) section titles are 28px; section cards use 12px corners (`--radius-section` drops to 12px under 640px; section cards use `rounded-section`, not a hard-coded 32px); homepage Our Journey and Our Services have equal 16px padding on all sides; Case Studies cards hide Results and the testimonial, Our Services shows "Explore all services" under the cards with one-line card titles and the expand icon in the card's top-right corner.

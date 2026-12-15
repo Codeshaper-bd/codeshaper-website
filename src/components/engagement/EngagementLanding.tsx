@@ -82,7 +82,7 @@ export default function EngagementLanding({ c }: { c: EngagementLandingContent }
 
         {/* what you get: words and a photo on the left, four points and Ask AI on the right */}
         <div className="bg-light-surface p-3 sm:p-4">
-          <section className="rounded-[32px] bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
+          <section className="rounded-section bg-canvas px-6 py-14 lg:py-20" aria-labelledby="definition-heading">
             <div className="mx-auto grid max-w-[1200px] gap-12 lg:grid-cols-2 lg:gap-16">
               <Reveal className="lg:sticky lg:top-28 lg:self-start">
                 <p className="mb-5 font-urbanist text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-faint">What You Get</p>

@@ -75,7 +75,7 @@ export default function DealGlance() {
 
   return (
     <div className="bg-light-surface px-3 sm:px-4">
-      <section ref={ref} aria-labelledby="deal-heading" className="theme-light relative isolate overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24">
+      <section ref={ref} aria-labelledby="deal-heading" className="theme-light relative isolate overflow-hidden rounded-section bg-canvas py-16 lg:py-24">
         {/* the living mesh, soft: strongest behind the sheet, fading to white at the edges */}
         <MeshGradient
           key={night ? "night" : "day"}

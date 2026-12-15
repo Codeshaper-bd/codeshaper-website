@@ -47,7 +47,7 @@ export default function ReviewsPage() {
         <div className="bg-light-surface">
           <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-16">
             {/* on white, as on the homepage, so the cream text cards stand out */}
-            <div className="rounded-[32px] bg-card p-3 sm:p-6">
+            <div className="rounded-section bg-card p-3 sm:p-6">
               <TestimonialsGrid />
             </div>
 

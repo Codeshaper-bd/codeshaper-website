@@ -38,7 +38,7 @@ export default function LegalDoc({
 
     {/* the document: a calm white card, so the long text never sits on the hero's colour */}
     <div className="bg-light-surface px-3 pb-3 sm:px-4 sm:pb-4">
-    <section className="theme-light rounded-[28px] bg-canvas py-14 sm:rounded-[32px] lg:py-20">
+    <section className="theme-light rounded-section bg-canvas py-14 lg:py-20">
       <div className="mx-auto max-w-7xl px-6 lg:px-10 [&>*]:max-w-3xl">
 
         <div className="rounded-xl border border-hairline bg-[#fafaf9] dark:bg-surface-soft px-5 py-4 font-urbanist text-[13px] leading-relaxed text-ink-dim">

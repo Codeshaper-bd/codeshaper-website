@@ -56,7 +56,7 @@ export default function IndustryFlow({ industries }: { industries: IndustryLink[
         .flow-in { animation: flow-in .45s ease-out both }
         @media (prefers-reduced-motion: reduce) { .flow-dots, .flow-in { animation: none } }
       `}</style>
-      <div className="rounded-[28px] bg-card py-14 sm:rounded-[32px] lg:py-20">
+      <div className="rounded-section bg-card py-14 lg:py-20">
         <div className="mx-auto max-w-[1200px] px-5 lg:px-10">
           <div className="mx-auto max-w-2xl text-center">
             <SectionEyebrow className="mx-auto">How it connects</SectionEyebrow>

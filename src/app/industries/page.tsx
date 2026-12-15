@@ -130,7 +130,7 @@ export default function IndustriesIndexPage() {
 
       {/* 7. Final CTA: white card, same as /contact */}
       <div className="bg-light-surface p-3 sm:p-4">
-      <section className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="industries-cta-heading">
+      <section className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24" aria-labelledby="industries-cta-heading">
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-2 lg:gap-20 lg:px-10">
           <div>

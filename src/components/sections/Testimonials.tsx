@@ -540,7 +540,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
 
   return (
     <div className={flat ? "" : "bg-light-surface p-3 sm:p-4"}>
-      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-card" : "rounded-[32px] bg-canvas"}`} aria-labelledby="testimonials-heading">
+      <section className={`theme-light relative overflow-hidden py-16 lg:py-24 ${flat ? "bg-card" : "rounded-section bg-canvas"}`} aria-labelledby="testimonials-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">

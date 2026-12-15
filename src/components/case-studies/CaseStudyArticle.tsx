@@ -481,7 +481,7 @@ export default function CaseStudyArticle({
         {related.length > 0 && (
           <div className="bg-light-surface p-3 sm:p-4">
             <section
-              className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-14 lg:py-16"
+              className="theme-light relative overflow-hidden rounded-section bg-canvas py-14 lg:py-16"
               aria-labelledby="related-heading"
             >
               <div className="mx-auto max-w-7xl px-6 lg:px-10">
