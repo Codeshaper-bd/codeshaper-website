@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { ServicesIcon, WorkIcon, BlogIcon, MenuIcon } from "./TabIcons";
+import { ServicesIcon, WorkIcon, ContactIcon, MenuIcon } from "./TabIcons";
 
 type TabIcon = (p: { on?: boolean }) => React.ReactNode;
 import MarkSvg from "@/components/brand/MarkSvg";
@@ -17,10 +17,10 @@ const AI = process.env.NEXT_PUBLIC_AI_PROTOTYPE === "1" && (process.env.NODE_ENV
  * floating frosted-glass pill (Apple style: translucent, blurred, saturated), inset from the screen edges, icon over label, the
  * active tab's icon in a soft light pill. In the middle a round "Ask AI"
  * button (the animated AI orb in a glass ring) rises a little above the bar.
- * Two tabs each side (Services, Work | Blog, Menu). Clear of the home
+ * Two tabs each side (Services, Work | Contact, Menu). Clear of the home
  * indicator via env(safe-area-inset-bottom).
  *
- * Work and Blog are routes; Services and Menu open the bottom sheet
+ * Work and Contact are routes; Services and Menu open the bottom sheet
  * (MobileMenu). The active tab is the open sheet if any, otherwise the
  * current route. Presses scale down slightly, like a native tab bar.
  *
@@ -39,7 +39,7 @@ const LEFT: Tab[] = [
   { id: "work", label: "Work", icon: WorkIcon, href: "/case-studies", match: (p) => p.startsWith("/case-studies") },
 ];
 const RIGHT: Tab[] = [
-  { id: "blog", label: "Blog", icon: BlogIcon, href: "/blog", match: (p) => p.startsWith("/blog") },
+  { id: "contact", label: "Contact", icon: ContactIcon, href: "/contact", match: (p) => p.startsWith("/contact") },
   { id: "menu", label: "Menu", icon: MenuIcon, sheet: "menu" },
 ];
 
@@ -112,7 +112,7 @@ export default function MobileTabBar({ active, onOpen }: { active: Sheet; onOpen
 
   return (
     <nav aria-label="Primary" className="theme-light fixed inset-x-0 bottom-0 z-50 px-3 pb-[calc(10px+env(safe-area-inset-bottom))] font-urbanist lg:hidden">
-      <div className="liquid-glass relative mx-auto max-w-[520px] rounded-[26px]">
+      <div className="liquid-glass relative mx-auto max-w-[520px] rounded-[20px]">
         <ul className="relative z-[1] flex h-[60px] items-stretch px-1">
           {LEFT.map(renderTab)}
           <li className="relative flex w-[72px] shrink-0 flex-col items-center justify-end pb-[7px]">

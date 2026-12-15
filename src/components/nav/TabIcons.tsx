@@ -67,3 +67,13 @@ export function MenuIcon({ on }: P) {
     </Svg>
   );
 }
+
+export function ContactIcon({ on }: P) {
+  return (
+    <Svg on={on}>
+      <path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.2a.5.5 0 0 1-.8-.4V17h-.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5Z" style={tone} />
+      <path d="M4.5 5h15A1.5 1.5 0 0 1 21 6.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.2 3.2a.5.5 0 0 1-.8-.4V17h-.5A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5Z" />
+      <path d="M8 10h8M8 13h5" />
+    </Svg>
+  );
+}
