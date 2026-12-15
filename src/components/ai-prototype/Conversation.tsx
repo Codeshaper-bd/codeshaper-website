@@ -7,6 +7,7 @@ import MarkSvg from "@/components/brand/MarkSvg";
 import { BRIEF_LABELS } from "@/lib/ai/contract";
 import { splitQuestion, visibleWhileStreaming, plainText } from "@/lib/ai/present";
 import Card, { type CardActions } from "./Cards";
+import { modelItem, serviceItem, studyItem } from "./catalog";
 import { BODY, CHIP, GHOST, ICON, META, PRIMARY, TITLE } from "./ui";
 import { BookingCard, ContactCard } from "./ActionCards";
 import type { Actions } from "./useActions";
@@ -140,6 +141,20 @@ export function holders(messages: Consultation["messages"]) {
 }
 export type Holders = ReturnType<typeof holders>;
 
+/** A source the same reply already shows as a card is not repeated underneath as a chip. */
+export function chipSources(reply: Reply) {
+  const shown = new Set<string>();
+  for (const c of cardsOf(reply)) {
+    if (c.type !== "services" && c.type !== "case_studies" && c.type !== "engagement_models") continue;
+    const find = c.type === "services" ? serviceItem : c.type === "case_studies" ? studyItem : modelItem;
+    for (const slug of c.slugs) {
+      const item = find(slug);
+      if (item) shown.add(item.href);
+    }
+  }
+  return (reply.response?.sources ?? []).filter((s) => !shown.has(s.path));
+}
+
 /** The cards an answer carries. Used by the text conversation and, for the latest answer, by voice. */
 export function Steps({ reply, cards, actions, held }: { reply: Reply; cards: CardActions; actions: Actions; held: Holders }) {
   const components = cardsOf(reply).filter((c) => c.type !== "project_brief" || reply.id === held.brief);
@@ -257,6 +272,7 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
   const suggestions = latest && !chat.busy ? offered.filter((a) => a.type === "suggest_reply") : [];
   // a button a card already offers is not offered twice
   const buttons = carries ? [] : offered.filter((a) => a.type === "book_consultation" || a.type === "open_contact");
+  const sources = done ? chipSources(reply) : [];
 
   return (
     <AssistantTurn working={reply.state === "thinking" || reply.state === "streaming"} label={reply.response?.team ? "CodeShaper team" : undefined}>
@@ -314,11 +330,11 @@ function Answer({ reply, latest, chat, cards, actions, held, onSend, voice }: Tu
           <Linkified text={question} />
         </p>
       )}
-      {done && !!reply.response?.sources.length && (
+      {done && sources.length > 0 && (
         <div className="mt-3">
           <p className="mb-1.5 font-urbanist text-[10.5px] font-semibold uppercase tracking-[0.14em] text-content-muted">From the website</p>
           <div className="flex flex-wrap gap-1.5">
-            {reply.response.sources.map((s) => (
+            {sources.map((s) => (
               <a
                 key={s.path}
                 href={s.path}
