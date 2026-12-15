@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { industryBannerPhoto } from "@/lib/industryPhotos";
 import { join } from "node:path";
-import Image from "next/image";
+import { getImageProps } from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/system/Breadcrumbs";
@@ -79,7 +79,18 @@ export default function IndustryHero({
             <style>{MASK_CSS}</style>
             {/* on phones the photo sits under the words, so faces are not cropped away */}
             <div className="absolute inset-x-0 bottom-0 h-[350px] lg:top-0 lg:h-auto">
-              <Image src={photo} alt="" fill priority sizes="100vw" className="object-cover" style={{ objectPosition: FOCUS[slug] ?? "65% 30%" }} />
+              {/* a <picture> whose only source is for 640px+: phones (no photo there) never download it */}
+              <picture>
+                <source media="(min-width: 640px)" srcSet={getImageProps({ src: photo, alt: "", fill: true, sizes: "100vw" }).props.srcSet} sizes="100vw" />
+                <img
+                  src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
+                  alt=""
+                  fetchPriority="high"
+                  decoding="async"
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: FOCUS[slug] ?? "65% 30%" }}
+                />
+              </picture>
             </div>
             <div className="absolute inset-0 bg-[#8f80f0]/15 mix-blend-multiply" />
             <div className="industry-mask absolute inset-0 isolate">

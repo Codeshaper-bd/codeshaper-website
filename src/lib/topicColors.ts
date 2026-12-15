@@ -9,7 +9,7 @@ import blog from "@/content/blog.json";
  */
 const PALETTE = [
   "#4f46e5", // indigo
-  "#b45309", // amber
+  "#a14608", // amber (a touch darker than #b45309: 4.5:1 text contrast on its tint)
   "#047857", // emerald
   "#be185d", // pink
   "#0369a1", // sky
@@ -20,7 +20,7 @@ const PALETTE = [
 
 const PINNED: Record<string, string> = {
   "ai-agents-automation": "#4f46e5",
-  "product-strategy": "#b45309",
+  "product-strategy": "#a14608",
   commerce: "#047857",
   "ux-ui": "#be185d",
   "web-engineering": "#0369a1",

@@ -24,7 +24,12 @@ const AiEntry =
  * shell without re-copying it. Footer stays a quiet zone: simple
  * fade-in, no cursor effects, same as it always was on the homepage.
  */
-export default function SiteShell({ children }: { children: ReactNode }) {
+/**
+ * `footer={false}` leaves out the newsletter and footer. Only the 404 page
+ * does this: Next.js sends the 404 page's data inside every page, so its
+ * footer cost about 44 KB on each page load (owner's choice, 15 Dec 2026).
+ */
+export default function SiteShell({ children, footer = true }: { children: ReactNode; footer?: boolean }) {
   return (
     <SmoothScroll>
       <AnimPause />
@@ -34,12 +39,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         {AiEntry ? <AiEntry /> : null}
       </main>
       {/* newsletter + footer are far below: hydrated on approach (LazyHydrate); the footer's gradient rises out of the newsletter */}
-      <LazyHydrate>
-        <Newsletter />
-        <Reveal distance={0}>
-          <Footer />
-        </Reveal>
-      </LazyHydrate>
+      {footer && (
+        <LazyHydrate>
+          <Newsletter />
+          <Reveal distance={0}>
+            <Footer />
+          </Reveal>
+        </LazyHydrate>
+      )}
       {/* every "Book a call" opens the booking window (CMS › Settings › Contact › Booking calendar) */}
       <BookingProvider calLink={SITE.contact?.booking} founders={bothFounders()} minutes={CALL_MINUTES} channels={contactChannels()} />
       {/* analytics and ad tags behind the cookie notice (CMS › Settings › Analytics and tracking). Here, not in the root

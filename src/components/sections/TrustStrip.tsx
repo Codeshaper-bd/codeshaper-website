@@ -130,7 +130,7 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
     <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-1 pl-2.5 pr-3 max-sm:[zoom:0.85] sm:h-[50px] sm:py-2 sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 dark:opacity-55 dark:invert transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100 dark:hover:invert-0">
       {img ? (
         nw ? (
-        <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((LOGO_HEIGHT * nw) / 128), height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
+        <Image src={img} alt="" width={Math.round((LOGO_HEIGHT * nw) / 128)} height={LOGO_HEIGHT} style={{ width: Math.round((LOGO_HEIGHT * nw) / 128), height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       ) : (
         <Image src={img} alt="" width={(w ?? 32) * 2} height={LOGO_HEIGHT * 2} style={{ width: w, height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
       )

@@ -342,7 +342,9 @@ function SplitCta({ title, description, secondary, image, bleed }: { title: stri
             </div>
           </div>
             <div className={`relative min-h-[300px] p-3 sm:min-h-[380px] lg:min-h-0 ${bleed ? "lg:static lg:p-0" : "lg:px-0 lg:py-10"}`}>
-            <div className={`relative h-full min-h-[inherit] overflow-hidden rounded-[24px] ${bleed ? "lg:absolute lg:inset-y-3 lg:right-3 lg:left-[calc((100%_-_min(100%,80rem))/2_+_2.5rem_+_(min(100%,80rem)_-_5rem)*0.5122)] lg:h-auto lg:min-h-0" : ""}`}>
+            {/* left edge = (100% − m)/2 + 2.5rem + (m − 5rem)·0.5122 with m = min(100%,80rem), written
+                simplified: the long form sends lightningcss into endless recursion and crashes `next build` */}
+            <div className={`relative h-full min-h-[inherit] overflow-hidden rounded-[24px] ${bleed ? "lg:absolute lg:inset-y-3 lg:right-3 lg:left-[calc(50%_+_min(100%,80rem)*0.0122_-_0.061rem)] lg:h-auto lg:min-h-0" : ""}`}>
               <Image src={image} alt="" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
               <span aria-hidden className="absolute inset-0 bg-[linear-gradient(to_top,rgba(11,15,25,0.35),transparent_45%)]" />
               <dl className="absolute bottom-4 left-4 right-4 flex flex-wrap gap-x-8 gap-y-3 rounded-2xl border border-white/60 bg-white/85 px-5 py-4 backdrop-blur-md sm:right-auto">

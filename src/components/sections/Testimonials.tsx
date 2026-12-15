@@ -665,6 +665,7 @@ export default function Testimonials({ copy, flat }: { copy?: CopyOf<"testimonia
                 <li
                   key={`${r.photo ?? r.name}-${i}`}
                   aria-hidden={copy || undefined}
+                  inert={copy || undefined}
                   ref={copy ? (li) => li?.querySelectorAll<HTMLElement>("a, button").forEach((x) => (x.tabIndex = -1)) : undefined}
                   className="relative h-[420px] w-full shrink-0 snap-start sm:h-[480px] sm:w-[290px] lg:h-[540px] lg:w-[340px]"
                 >

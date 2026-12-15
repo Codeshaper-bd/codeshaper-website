@@ -792,19 +792,21 @@ form[data-show-errors="true"] :invalid {
 
 /* AI-Driven Development phase icons: a slow pulsing ring behind each icon,
    tinted per-card via --pulse-color — a quiet "actively working" cue. */
+/* scale + opacity only, so the GPU animates it without repainting (performance, 15 Dec 2026) */
 @keyframes ai-pulse-ring {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color) 32%, transparent); }
-  50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--pulse-color) 10%, transparent); }
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.4); opacity: 0; }
 }
-.ai-pulse {
-  animation: ai-pulse-ring 2.6s ease-in-out infinite;
-}
+.ai-pulse,
 .ai-pulse-lg {
-  animation: ai-pulse-ring-lg 2.6s ease-in-out infinite;
+  background: color-mix(in srgb, var(--pulse-color) 24%, transparent);
+  will-change: transform, opacity;
+  animation: ai-pulse-ring 2.6s ease-out infinite;
 }
+.ai-pulse-lg { animation-name: ai-pulse-ring-lg; }
 @keyframes ai-pulse-ring-lg {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--pulse-color) 22%, transparent); }
-  50% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--pulse-color) 8%, transparent); }
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.5); opacity: 0; }
 }
 
 /* AI + Human diagram: a slow rotating gradient ring behind the core node —
@@ -2013,13 +2015,14 @@ a.svc-card--glass:hover .mega-icon-tile {
 /* ── AI button: the mobile tab bar's Ask AI (owner, 15 Dec 2026). The
    CodeShaper mark on an indigo disc inside a turning gradient ring with a
    soft glow (MobileTabBar.tsx). */
-@property --ai-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .ai-orb { isolation: isolate; overflow: visible; background: transparent; }
 .ai-orb__ring, .ai-orb__glow {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from var(--ai-angle), #8b5cf6, #22d3ee, #6366f1, #ec4899, #a78bfa, #8b5cf6);
+  background: conic-gradient(#8b5cf6, #22d3ee, #6366f1, #ec4899, #a78bfa, #8b5cf6);
+  /* turned with transform, not a gradient angle: the GPU spins it, no repaint each frame */
+  will-change: transform;
   animation: ai-orb-turn 4s linear infinite;
 }
 .ai-orb__glow { z-index: -1; inset: -3px; filter: blur(9px); opacity: 0.55; animation: ai-orb-turn 4s linear infinite, ai-orb-pulse 3s ease-in-out infinite; }
@@ -2036,8 +2039,8 @@ a.svc-card--glass:hover .mega-icon-tile {
 .ai-orb[data-open] .ai-orb__ring, .ai-orb[data-open] .ai-orb__glow { animation-duration: 1.6s; }
 .ai-orb > svg { position: relative; }
 
-@keyframes ai-orb-turn { to { --ai-angle: 360deg; } }
-@keyframes ai-orb-pulse { 0%, 100% { opacity: 0.4; transform: scale(0.96); } 50% { opacity: 0.75; transform: scale(1.06); } }
+@keyframes ai-orb-turn { to { transform: rotate(360deg); } }
+@keyframes ai-orb-pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.75; } }
 
 @media (prefers-reduced-motion: reduce) {
   .ai-orb__ring, .ai-orb__glow { animation: none; }
