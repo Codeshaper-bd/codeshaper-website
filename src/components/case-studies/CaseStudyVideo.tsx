@@ -111,15 +111,21 @@ export default function CaseStudyVideo({
           className="h-full w-full object-contain"
         />
       ) : (
+        <>
+        {/* the poster as a lazy image under the video, not the video's poster
+            attribute: that one downloads at page load even far down the page
+            (phone LCP, performance audit 15 Dec 2026). An unplayed video is
+            transparent, so the image shows until the film's frames cover it. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={poster} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
         <video
           ref={videoRef}
-          poster={poster}
           muted
           loop
           playsInline
           preload="none"
           aria-label={`${project} project film`}
-          className="h-full w-full object-contain"
+          className="relative h-full w-full object-contain"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => {
@@ -127,6 +133,7 @@ export default function CaseStudyVideo({
             setPlaying(false);
           }}
         />
+        </>
       )}
       {!failed && (
         <button
