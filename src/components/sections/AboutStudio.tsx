@@ -435,7 +435,7 @@ export default function AboutStudio({ copy }: { copy?: CopyOf<"aboutStudio"> }) 
               <div className="mt-7">
                 <Link
                   href="/company/about"
-                  className="inline-flex items-center gap-2 rounded-full bg-aurora-violet px-7 py-3.5 font-urbanist text-sm font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
+                  className="inline-flex items-center gap-2 rounded-full bg-aurora-violet px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-white dark:text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-aurora-violet-dark"
                 >
                   About CodeShaper
                   <ArrowRight size={15} strokeWidth={1.75} />

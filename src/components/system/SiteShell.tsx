@@ -46,7 +46,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           layout: a client component beside the root layout's children broke hydration in production builds. */}
       <Tracking />
       {/* room for the fixed mobile tab bar (MobileTabBar) below the footer */}
-      <div aria-hidden className="h-[calc(64px+env(safe-area-inset-bottom))] bg-light-surface lg:hidden" />
+      <div aria-hidden className="h-[calc(76px+env(safe-area-inset-bottom))] bg-light-surface lg:hidden" />
     </SmoothScroll>
   );
 }

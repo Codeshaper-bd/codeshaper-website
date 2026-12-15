@@ -528,8 +528,11 @@ const ART: Record<ProblemArtName, () => React.ReactNode> = {
 export default function ProblemArt({ name }: { name: ProblemArtName }) {
   const Art = ART[name];
   return (
-    <div aria-hidden className="flex min-h-[180px] flex-1 flex-col justify-center overflow-hidden rounded-xl bg-light-surface px-4 font-urbanist">
-      <Art />
+    <div aria-hidden className="flex min-h-[180px] flex-1 flex-col justify-center overflow-hidden rounded-xl bg-light-surface px-4 font-urbanist max-sm:min-h-[150px] max-sm:px-3">
+      {/* phones: the drawing shrinks to fit the narrower slider card */}
+      <div className="max-sm:[zoom:0.82]">
+        <Art />
+      </div>
     </div>
   );
 }

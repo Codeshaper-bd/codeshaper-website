@@ -143,13 +143,13 @@ export default function CaseStudyArticle({
                         ? ` · ${story.market}`
                         : ""}
                     </p>
-                    <h1 className="mt-3 font-urbanist text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+                    <h1 className="mt-3 font-urbanist text-[24px] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
                       {story.headline}
                     </h1>
-                    <div className="mt-8 flex flex-wrap items-center gap-3">
+                    <div className="mt-8 flex flex-wrap items-center gap-3 max-sm:mt-6 max-sm:grid max-sm:grid-cols-[repeat(auto-fit,minmax(0,1fr))] max-sm:items-stretch max-sm:gap-2 max-sm:[&_svg]:hidden">
                       <Link
                         href="/contact"
-                        className="inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-urbanist text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
+                        className="inline-flex items-center gap-2 rounded-full bg-ink px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-canvas transition-transform duration-300 hover:scale-[1.02]"
                       >
                         Book a Call
                         <ArrowRight size={15} strokeWidth={1.75} />
@@ -159,7 +159,7 @@ export default function CaseStudyArticle({
                           href={story.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                          className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
                         >
                           Visit live site
                           <ExternalLink size={14} strokeWidth={1.75} aria-hidden />
@@ -167,7 +167,7 @@ export default function CaseStudyArticle({
                       ) : (
                         <Link
                           href="/case-studies"
-                          className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-7 py-3.5 font-urbanist text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
+                          className="inline-flex items-center gap-2 rounded-full border border-hairline-light px-3 py-2.5 font-urbanist text-[12.5px] max-sm:justify-center max-sm:text-center max-sm:leading-tight sm:px-7 sm:py-3.5 sm:text-sm font-semibold text-ink-dim transition-colors hover:border-ink-faint hover:text-ink"
                         >
                           View Similar Stories
                         </Link>

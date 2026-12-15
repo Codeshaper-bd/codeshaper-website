@@ -7,6 +7,7 @@ import { SectionDescription, SectionEyebrow, SectionTitle } from "@/components/s
 import PostCard from "@/components/blog/PostCard";
 import BlogFinalCta from "@/components/blog/BlogFinalCta";
 import type { BlogPost } from "@/lib/blog";
+import FirstSentence from "@/components/system/FirstSentence";
 
 /** Articles in one category or with one tag: the shared page hero, then the same cards as the blog index. */
 export default function PostList({ eyebrow, title, description, posts }: { eyebrow: string; title: string; description?: string; posts: BlogPost[] }) {
@@ -22,7 +23,7 @@ export default function PostList({ eyebrow, title, description, posts }: { eyebr
               </div>
               <SectionEyebrow className="w-fit">{eyebrow}</SectionEyebrow>
               <SectionTitle as="h1" size="lg">{title}</SectionTitle>
-              {description && <SectionDescription className="mt-5 max-w-2xl">{description}</SectionDescription>}
+              {description && <SectionDescription className="mt-5 max-w-2xl"><FirstSentence>{description}</FirstSentence></SectionDescription>}
               <p className="mt-6 font-urbanist text-[13px] font-medium text-ink-dim">
                 {posts.length} {posts.length === 1 ? "article" : "articles"}
               </p>

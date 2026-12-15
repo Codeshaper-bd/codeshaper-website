@@ -5,6 +5,7 @@ import Breadcrumbs, { type Crumb } from "./Breadcrumbs";
 import { SectionEyebrow, SectionTitle, SectionDescription } from "./SectionHeading";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
 import DotField from "@/components/sections/human-ai-flow/DotField";
+import FirstSentence from "@/components/system/FirstSentence";
 
 export type RelatedLink = { title: string; description: string; href: string; icon: string };
 
@@ -56,7 +57,7 @@ export default function DetailPage({
           <SectionTitle as="h1" size="lg">
             {title}
           </SectionTitle>
-          <SectionDescription className="mt-5">{intro}</SectionDescription>
+          <SectionDescription className="mt-5"><FirstSentence>{intro}</FirstSentence></SectionDescription>
 
           {facts && facts.length > 0 && (
             <ul className="mt-8 flex flex-wrap gap-2.5">
@@ -73,7 +74,7 @@ export default function DetailPage({
 
           <Link
             href="/contact"
-            className="mt-10 inline-flex items-center gap-2 rounded-full bg-fg px-6 py-3 font-urbanist text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover"
+            className="mt-8 inline-flex items-center gap-2 rounded-full bg-fg px-4 py-2.5 font-urbanist text-[13px] sm:mt-10 sm:px-6 sm:py-3 sm:text-sm font-semibold text-on-fg transition-colors hover:bg-fg-hover"
           >
             {ctaLabel}
             <ArrowRight size={15} strokeWidth={1.75} />

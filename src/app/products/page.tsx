@@ -14,6 +14,7 @@ import HeroVisual from "@/components/products/HeroVisual";
 import HeroDeck from "@/components/products/HeroDeck";
 import { PRODUCTS, brandLineup, soldLabel } from "@/lib/products";
 import HeroBackdrop from "@/components/system/HeroBackdrop";
+import FirstSentence from "@/components/system/FirstSentence";
 
 export const metadata: Metadata = mainMeta("products", { title: "Products", description: "Software products built and run by CodeShaper.", alternates: { canonical: "/products" } });
 
@@ -59,9 +60,9 @@ export default function ProductsPage() {
               <div className="flex"><Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Products" }]} /></div>
               <SectionEyebrow className="mt-5 w-fit">Our brands</SectionEyebrow>
               <SectionTitle as="h1" size="lg">Software we build and run ourselves.</SectionTitle>
-              <SectionDescription className="mt-5 max-w-2xl">Not only client work. These are our own products, designed, built and supported by the CodeShaper team.</SectionDescription>
+              <SectionDescription className="mt-5 max-w-2xl"><FirstSentence>Not only client work. These are our own products, designed, built and supported by the CodeShaper team.</FirstSentence></SectionDescription>
               {/* the figures under one hairline, short dividers between them (owner, 13 Dec 2026) */}
-              <dl className="mt-10 grid max-w-3xl grid-cols-3 border-t border-fg/10 pt-7">
+              <dl className="mt-10 grid max-w-3xl grid-cols-3 border-t border-fg/10 pt-7 max-sm:hidden">
                   {PROOF.map((s) => (
                     <div key={s.label} className="flex flex-col-reverse justify-end border-fg/10 px-4 first:pl-0 sm:px-7 [&:not(:first-child)]:border-l">
                       <dt className="mt-2.5 font-urbanist text-[13px] leading-snug text-ink-dim sm:text-[14px]">{s.label}</dt>

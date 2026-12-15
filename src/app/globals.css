@@ -1756,6 +1756,16 @@ a.svc-card--glass:hover .mega-icon-tile {
    Every inner page opens with the homepage hero's card and background
    (components/system/HeroBackdrop.tsx): flush to the top, white side
    gutters, rounded bottom. `.page-hero` only marks it. */
+/* phones (owner, 15 Dec 2026): less room above the title and under the
+   buttons, a smaller description (first sentence only: FirstSentence.tsx) */
+@media (max-width: 639.98px) {
+  .page-hero { padding-top: 96px; padding-bottom: 32px; }
+  .page-hero h1 + p {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+}
 
 /* Footer builder (owner, 24 Nov 2026): the little character in the footer landscape (FooterLandscape.tsx) */
 .builder-bot { will-change: transform; }
@@ -1999,3 +2009,95 @@ a.svc-card--glass:hover .mega-icon-tile {
 @media (prefers-reduced-motion: reduce) {
   .about-scene * { animation: none !important; }
 }
+
+/* ── AI button: the mobile tab bar's Ask AI (owner, 15 Dec 2026). The
+   CodeShaper mark on an indigo disc inside a turning gradient ring with a
+   soft glow (MobileTabBar.tsx). */
+@property --ai-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.ai-orb { isolation: isolate; overflow: visible; background: transparent; }
+.ai-orb__ring, .ai-orb__glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from var(--ai-angle), #8b5cf6, #22d3ee, #6366f1, #ec4899, #a78bfa, #8b5cf6);
+  animation: ai-orb-turn 4s linear infinite;
+}
+.ai-orb__glow { z-index: -1; inset: -3px; filter: blur(9px); opacity: 0.55; animation: ai-orb-turn 4s linear infinite, ai-orb-pulse 3s ease-in-out infinite; }
+.ai-orb__disc {
+  position: absolute;
+  inset: 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 18%, #5b52f0 0%, #3a2fc0 45%, #1e1873 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), inset 0 -4px 10px rgb(0 0 0 / 0.3);
+}
+.ai-orb__mark { filter: drop-shadow(0 0 6px rgb(167 139 250 / 0.7)); }
+.ai-orb[data-open] .ai-orb__ring, .ai-orb[data-open] .ai-orb__glow { animation-duration: 1.6s; }
+.ai-orb > svg { position: relative; }
+
+@keyframes ai-orb-turn { to { --ai-angle: 360deg; } }
+@keyframes ai-orb-pulse { 0%, 100% { opacity: 0.4; transform: scale(0.96); } 50% { opacity: 0.75; transform: scale(1.06); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-orb__ring, .ai-orb__glow { animation: none; }
+}
+
+/* ── Liquid glass (owner, 15 Dec 2026): Apple-style glass for the mobile tab
+   bar. Very see-through, strong blur and colour lift, a bright specular rim
+   (light from the top-left), a soft inner glow and a floating shadow. */
+.liquid-glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.66), rgb(255 255 255 / 0.48));
+  -webkit-backdrop-filter: blur(26px) saturate(2) brightness(1.08);
+  backdrop-filter: blur(26px) saturate(2) brightness(1.08);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.9),
+    inset 0 -1px 1px rgb(255 255 255 / 0.35),
+    inset 0 0 18px rgb(255 255 255 / 0.25),
+    0 10px 30px -10px rgb(30 25 80 / 0.28),
+    0 2px 8px rgb(30 25 80 / 0.08);
+}
+/* the rim: a 1px edge, bright where the light hits and fading round the sides */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 35%, rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+/* a soft sheen across the top half, like light caught in the glass */
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50% 1px;
+  border-radius: inherit;
+  border-bottom-left-radius: 50% 30%;
+  border-bottom-right-radius: 50% 30%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+/* the active tab: a small lens of the same glass */
+.liquid-glass-pill {
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.95), inset 0 -1px 0 rgb(30 25 80 / 0.06), 0 2px 6px -2px rgb(30 25 80 / 0.18), 0 0 0 0.5px rgb(30 25 80 / 0.08);
+}
+/* the Ask AI orb's ring */
+.liquid-glass-ring {
+  box-shadow:
+    0 0 0 4px rgb(255 255 255 / 0.55),
+    0 0 0 4.5px rgb(30 25 80 / 0.06),
+    0 8px 18px -4px rgb(79 70 229 / 0.5);
+}
+[data-theme="dark"] .liquid-glass {
+  background: linear-gradient(180deg, rgb(40 38 56 / 0.55), rgb(20 19 30 / 0.45));
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.14), inset 0 0 18px rgb(255 255 255 / 0.04), 0 12px 32px -8px rgb(0 0 0 / 0.55);
+}
+[data-theme="dark"] .liquid-glass::before { background: linear-gradient(135deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0.06) 40%, rgb(255 255 255 / 0.02) 60%, rgb(255 255 255 / 0.2)); }
+[data-theme="dark"] .liquid-glass::after { background: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0)); }
+[data-theme="dark"] .liquid-glass-pill { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12); }
+[data-theme="dark"] .liquid-glass-ring { box-shadow: 0 0 0 4px rgb(40 38 56 / 0.7), 0 8px 18px -4px rgb(79 70 229 / 0.5); }

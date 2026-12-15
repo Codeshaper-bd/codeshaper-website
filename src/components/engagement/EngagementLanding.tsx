@@ -18,6 +18,14 @@ import AskAiAbout from "./AskAiAbout";
 import ReviewMarquee from "./ReviewMarquee";
 import type { Faq } from "@/lib/engagementContent";
 
+/* phones: a three-line version of each model's intro (owner, 15 Dec 2026);
+   the full CMS wording shows from 640px */
+const PHONE_INTRO: Record<string, string> = {
+  "/offshore-development-center": "We set up and run your offshore team — hiring, onboarding and delivery — with one accountable lead.",
+  "/hire-dedicated-developers": "A dedicated team of engineers, QA and a delivery lead that works your roadmap, managed by us.",
+  "/staff-augmentation": "Add engineers, designers or QA to your team. They ramp fast and work your way.",
+};
+
 /**
  * An engagement model page in the MVP Sprint page's structure and design
  * (owner, 14 Dec 2026: "follow this page structure"): hero, client logos,
@@ -73,6 +81,7 @@ export default function EngagementLanding({ c }: { c: EngagementLandingContent }
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "Engagement Models", href: "/engagement" }, { label: c.crumb }]}
           title={c.title}
           intro={c.intro}
+          phoneIntro={PHONE_INTRO[c.href]}
           primary={{ label: "Get free consultancy", href: "/contact" }}
           secondary={{ label: "See success stories", href: "/case-studies" }}
           art={c.art}

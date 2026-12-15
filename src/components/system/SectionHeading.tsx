@@ -33,7 +33,9 @@ export const SectionTitle = forwardRef<
   HTMLHeadingElement,
   { children: ReactNode; id?: string; size?: "md" | "lg"; className?: string; as?: "h1" | "h2" }
 >(function SectionTitle({ children, id, size = "md", className = "", as: Tag = "h2" }, ref) {
-  const sizeCls = size === "lg" ? "text-4xl sm:text-5xl" : "text-[28px] sm:text-4xl";
+  // a page's own title (h1, in its hero) is 24px on phones (owner, 15 Dec 2026)
+  const base = Tag === "h1" ? "text-[24px]" : size === "lg" ? "text-4xl" : "text-[28px]";
+  const sizeCls = `${base} ${size === "lg" ? "sm:text-5xl" : "sm:text-4xl"}`;
   return (
     <Tag
       ref={ref}

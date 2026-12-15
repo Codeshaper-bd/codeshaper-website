@@ -127,7 +127,7 @@ const INDUSTRY_TINT: Record<string, keyof typeof TINTS> = {
 function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img, w, nw, wordmark, textmark }: Client) {
   const hasLogo = Boolean(Icon || img);
   return (
-    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-2 pl-2.5 pr-3 sm:h-[50px] sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 dark:opacity-55 dark:invert transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100 dark:hover:invert-0">
+    <li title={`${name} (${industry})`} className="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-2xl py-1 pl-2.5 pr-3 max-sm:[zoom:0.85] sm:h-[50px] sm:py-2 sm:gap-3 sm:pl-3 sm:pr-3.5 opacity-45 brightness-0 dark:opacity-55 dark:invert transition-[filter,opacity] duration-300 hover:opacity-100 hover:brightness-100 dark:hover:invert-0">
       {img ? (
         nw ? (
         <Image src={img} alt="" width={nw} height={128} style={{ width: Math.round((LOGO_HEIGHT * nw) / 128), height: LOGO_HEIGHT }} className="shrink-0 object-contain" />
@@ -154,15 +154,16 @@ function Wordmark({ name, industry, icon: Icon, color, size = 20, nudge = 0, img
 /** `compact`: tighter spacing (industry pages). `bare`: the logos only (industries list). `noCountries`: hides the "Clients in N countries" pill (service pages). `noTitle`: hides the heading. `marquee`: one row sliding slowly (service pages); still rows under reduced motion. */
 export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, marquee }: { copy?: CopyOf<"trustStrip">; compact?: boolean; bare?: boolean; noCountries?: boolean; noTitle?: boolean; marquee?: boolean }) {
   const titled = !bare && !noTitle;
-  // the homepage strip (not compact, bare or already a marquee) slides in three rows on phones
-  const phoneRows = !compact && !bare && !marquee;
+  // every strip that is not already a marquee slides in three rows (opposite directions) on phones;
+  // industry, service and list pages too (owner, 15 Dec 2026)
+  const phoneRows = !marquee;
   const c = homeCopy("trustStrip", copy);
   const countries = COUNTRIES_SERVED;
   return (
     <section
       aria-labelledby={titled ? "clients-heading" : undefined}
       aria-label={titled ? undefined : "Clients"}
-      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-10 lg:py-14" : "py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface pb-10 pt-6 lg:py-24"}`}
+      className={`theme-light relative overflow-clip font-urbanist ${bare ? "bg-light-surface py-5 sm:py-8 lg:py-10" : compact ? `bg-light-surface ${titled ? "py-8 sm:py-10 lg:py-14" : "py-4 sm:py-5 lg:py-6"}` : "bg-gradient-to-b from-card to-light-surface pb-6 pt-6 sm:pb-10 lg:py-24"}`}
     >
       <div className="relative mx-auto max-w-7xl px-7 sm:px-6 lg:px-10">
         {titled && <Reveal>
@@ -193,7 +194,7 @@ export default function TrustStrip({ copy, compact, bare, noCountries, noTitle, 
           )}
           {phoneRows && (
             // homepage on phones/tablets (owner, 15 Dec 2026): three rows sliding in opposite directions, pausing on touch/hover
-            <div aria-hidden className={`-mx-4 space-y-5 sm:-mx-6 lg:hidden motion-reduce:hidden ${titled ? "mt-10" : ""}`}>
+            <div aria-hidden className={`-mx-4 space-y-3.5 sm:-mx-6 sm:space-y-5 lg:hidden motion-reduce:hidden ${titled ? "mt-6 sm:mt-10" : ""}`}>
               {MOBILE_ROWS.map((row, r) => (
                 <div key={r} className="overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_10%,#000_90%,transparent)]">
                   <div className={`marquee-track flex w-max ${r % 2 ? "marquee-reverse" : ""}`} style={{ animationDuration: MOBILE_SPEEDS[r] }}>
