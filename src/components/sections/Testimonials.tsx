@@ -91,8 +91,8 @@ const DUMMY: Review[] = (
   ] as const
 ).map(([file, name, role, company, quote]) => ({ real: false, name, role, company, quote, photo: `${CUTOUTS}${file}.png` }));
 
-/** Real reviews (data/reviews.ts), shown as text cards. */
-const REAL: Review[] = REAL_REVIEWS.map((r) => ({ ...r, photo: undefined }));
+/** Real reviews (data/reviews.ts). A client's own uploaded photo shows; video frames never stand in as faces. */
+const REAL: Review[] = REAL_REVIEWS.map((r) => ({ ...r, photo: r.photo?.startsWith("/") ? r.photo : undefined }));
 
 /** Three portraits, then a real review. */
 const ALL: Review[] = [
