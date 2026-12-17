@@ -195,7 +195,7 @@
   "industry": "Retail & Business Ops",
   "market": "Global",
   "platforms": "Web (Admin + POS)",
-  "image": "https://picsum.photos/seed/acculance-pos/1200/800",
+  "image": "/cms/a55840af591a-acculance-web.webp",
   "accent": "#615fff",
   "deliverables": [
    "Point-of-sale module",
