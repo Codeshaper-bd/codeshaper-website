@@ -40,6 +40,10 @@ const META: Record<string, CaseMeta> = {
     // the product dashboard screenshot (repo asset in /public/media), cropped across the top
     backdrop: { src: "/media/products/acculance.jpg" },
   },
+  fennec: {
+    // the Fennec film poster (repo asset in /public/media, not the CMS), cropped across the top
+    backdrop: { src: "/media/case-studies/fennec-poster.jpg" },
+  },
 };
 
 export const caseMeta = (slug: string): CaseMeta => META[slug] ?? {};

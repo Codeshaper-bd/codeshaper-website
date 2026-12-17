@@ -204,7 +204,7 @@ export default function CaseStudyArticle({
                 </div>
 
                 {/* the proof: who it was for, what it changed, what the client said (each part only when it is real) */}
-                <div className={`mt-10 flex flex-col divide-y divide-hairline-light overflow-hidden rounded-[24px] border border-hairline-light bg-light-raised lg:flex-row lg:divide-x lg:divide-y-0 ${story.testimonial ? "" : "lg:w-fit"}`}>
+                <div className="mt-10 flex flex-col divide-y divide-hairline-light overflow-hidden rounded-[24px] border border-hairline-light bg-light-raised lg:flex-row lg:divide-x lg:divide-y-0">
                   <div className="px-6 py-5 lg:min-w-[190px]">
                     <p className="font-urbanist text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
                       {OWN_PRODUCTS.has(story.slug) ? "Our product" : "Client"}
@@ -219,7 +219,7 @@ export default function CaseStudyArticle({
                     ) : null}
                   </div>
                   {figures.map((s) => (
-                    <div key={s.label} className="px-6 py-5 lg:min-w-[160px]">
+                    <div key={s.label} className={`px-6 py-5 lg:min-w-[160px] ${story.testimonial ? "" : "lg:flex-1"}`}>
                       <p className="font-urbanist text-[22px] font-bold leading-none tracking-[-0.02em] text-ink">
                         {s.value}
                       </p>
