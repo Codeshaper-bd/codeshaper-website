@@ -13,6 +13,10 @@
 # production
 /build
 
+# generated CMS content (synced by scripts/sync-content.mjs; the CMS database is the source of truth)
+/src/content/
+/public/cms/
+
 # misc
 .DS_Store
 *.pem
