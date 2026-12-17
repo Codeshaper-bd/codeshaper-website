@@ -3,57 +3,50 @@
   {
    "slug": "ai-agents-automation",
    "name": "AI Agents & Automation",
-   "focus": "Reliable AI automation that executes real business tasks inside the systems clients already use.",
    "flagship": true,
    "icon": "sparkles",
    "descriptorSlugs": [
-    "ai-consulting",
     "ai-agent-development",
     "ai-workflow-automation",
     "ai-chatbot-development",
     "voice-ai-agents",
+    "ai-consulting",
     "intelligent-document-processing"
    ],
-   "metaTitle": "AI Agents & Automation Services | CodeShaper",
-   "metaDescription": "AI agents and automation services that execute real business tasks inside your existing systems, with human approvals, logging, testing and monitoring."
+   "metaTitle": "AI Agents & Automation | CodeShaper"
   },
   {
    "slug": "ai-software-development",
    "name": "AI & Software Development",
-   "focus": "AI-powered SaaS products, MVPs and business applications built to scale.",
-   "icon": "code-2",
+   "icon": "sparkles",
    "descriptorSlugs": [
     "saas-development",
     "mvp-development",
     "generative-ai-development",
     "web-application-development",
-    "mobile-app-development",
-    "qa-test-automation"
+    "enterprise-applications",
+    "mobile-app-development"
    ],
-   "metaTitle": "AI & Software Development Services | CodeShaper",
-   "metaDescription": "AI and software development services for SaaS products, MVPs, web, mobile and enterprise applications, built production-ready and designed to scale."
+   "metaTitle": "AI & Software Development | CodeShaper"
   },
   {
    "slug": "ai-integration-infrastructure",
    "name": "AI Integration & Infrastructure",
-   "focus": "Connecting AI to existing systems and data, and running it securely and reliably in production.",
-   "icon": "network",
+   "icon": "sparkles",
    "descriptorSlugs": [
     "ai-integration",
     "rag-development",
     "mcp-server-development",
     "data-engineering",
-    "private-llm",
-    "llmops"
+    "legacy-modernization",
+    "private-llm"
    ],
-   "metaTitle": "AI Integration & Infrastructure Services | CodeShaper",
-   "metaDescription": "AI integration and infrastructure services: connect AI to your systems and data, deploy private LLMs, and run AI securely with LLMOps and monitoring."
+   "metaTitle": "AI Integration & Infrastructure | CodeShaper"
   },
   {
    "slug": "ui-ux-product-design",
    "name": "UI/UX & Product Design",
-   "focus": "Intuitive, accessible product experiences, including interfaces for AI products.",
-   "icon": "pen-tool",
+   "icon": "sparkles",
    "descriptorSlugs": [
     "ui-ux-design",
     "product-discovery",
@@ -61,190 +54,183 @@
     "design-systems",
     "ux-research"
    ],
-   "metaTitle": "UI/UX & Product Design Services | CodeShaper",
-   "metaDescription": "UI/UX and product design services for web, mobile and AI products: research, discovery, design systems and accessible interfaces users understand."
+   "metaTitle": "UI/UX & Product Design | CodeShaper"
   },
   {
    "slug": "websites-commerce",
    "name": "Websites & Commerce",
-   "focus": "Websites and stores that get found in Google and AI search, and convert.",
-   "icon": "globe",
-   "subgroups": [
-    "Websites & Growth",
-    "Commerce Development"
-   ],
+   "icon": "sparkles",
    "descriptorSlugs": [
     "website-development",
     "wordpress-development",
+    "webflow-framer-development",
     "seo-aeo",
-    "shopify-development",
-    "woocommerce-development",
-    "headless-commerce"
+    "cro",
+    "website-maintenance"
    ],
-   "metaTitle": "Websites & Commerce Services | CodeShaper",
-   "metaDescription": "Website and eCommerce development services: WordPress, Webflow, Shopify and WooCommerce builds optimized for Google and AI search, and built to convert."
+   "metaTitle": "Websites & Commerce | CodeShaper"
   }
  ],
  "services": [
   {
-   "menuLabel": "AI Strategy & Consulting",
-   "title": "AI Strategy & Consulting Services",
-   "slug": "ai-consulting",
-   "groupSlug": "ai-agents-automation",
-   "summary": "We map where AI will actually save time or money in your operations, then turn it into a scoped, costed roadmap your team can build on.",
-   "metaTitle": "AI Strategy & Consulting Services | CodeShaper",
-   "metaDescription": "AI strategy and consulting services that identify high-value use cases, check data readiness and deliver a practical roadmap to production-ready AI.",
-   "icon": "brain"
-  },
-  {
-   "menuLabel": "Custom AI Agents",
+   "menuLabel": "Custom AI Agent Development",
    "title": "Custom AI Agent Development",
    "slug": "ai-agent-development",
    "groupSlug": "ai-agents-automation",
    "summary": "Custom AI agents that complete real tasks inside your CRM, helpdesk and internal tools, with human approval steps, logging and testing built in.",
    "metaTitle": "Custom AI Agent Development | CodeShaper",
-   "metaDescription": "Custom AI agent development for real business tasks: agents that work inside your existing tools, with human approvals, audit logs, testing and monitoring.",
-   "icon": "bot"
+   "metaDescription": "Custom AI agents that complete real tasks inside your CRM, helpdesk and internal tools, with human approval steps, logging and testing built in.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "AI Workflow Automation",
+   "menuLabel": "AI Workflow & Business Process Automation",
    "title": "AI Workflow & Business Process Automation",
    "slug": "ai-workflow-automation",
    "groupSlug": "ai-agents-automation",
    "summary": "We automate repetitive, multi-step business processes with AI, connecting the tools you already use and keeping a person in the loop where it matters.",
    "metaTitle": "AI Workflow & Business Process Automation | CodeShaper",
-   "metaDescription": "AI workflow and business process automation that connects your existing tools, removes manual steps and keeps human approval where decisions matter.",
-   "icon": "workflow"
+   "metaDescription": "We automate repetitive, multi-step business processes with AI, connecting the tools you already use and keeping a person in the loop where it matters.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "AI Chatbots & Assistants",
+   "menuLabel": "AI Chatbot & Virtual Assistant Development",
    "title": "AI Chatbot & Virtual Assistant Development",
    "slug": "ai-chatbot-development",
    "groupSlug": "ai-agents-automation",
    "summary": "Chatbots and virtual assistants grounded in your own content and systems, with a clear handoff to a person when a question needs one.",
    "metaTitle": "AI Chatbot & Virtual Assistant Development | CodeShaper",
-   "metaDescription": "AI chatbot and virtual assistant development for support, sales and internal teams, grounded in your data and integrated with your tools, with human handoff.",
-   "icon": "message-square"
+   "metaDescription": "Chatbots and virtual assistants grounded in your own content and systems, with a clear handoff to a person when a question needs one.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Voice AI Agents",
+   "menuLabel": "Voice AI Agent Development",
    "title": "Voice AI Agent Development",
    "slug": "voice-ai-agents",
    "groupSlug": "ai-agents-automation",
    "summary": "Voice AI agents that answer calls, book appointments and qualify leads, integrated with your phone system and CRM and monitored in production.",
    "metaTitle": "Voice AI Agent Development | CodeShaper",
-   "metaDescription": "Voice AI agent development for inbound and outbound calls: booking, qualification and support agents integrated with your phone system, CRM and calendar.",
-   "icon": "mic"
+   "metaDescription": "Voice AI agents that answer calls, book appointments and qualify leads, integrated with your phone system and CRM and monitored in production.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Document Processing",
+   "menuLabel": "AI Strategy & Consulting Services",
+   "title": "AI Strategy & Consulting Services",
+   "slug": "ai-consulting",
+   "groupSlug": "ai-agents-automation",
+   "summary": "We map where AI will actually save time or money in your operations, then turn it into a scoped, costed roadmap your team can build on.",
+   "metaTitle": "AI Strategy & Consulting Services | CodeShaper",
+   "metaDescription": "We map where AI will actually save time or money in your operations, then turn it into a scoped, costed roadmap your team can build on.",
+   "icon": "sparkles"
+  },
+  {
+   "menuLabel": "Intelligent Document Processing & Automation",
    "title": "Intelligent Document Processing & Automation",
    "slug": "intelligent-document-processing",
    "groupSlug": "ai-agents-automation",
    "summary": "We extract, classify and validate data from invoices, forms and contracts, routing exceptions to your team for review before anything is posted.",
    "metaTitle": "Intelligent Document Processing & Automation | CodeShaper",
-   "metaDescription": "Intelligent document processing that extracts and validates data from invoices, forms and contracts, with human review of exceptions and full audit logs.",
-   "icon": "file-text"
+   "metaDescription": "We extract, classify and validate data from invoices, forms and contracts, routing exceptions to your team for review before anything is posted.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "SaaS Development",
+   "menuLabel": "SaaS Application Development",
    "title": "SaaS Application Development",
    "slug": "saas-development",
    "groupSlug": "ai-software-development",
    "summary": "Multi-tenant SaaS products with billing, roles, analytics and AI features, engineered to scale from your first customers to thousands.",
    "metaTitle": "SaaS Application Development | CodeShaper",
-   "metaDescription": "SaaS application development from architecture to launch: multi-tenant platforms with billing, roles, analytics and AI features, built to scale reliably.",
-   "icon": "layers"
+   "metaDescription": "Multi-tenant SaaS products with billing, roles, analytics and AI features, engineered to scale from your first customers to thousands.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "MVP Development",
+   "menuLabel": "MVP Development Services",
    "title": "MVP Development Services",
    "slug": "mvp-development",
    "groupSlug": "ai-software-development",
    "summary": "A focused first version of your product, scoped to test your riskiest assumptions and built on a codebase you can keep growing.",
    "metaTitle": "MVP Development Services | CodeShaper",
-   "metaDescription": "MVP development services that turn your idea into a launchable product in weeks, scoped around real user value and built on a codebase ready to scale.",
-   "icon": "zap"
+   "metaDescription": "A focused first version of your product, scoped to test your riskiest assumptions and built on a codebase you can keep growing.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Generative AI Apps",
+   "menuLabel": "Generative AI Application Development",
    "title": "Generative AI Application Development",
    "slug": "generative-ai-development",
    "groupSlug": "ai-software-development",
    "summary": "Applications built on large language models, from copilots to search and content tools, with evaluation, guardrails and cost controls from day one.",
    "metaTitle": "Generative AI Application Development | CodeShaper",
-   "metaDescription": "Generative AI application development: LLM-powered copilots, search and content tools with evaluation, guardrails and cost controls built in from day one.",
-   "icon": "wand-2"
+   "metaDescription": "Applications built on large language models, from copilots to search and content tools, with evaluation, guardrails and cost controls from day one.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Custom Web Apps",
+   "menuLabel": "Custom Web Application Development",
    "title": "Custom Web Application Development",
    "slug": "web-application-development",
    "groupSlug": "ai-software-development",
    "summary": "Custom web applications, from dashboards to portals and internal tools, built on a modern, maintainable stack and tested before every release.",
    "metaTitle": "Custom Web Application Development | CodeShaper",
-   "metaDescription": "Custom web application development for dashboards, customer portals and internal tools, built on a modern stack with automated testing and clean handover.",
-   "icon": "monitor"
+   "metaDescription": "Custom web applications, from dashboards to portals and internal tools, built on a modern, maintainable stack and tested before every release.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Enterprise Apps & Portals",
+   "menuLabel": "Enterprise Applications & Business Portals",
    "title": "Enterprise Applications & Business Portals",
    "slug": "enterprise-applications",
    "groupSlug": "ai-software-development",
    "summary": "Business portals and enterprise applications shaped around how your teams work, with role-based access, integrations and audit trails.",
    "metaTitle": "Enterprise Applications & Business Portals | CodeShaper",
-   "metaDescription": "Enterprise application and business portal development with role-based access, integrations with your ERP and CRM, audit trails and secure deployment.",
-   "icon": "building-2"
+   "metaDescription": "Business portals and enterprise applications shaped around how your teams work, with role-based access, integrations and audit trails.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Mobile App Development",
+   "menuLabel": "Mobile Application Development",
    "title": "Mobile Application Development",
    "slug": "mobile-app-development",
    "groupSlug": "ai-software-development",
    "summary": "Native and cross-platform iOS and Android apps, built for performance and shipped through App Store and Google Play review.",
    "metaTitle": "Mobile Application Development | CodeShaper",
-   "metaDescription": "Mobile application development for iOS and Android, native or cross-platform, from UX to App Store release, with analytics, testing and ongoing support.",
-   "icon": "smartphone"
+   "metaDescription": "Native and cross-platform iOS and Android apps, built for performance and shipped through App Store and Google Play review.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "QA & Test Automation",
+   "menuLabel": "QA & Test Automation Services",
    "title": "QA & Test Automation Services",
    "slug": "qa-test-automation",
    "groupSlug": "ai-software-development",
    "summary": "Automated and manual testing across web, mobile and APIs, so every release is verified before it reaches your users.",
    "metaTitle": "QA & Test Automation Services | CodeShaper",
-   "metaDescription": "QA and test automation services covering web, mobile and APIs: automated regression suites, CI integration and manual testing for confident releases.",
-   "icon": "flask-conical"
+   "metaDescription": "Automated and manual testing across web, mobile and APIs, so every release is verified before it reaches your users.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "AI Integration",
+   "menuLabel": "Enterprise AI & Business Systems Integration",
    "title": "Enterprise AI & Business Systems Integration",
    "slug": "ai-integration",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "We connect AI models to your ERP, CRM, data warehouse and internal systems, with secure access controls and reliable APIs between them.",
    "metaTitle": "Enterprise AI & Business Systems Integration | CodeShaper",
-   "metaDescription": "Enterprise AI integration services that connect LLMs to your ERP, CRM and internal business systems through secure APIs, with access controls and monitoring.",
-   "icon": "plug"
+   "metaDescription": "We connect AI models to your ERP, CRM, data warehouse and internal systems, with secure access controls and reliable APIs between them.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "RAG & Knowledge Bases",
+   "menuLabel": "RAG & Enterprise Knowledge Systems",
    "title": "RAG & Enterprise Knowledge Systems",
    "slug": "rag-development",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Retrieval-augmented generation systems that answer from your own documents and data, with sources cited and accuracy measured.",
    "metaTitle": "RAG & Enterprise Knowledge Systems | CodeShaper",
-   "metaDescription": "RAG development and enterprise knowledge systems that answer from your own documents and data, with cited sources, access controls and measured accuracy.",
-   "icon": "book-open"
+   "metaDescription": "Retrieval-augmented generation systems that answer from your own documents and data, with sources cited and accuracy measured.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "MCP Server Development",
+   "menuLabel": "MCP Server & Tool Development",
    "title": "MCP Server & Tool Development",
    "slug": "mcp-server-development",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Model Context Protocol servers and tools that give AI assistants safe, permissioned access to your systems and data.",
    "metaTitle": "MCP Server & Tool Development | CodeShaper",
-   "metaDescription": "MCP server and tool development that gives AI assistants and agents secure, permissioned access to your internal systems, APIs and business data sources.",
-   "icon": "server"
+   "metaDescription": "Model Context Protocol servers and tools that give AI assistants safe, permissioned access to your systems and data.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Data Engineering & AI Readiness",
@@ -253,28 +239,28 @@
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Data pipelines, warehouses and clean, well-governed datasets that make your business ready for analytics and AI.",
    "metaTitle": "Data Engineering & AI Readiness | CodeShaper",
-   "metaDescription": "Data engineering and AI readiness services: pipelines, warehouses and data quality work that make your business data reliable enough for analytics and AI.",
-   "icon": "database"
+   "metaDescription": "Data pipelines, warehouses and clean, well-governed datasets that make your business ready for analytics and AI.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Legacy Modernization",
+   "menuLabel": "Legacy Software Modernization",
    "title": "Legacy Software Modernization",
    "slug": "legacy-modernization",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "We move legacy applications to a modern, supportable stack incrementally, keeping production data intact and downtime to a minimum.",
    "metaTitle": "Legacy Software Modernization | CodeShaper",
-   "metaDescription": "Legacy software modernization that migrates outdated applications to a modern, maintainable stack incrementally, with data intact and minimal downtime.",
-   "icon": "refresh-cw"
+   "metaDescription": "We move legacy applications to a modern, supportable stack incrementally, keeping production data intact and downtime to a minimum.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Private & On-Prem AI",
+   "menuLabel": "Private AI & On-Premises LLM Deployment",
    "title": "Private AI & On-Premises LLM Deployment",
    "slug": "private-llm",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Large language models deployed in your own cloud or data center, so sensitive data never leaves your control.",
    "metaTitle": "Private AI & On-Premises LLM Deployment | CodeShaper",
-   "metaDescription": "Private AI and on-premises LLM deployment in your own cloud or data center, keeping sensitive data under your control on secure, monitored infrastructure.",
-   "icon": "lock"
+   "metaDescription": "Large language models deployed in your own cloud or data center, so sensitive data never leaves your control.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Cloud, DevOps & Platform Engineering",
@@ -283,18 +269,18 @@
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Cloud infrastructure, CI/CD pipelines and platform engineering that make deployments repeatable, secure and observable.",
    "metaTitle": "Cloud, DevOps & Platform Engineering | CodeShaper",
-   "metaDescription": "Cloud, DevOps and platform engineering services: infrastructure as code, CI/CD pipelines, containers and monitoring for secure, repeatable deployments.",
-   "icon": "cloud"
+   "metaDescription": "Cloud infrastructure, CI/CD pipelines and platform engineering that make deployments repeatable, secure and observable.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "LLMOps & AI Observability",
+   "menuLabel": "LLMOps, AI Evaluation & Observability",
    "title": "LLMOps, AI Evaluation & Observability",
    "slug": "llmops",
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Evaluation suites, tracing, cost tracking and monitoring that keep AI systems accurate and reliable after launch.",
    "metaTitle": "LLMOps, AI Evaluation & Observability | CodeShaper",
-   "metaDescription": "LLMOps, AI evaluation and observability services: test suites, tracing, cost tracking and monitoring that keep production AI systems accurate and reliable.",
-   "icon": "activity"
+   "metaDescription": "Evaluation suites, tracing, cost tracking and monitoring that keep AI systems accurate and reliable after launch.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "AI Security & Governance",
@@ -303,8 +289,8 @@
    "groupSlug": "ai-integration-infrastructure",
    "summary": "Access controls, data protection, red-teaming and governance policies that let you run AI safely and meet compliance requirements.",
    "metaTitle": "AI Security & Governance | CodeShaper",
-   "metaDescription": "AI security and governance services: access controls, prompt-injection testing, data protection and usage policies so you can run AI safely and compliantly.",
-   "icon": "shield"
+   "metaDescription": "Access controls, data protection, red-teaming and governance policies that let you run AI safely and meet compliance requirements.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "UI/UX Design",
@@ -313,8 +299,8 @@
    "groupSlug": "ui-ux-product-design",
    "summary": "User flows, high-fidelity screens and clickable prototypes, designed to be accessible and tested with real users before development.",
    "metaTitle": "UI/UX Design Services | CodeShaper",
-   "metaDescription": "UI/UX design services for web and mobile products: user flows, high-fidelity interfaces and clickable prototypes, accessible and tested with real users.",
-   "icon": "layout-dashboard"
+   "metaDescription": "User flows, high-fidelity screens and clickable prototypes, designed to be accessible and tested with real users before development.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Product Discovery & Strategy",
@@ -323,170 +309,158 @@
    "groupSlug": "ui-ux-product-design",
    "summary": "A focused discovery phase that turns an idea into a validated scope, roadmap and success metrics before you commit to a build.",
    "metaTitle": "Product Discovery & Strategy | CodeShaper",
-   "metaDescription": "Product discovery and strategy services that turn ideas into validated scope, a prioritized roadmap and clear success metrics before development starts.",
-   "icon": "compass"
+   "metaDescription": "A focused discovery phase that turns an idea into a validated scope, roadmap and success metrics before you commit to a build.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "AI & Conversational UX",
+   "menuLabel": "AI & Conversational UX Design",
    "title": "AI & Conversational UX Design",
    "slug": "ai-ux-design",
    "groupSlug": "ui-ux-product-design",
    "summary": "Interfaces for chat, copilots and agent workflows that show users what the AI is doing and keep them in control.",
    "metaTitle": "AI & Conversational UX Design | CodeShaper",
-   "metaDescription": "AI and conversational UX design for chatbots, copilots and agent workflows, with interfaces that build trust, explain AI actions and keep users in control.",
-   "icon": "message-circle"
+   "metaDescription": "Interfaces for chat, copilots and agent workflows that show users what the AI is doing and keep them in control.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Design Systems",
+   "menuLabel": "Design System Development",
    "title": "Design System Development",
    "slug": "design-systems",
    "groupSlug": "ui-ux-product-design",
    "summary": "Documented libraries of components, tokens and patterns that keep design and engineering consistent as your product grows.",
    "metaTitle": "Design System Development | CodeShaper",
-   "metaDescription": "Design system development: reusable components, design tokens and documentation that keep your product consistent and speed up design and engineering.",
-   "icon": "component"
+   "metaDescription": "Documented libraries of components, tokens and patterns that keep design and engineering consistent as your product grows.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "UX Research & Testing",
+   "menuLabel": "UX Research & Usability Testing",
    "title": "UX Research & Usability Testing",
    "slug": "ux-research",
    "groupSlug": "ui-ux-product-design",
    "summary": "Interviews, usability tests and analytics reviews that show where users struggle and what to fix first.",
    "metaTitle": "UX Research & Usability Testing | CodeShaper",
-   "metaDescription": "UX research and usability testing services: user interviews, moderated tests and analytics reviews that reveal where users struggle and what to fix first.",
-   "icon": "users"
+   "metaDescription": "Interviews, usability tests and analytics reviews that show where users struggle and what to fix first.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Website Design & Development",
    "title": "Website Design & Development",
    "slug": "website-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Fast, accessible business websites built for search from day one, with a CMS your team can update without developers.",
    "metaTitle": "Website Design & Development | CodeShaper",
-   "metaDescription": "Website design and development for fast, accessible, SEO-ready business websites with a CMS your team can manage, built to rank and convert visitors.",
-   "icon": "globe"
+   "metaDescription": "Fast, accessible business websites built for search from day one, with a CMS your team can update without developers.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "WordPress Development",
+   "menuLabel": "WordPress Development Services",
    "title": "WordPress Development Services",
    "slug": "wordpress-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Custom WordPress themes, plugins and builds that stay fast, secure and easy for your team to edit.",
    "metaTitle": "WordPress Development Services | CodeShaper",
-   "metaDescription": "WordPress development services: custom themes, plugins and performance-tuned builds that are secure, fast and easy for your marketing team to manage.",
-   "icon": "layout-template"
+   "metaDescription": "Custom WordPress themes, plugins and builds that stay fast, secure and easy for your team to edit.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Webflow & Framer Development",
    "title": "Webflow & Framer Development",
    "slug": "webflow-framer-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Polished Webflow and Framer sites your marketing team can update and launch new pages on independently.",
    "metaTitle": "Webflow & Framer Development | CodeShaper",
-   "metaDescription": "Webflow and Framer development for polished, high-performance marketing sites your team can edit independently, with CMS setup, SEO and integrations.",
-   "icon": "brush"
+   "metaDescription": "Polished Webflow and Framer sites your marketing team can update and launch new pages on independently.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "SEO & AI Search Optimization",
+   "menuLabel": "SEO & AI Search Optimization (AEO)",
    "title": "SEO & AI Search Optimization (AEO)",
    "slug": "seo-aeo",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Technical SEO, content structure and schema markup that help your site rank in Google and get cited by AI search assistants.",
    "metaTitle": "SEO & AI Search Optimization (AEO) | CodeShaper",
-   "metaDescription": "SEO and AI search optimization (AEO) services: technical SEO, structured data and content strategy so you rank in Google and get cited in AI answers.",
-   "icon": "search"
+   "metaDescription": "Technical SEO, content structure and schema markup that help your site rank in Google and get cited by AI search assistants.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Conversion Rate Optimization",
+   "menuLabel": "Conversion Rate Optimization (CRO)",
    "title": "Conversion Rate Optimization (CRO)",
    "slug": "cro",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Funnel audits, A/B tests and data-backed changes that lift sign-ups, leads and checkout conversion.",
    "metaTitle": "Conversion Rate Optimization (CRO) | CodeShaper",
-   "metaDescription": "Conversion rate optimization (CRO) services: funnel audits, A/B testing and data-backed UX changes that increase sign-ups, leads and checkout conversion.",
-   "icon": "trending-up"
+   "metaDescription": "Funnel audits, A/B tests and data-backed changes that lift sign-ups, leads and checkout conversion.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Website Maintenance",
    "title": "Website Maintenance & Support",
    "slug": "website-maintenance",
    "groupSlug": "websites-commerce",
-   "subgroup": "Websites & Growth",
    "summary": "Updates, backups, uptime monitoring and fixes after launch, so your site stays fast, secure and current.",
    "metaTitle": "Website Maintenance & Support | CodeShaper",
-   "metaDescription": "Website maintenance and support services: updates, security patches, backups, uptime monitoring and fixes that keep your website fast, secure and current.",
-   "icon": "life-buoy"
+   "metaDescription": "Updates, backups, uptime monitoring and fixes after launch, so your site stays fast, secure and current.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Shopify Development",
+   "menuLabel": "Shopify Development Services",
    "title": "Shopify Development Services",
    "slug": "shopify-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "Custom Shopify themes, apps and integrations for stores that have outgrown off-the-shelf templates.",
    "metaTitle": "Shopify Development Services | CodeShaper",
-   "metaDescription": "Shopify development services: custom themes, private apps, Shopify Plus builds and integrations for stores that need more than an off-the-shelf template.",
-   "icon": "shopping-bag"
+   "metaDescription": "Custom Shopify themes, apps and integrations for stores that have outgrown off-the-shelf templates.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "WooCommerce Development",
    "title": "WooCommerce Development",
    "slug": "woocommerce-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "WooCommerce stores tuned for performance and scale, with the flexibility of WordPress and none of the plugin bloat.",
    "metaTitle": "WooCommerce Development | CodeShaper",
-   "metaDescription": "WooCommerce development for fast, scalable WordPress stores: custom themes, plugins, payment and shipping integrations, and performance optimization.",
-   "icon": "shopping-cart"
+   "metaDescription": "WooCommerce stores tuned for performance and scale, with the flexibility of WordPress and none of the plugin bloat.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "Headless Commerce",
+   "menuLabel": "Headless Commerce Development",
    "title": "Headless Commerce Development",
    "slug": "headless-commerce",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "Fast custom storefronts connected to Shopify, BigCommerce or commercetools, so you keep your commerce back end and gain front-end freedom.",
    "metaTitle": "Headless Commerce Development | CodeShaper",
-   "metaDescription": "Headless commerce development: fast custom storefronts on Next.js connected to Shopify, BigCommerce or commercetools, built for speed and flexibility.",
-   "icon": "package"
+   "metaDescription": "Fast custom storefronts connected to Shopify, BigCommerce or commercetools, so you keep your commerce back end and gain front-end freedom.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Marketplace Development",
    "title": "Marketplace Development",
    "slug": "marketplace-development",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "Multi-vendor marketplaces with vendor onboarding, split payments and moderation, built to handle real transaction volume.",
    "metaTitle": "Marketplace Development | CodeShaper",
-   "metaDescription": "Marketplace development for multi-vendor platforms: vendor onboarding, split payments, search, reviews and moderation, built to scale with transactions.",
-   "icon": "store"
+   "metaDescription": "Multi-vendor marketplaces with vendor onboarding, split payments and moderation, built to handle real transaction volume.",
+   "icon": "sparkles"
   },
   {
    "menuLabel": "Agentic Commerce Readiness",
    "title": "Agentic Commerce Readiness",
    "slug": "agentic-commerce",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "We prepare your catalog, product feeds and checkout so AI shopping agents and assistants can find, compare and buy your products.",
    "metaTitle": "Agentic Commerce Readiness | CodeShaper",
-   "metaDescription": "Agentic commerce readiness: structured product data, feeds and checkout integrations so AI shopping agents and assistants can discover and buy your products.",
-   "icon": "cpu"
+   "metaDescription": "We prepare your catalog, product feeds and checkout so AI shopping agents and assistants can find, compare and buy your products.",
+   "icon": "sparkles"
   },
   {
-   "menuLabel": "eCommerce Migration",
+   "menuLabel": "eCommerce Migration & Integration",
    "title": "eCommerce Migration & Integration",
    "slug": "ecommerce-migration",
    "groupSlug": "websites-commerce",
-   "subgroup": "Commerce Development",
    "summary": "Platform migrations and ERP, PIM and payment integrations that move your store without losing data, SEO rankings or sales.",
    "metaTitle": "eCommerce Migration & Integration | CodeShaper",
-   "metaDescription": "eCommerce migration and integration services: move to Shopify or WooCommerce and connect your ERP, PIM and payments without losing data, SEO or sales.",
-   "icon": "route"
+   "metaDescription": "Platform migrations and ERP, PIM and payment integrations that move your store without losing data, SEO rankings or sales.",
+   "icon": "sparkles"
   }
  ],
  "models": [
@@ -494,46 +468,36 @@
    "label": "MVP Sprint",
    "title": "MVP Sprint",
    "href": "/engagement/mvp-sprint",
-   "icon": "zap",
-   "desc": "Idea → product in 6–10 weeks",
-   "longDescription": "A focused 6–10 week sprint to take a validated idea to a working, launchable product — scoped tightly enough to actually ship on time.",
-   "metaDescription": "A focused 6–10 week sprint to take a validated idea to a working, launchable product — scoped tightly enough to actually ship on time."
+   "icon": "handshake",
+   "desc": "Idea → product in 6–10 weeks"
   },
   {
    "label": "End-to-End Delivery",
    "title": "End-to-End Delivery",
    "href": "/engagement/end-to-end-delivery",
-   "icon": "layers",
-   "desc": "Full-cycle product ownership",
-   "longDescription": "We own the full delivery cycle — design, engineering, QA, and launch — so you get one accountable team instead of coordinating several vendors.",
-   "metaDescription": "We own the full delivery cycle — design, engineering, QA, and launch — so you get one accountable team instead of coordinating several vendors."
+   "icon": "handshake",
+   "desc": "Full-cycle product ownership"
   },
   {
-   "label": "Dedicated Development Team",
+   "label": "Hire Dedicated Developers",
    "title": "Hire Dedicated Developers",
    "href": "/hire-dedicated-developers",
-   "icon": "users",
-   "desc": "Embedded team, your roadmap",
-   "longDescription": "Hire a dedicated development team that works your roadmap and sprint cadence as an extension of your own product org — engineers, QA, and a delivery lead, managed by us.",
-   "metaDescription": "Hire dedicated developers who work your roadmap as an extension of your team: AI, web and mobile engineers, QA and a delivery lead, managed by CodeShaper."
+   "icon": "handshake",
+   "desc": "Embedded team, your roadmap"
   },
   {
-   "label": "IT Staff Augmentation",
+   "label": "IT Staff Augmentation Services",
    "title": "IT Staff Augmentation Services",
    "href": "/staff-augmentation",
-   "icon": "user-plus",
-   "desc": "Engineers who ramp fast",
-   "longDescription": "Add individual engineers, designers, or QA specialists to your existing team and process. They ramp fast and work your way, without adding management overhead.",
-   "metaDescription": "IT staff augmentation services: add vetted AI, software and QA engineers to your existing team in days, working inside your process without hiring overhead."
+   "icon": "handshake",
+   "desc": "Engineers who ramp fast"
   },
   {
-   "label": "Offshore Development Center",
+   "label": "Offshore Development Center Setup",
    "title": "Offshore Development Center Setup",
    "href": "/offshore-development-center",
-   "icon": "globe",
-   "desc": "Your own long-term offshore team",
-   "longDescription": "We set up and run an offshore development center for you — hiring, onboarding, delivery processes, and management — so you scale engineering capacity with working-hour overlap and one accountable lead.",
-   "metaDescription": "Offshore development center setup: we hire, onboard and manage a long-term engineering team for you, with timezone overlap, clear processes and one lead."
+   "icon": "handshake",
+   "desc": "Your own long-term offshore team"
   }
  ]
 }

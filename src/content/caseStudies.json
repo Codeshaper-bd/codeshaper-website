@@ -8,7 +8,7 @@
   "market": "Spain",
   "engagementModel": "End-to-End Delivery",
   "platforms": "Marketing Website + Application Flow",
-  "image": "/cms/973d82f0ff47-essentialist-home-web.webp",
+  "image": "/cms/75b8db192a02-essentialist-home-web.webp",
   "imageAlt": "Homepage built for premium clarity — value proposition within the first scroll",
   "accent": "#d97fc4",
   "timeline": "Nov 2020 → Jan 2021 (~8–10 weeks)",
@@ -102,15 +102,11 @@
   },
   "gallery": [
    {
-    "src": "/cms/973d82f0ff47-essentialist-home-web.webp",
+    "src": "/cms/75b8db192a02-essentialist-home-web.webp",
     "caption": "Homepage built for premium clarity — value proposition within the first scroll"
    },
    {
-    "src": "https://picsum.photos/seed/essentialist-apply/1200/800",
-    "caption": "Application flow optimized for trust and low friction"
-   },
-   {
-    "src": "/cms/55ad9b6d81fb-essentialist-editors-web.webp",
+    "src": "/cms/ecdd029ca451-essentialist-editors-web.webp",
     "caption": "Editors page designed to reinforce credibility"
    }
   ],
@@ -159,43 +155,119 @@
   "slug": "fennec",
   "project": "Fennec",
   "headline": "Unified nightlife operations into one connected web and mobile platform.",
-  "summary": "Fennec brings venues, guests, events, and memberships together in a single connected platform — a web app for operators and a mobile app for guests, built and supported as an ongoing engagement.",
+  "summary": "Fennec brings venues, guests, events, and memberships together in a single connected platform — a web app for operators and a mobile app for guests, built and supported as an ongoing engagement. Today the same platform also runs the follow-up under each venue’s own brand: direct reservations, past-guest invitations and loyalty, measured against covers, repeat visits and direct bookings.",
   "industry": "Nightlife & Hospitality",
   "market": "Canada",
   "platforms": "Web + Mobile",
-  "image": "https://picsum.photos/seed/fennec-nightlife/1200/800",
-  "accent": "#8a7bff",
+  "image": "/cms/c66929ca8072-fennec-poster-web.webp",
+  "accent": "#615fff",
+  "timeline": "Mar 2024 → Dec 2026 (~2–3 years)",
+  "liveUrl": "https://www.fennecapp.com",
+  "challenge": [
+   "Venues ran events, guests and memberships across separate tools and inboxes",
+   "Quiet nights were unpredictable — past guests had no easy way to be invited back",
+   "Bookings depended on third-party platforms that charge fees and own the guest relationship",
+   "Guest preferences and occasions lived in staff memory, not in a shared guest database",
+   "Managers could not connect campaigns to covers, repeat visits or revenue"
+  ],
+  "goals": {
+   "business": [
+    "Fill quiet hours with past-guest campaigns, not discounts to strangers",
+    "Own the guest relationship: direct bookings without third-party fees",
+    "See covers, repeat visits and revenue attributable to each campaign"
+   ],
+   "user": [
+    "Book a table or ticket in seconds, under the venue’s own brand",
+    "Be remembered — occasions and preferences noted for the next visit",
+    "Come back easily with invitations tied to upcoming nights"
+   ],
+   "engineering": [
+    "One connected service across web, mobile and messaging",
+    "Segments and guest notes that keep working as teams change",
+    "Azure-hosted services with monitoring and backup, centrally managed data"
+   ]
+  },
   "deliverables": [
-   "Web application for venue and event operations",
-   "Companion mobile app for guests",
-   "Membership and event management workflows",
-   "Ongoing feature development and support"
+   "Operator web app — venues, events, ticketing and tables",
+   "Guest mobile app — discovery, booking and memberships",
+   "Guest database and segments with occasion and preference notes",
+   "Direct reservations on each venue’s branded page",
+   "Past-guest invitations and quiet-period offers",
+   "Loyalty and membership offers with repeat-visit tracking",
+   "Cloud architecture — Next.js API, PostgreSQL and Azure Blob storage on Microsoft Azure",
+   "Measurement — covers, repeat diners and direct bookings per venue"
   ],
   "approach": [
-   "Discovery and scope alignment",
-   "UX/UI design across web and mobile",
-   "Engineering build and QA",
-   "Release, then continuous iteration as an ongoing engagement"
+   "Discovery: mapped a venue’s night — events, tables, guests, staff and stock — into one platform",
+   "Operator web app: venue and event management, table booking, bar and inventory, staff, payroll and scheduling",
+   "Guest mobile app: events, guestlist, live menu, table management and announcements",
+   "Loyalty and follow-up: membership offers, past-guest invitations for quieter nights, guest notes and preferences",
+   "Architecture: Next.js API services over PostgreSQL, file storage on Azure Blob, with API management, load balancing, monitoring and backup on Azure Cloud",
+   "Measurement: covers on target nights, repeat diners within 90 days and direct bookings, reported per venue"
   ],
   "cadence": "Weekly demos · shared board visibility · continuous iteration",
-  "gallery": [
+  "solutions": [
    {
-    "src": "https://picsum.photos/seed/fennec-venues/1200/800",
-    "caption": "Venue operations, in one place"
+    "problem": "Venues, guests, events and memberships in separate tools",
+    "decision": "Built one connected platform — a web app for operators and a mobile app for guests, with events, ticketing and tables, and memberships in one place",
+    "whyItWorked": "Operators run the room in one system guests actually use"
    },
    {
-    "src": "https://picsum.photos/seed/fennec-guests/1200/800",
-    "caption": "Guest-facing mobile experience"
+    "problem": "Quiet nights stayed quiet",
+    "decision": "Consent-aware follow-ups that bring past guests back when the venue needs them most, with offers timed to quieter services",
+    "whyItWorked": "Past guests return on the nights the venue needs them"
+   },
+   {
+    "problem": "Third-party platforms owned bookings and charged fees",
+    "decision": "Direct reservations on the venue’s own branded page — invitations, guest notes and bookings under the venue’s brand",
+    "whyItWorked": "Direct bookings without third-party fees, and the guest relationship stays with the venue"
+   },
+   {
+    "problem": "Guest knowledge lived in staff memory",
+    "decision": "A guest database with segments, notes for occasions and preferences, and service summaries for managers",
+    "whyItWorked": "Every visit starts from what the team already knows about the guest"
+   },
+   {
+    "problem": "No line from campaign to result",
+    "decision": "Measurement built around covers on target nights, repeat diners within 90 days and direct bookings — targets agreed per venue and reported in one place",
+    "whyItWorked": "Less guesswork: each campaign connects to bookings and attributable revenue where tracking is available"
+   }
+  ],
+  "results": {
+   "operational": [
+    "Operators and guests on one platform: events, ticketing, memberships and guest data connected",
+    "Direct reservations under each venue’s brand, without third-party booking fees",
+    "Past-guest campaigns timed to quieter services, tied to offers and occasions",
+    "Campaigns measured against covers, repeat diners and direct bookings"
+   ],
+   "qualitative": [
+    "Trusted by nightlife and hospitality venues across Canada",
+    "Ongoing engagement: venue teams run the room, Fennec runs the follow-up"
+   ]
+  },
+  "gallery": [
+   {
+    "src": "/cms/c66929ca8072-fennec-poster-web.webp",
+    "caption": "Fennec — nightlife operations, connected"
+   },
+   {
+    "src": "/cms/54da70fa2b71-fennec-row2-web.webp",
+    "caption": "Guest mobile app — events, guestlist and table management"
+   },
+   {
+    "src": "/cms/3466676a69bb-fennec-laptop-web.webp",
+    "caption": "Platform architecture — Next.js API services on Azure with PostgreSQL"
    }
   ],
   "services": [
-   "Custom Web Apps",
-   "Mobile App Development",
-   "Product Discovery & Strategy"
+   "SaaS Application Development",
+   "Custom Web Application Development"
   ],
   "tech": [
-   "Web App",
-   "Mobile App"
+   "Next.js",
+   "PostgreSQL",
+   "Microsoft Azure",
+   "Azure Blob Storage"
   ],
   "stats": [
    {
@@ -203,8 +275,12 @@
     "label": "Platforms shipped"
    },
    {
-    "value": "Ongoing",
-    "label": "Engagement"
+    "value": "90 days",
+    "label": "Repeat-visit window"
+   },
+   {
+    "value": "4",
+    "label": "Industries served"
    }
   ]
  },
@@ -212,51 +288,271 @@
   "slug": "acculance",
   "project": "Acculance",
   "headline": "Built a SaaS-ready POS, inventory, and accounting platform for growing businesses.",
-  "summary": "Acculance unifies point-of-sale, inventory, and accounting into one platform, built on Laravel and Vue for businesses that have outgrown spreadsheets and disconnected tools.",
+  "summary": "Acculance unifies point-of-sale, inventory, and accounting into one platform, built on Laravel and Vue for businesses that have outgrown spreadsheets and disconnected tools. It ships twice from one codebase: a self-hosted system for a single business, and a multitenant SaaS edition that hosts many businesses on subscription plans.",
   "industry": "Retail & Business Ops",
   "market": "Global",
   "platforms": "Web (Admin + POS)",
-  "image": "https://picsum.photos/seed/acculance-pos/1200/800",
-  "accent": "#5b9bdb",
+  "image": "/cms/a55840af591a-acculance-web.webp",
+  "accent": "#6d5df6",
+  "timeline": "Oct 2023 → Dec 2026 (~3 years)",
+  "liveUrl": "https://acculance.top",
+  "challenge": [
+   "Small retailers ran the counter, the stockroom and the books in separate tools — or on paper",
+   "Stock sold at the POS never reached inventory or accounts, so nobody trusted the numbers",
+   "Owners could not see sales, dues and expenses for the day without closing by hand",
+   "Software built for one shop could not be resold or hosted for many businesses",
+   "Growing teams shared logins instead of roles, approvals and reports"
+  ],
+  "risk": "A system a shop depends on all day: if stock or accounts drift from what was sold, the counter stops trusting it.",
+  "goals": {
+   "business": [
+    "Replace spreadsheets and disconnected tools with one system",
+    "Sell the platform on subscription, with a private database per tenant",
+    "Give owners a daily view across sales, stock and accounts"
+   ],
+   "user": [
+    "Sell at the counter in seconds, with barcode, tax and receipt handled",
+    "Always know what is in stock, what is owed and what came in today",
+    "Grow from one shop to many branches without changing tools"
+   ],
+   "engineering": [
+    "One Laravel + Vue codebase for self-hosted and SaaS editions",
+    "Roles, backups and reports built in, not bolted on",
+    "Multilingual and custom-domain ready for any market"
+   ]
+  },
   "deliverables": [
-   "Point-of-sale module",
-   "Inventory tracking module",
-   "Accounting module",
-   "SaaS-ready multi-tenant foundation"
+   "Point-of-sale with barcode scanning, discounts, taxes and receipts",
+   "Inventory across warehouses — transfers, adjustments, low-stock alerts",
+   "Purchases, quotations and sales invoicing",
+   "Accounting — accounts, payments, expenses, loans and assets",
+   "Payroll and employee management",
+   "Customer and supplier management",
+   "Multitenant SaaS — subscription plans, custom domains, multilingual",
+   "Role management, reports, database backup and style customizer"
   ],
   "approach": [
-   "Discovery and module scoping",
-   "UX/UI design for POS and back-office flows",
-   "Engineering build across all three modules",
-   "QA, release, and iteration"
+   "Mapped a retailer’s day — purchase, stock, sale, payment, book — into one module list",
+   "POS first: a fast counter screen with barcode scanning, discounts, taxes and printed or emailed receipts",
+   "Core modules: customers, suppliers, employees, expenses, purchases, quotations, sales, loans, assets, payroll and accounting",
+   "SaaS layer: multitenancy, subscription plans, custom domains and multilingual support",
+   "Operations built in: role management, reports and insights, database backup, style customizer",
+   "Two editions from one codebase: self-hosted for one business, hosted SaaS for many tenants"
   ],
   "cadence": "Weekly demos · shared board visibility · release checkpoints",
-  "gallery": [
+  "solutions": [
    {
-    "src": "https://picsum.photos/seed/acculance-dashboard/1200/800",
-    "caption": "Unified dashboard across POS, inventory, and accounting"
+    "problem": "POS, stock and books lived in disconnected tools",
+    "decision": "Built Acculance as one Laravel and Vue system: POS at the counter, inventory and purchases behind it, accounting underneath — a sale updates stock and books together",
+    "whyItWorked": "One dashboard instead of three tools that disagree"
    },
    {
-    "src": "https://picsum.photos/seed/acculance-inventory/1200/800",
-    "caption": "Inventory tracking built for growing catalogs"
+    "problem": "Stock counts drifted from what was sold",
+    "decision": "Purchases automatically increase inventory, with per-warehouse stock, transfers, adjustments and low-stock alerts",
+    "whyItWorked": "The stock number is trusted because every sale and purchase moves it"
+   },
+   {
+    "problem": "Owners had no daily picture of the business",
+    "decision": "A 360° dashboard over sales, purchases, payments, expenses, loans, assets and payroll — quotations become invoices, invoices get paid, and reminders go out by email in one click",
+    "whyItWorked": "Daily numbers without closing the day by hand"
+   },
+   {
+    "problem": "One shop’s software could not serve many businesses",
+    "decision": "Made it SaaS-ready: multitenancy with an individual database per tenant, subscription plans, custom domains and multilingual UI — alongside the self-hosted edition for a single business",
+    "whyItWorked": "The same codebase sells as a product and hosts tenants as a service"
+   },
+   {
+    "problem": "Teams shared logins with no control",
+    "decision": "Role management, employee invites, on-demand database backup and a style customizer so each business runs its own setup",
+    "whyItWorked": "Staff get exactly the access their role needs"
+   }
+  ],
+  "results": {
+   "operational": [
+    "POS, inventory and accounting in one system — a sale updates stock and books together",
+    "400+ copies sold, in self-hosted and SaaS editions",
+    "SaaS tenants each get their own database, subscription plan and domain",
+    "Owners see daily sales, payment and stock numbers from one dashboard"
+   ],
+   "qualitative": [
+    "Built for small businesses first — digitalization without enterprise complexity",
+    "Multilingual, custom-domain ready, so tenants put their own brand on it"
+   ]
+  },
+  "gallery": [
+   {
+    "src": "/cms/a55840af591a-acculance-web.webp",
+    "caption": "Acculance dashboard — POS, inventory and accounting in one system"
+   },
+   {
+    "src": "/cms/f115ed29dda8-acculance-landing-web.webp",
+    "caption": "Acculance SaaS product site with multitenant subscriptions"
    }
   ],
   "services": [
-   "SaaS Development",
-   "Custom Web Apps"
+   "SaaS Application Development",
+   "Custom Web Application Development"
   ],
   "tech": [
    "Laravel",
-   "Vue"
+   "Vue.js"
   ],
   "stats": [
    {
-    "value": "3 Modules",
-    "label": "POS · Inventory · Accounting"
+    "value": "400+",
+    "label": "Copies sold"
    },
    {
-    "value": "Laravel / Vue",
-    "label": "Stack"
+    "value": "11",
+    "label": "Core modules"
+   },
+   {
+    "value": "2",
+    "label": "Editions: self-hosted & SaaS"
+   },
+   {
+    "value": "Laravel + Vue",
+    "label": "SPA stack"
+   }
+  ]
+ },
+ {
+  "slug": "toi-coin",
+  "project": "TOI Coin",
+  "headline": "Built the TOI Community platform where staking, referrals and USDT withdrawals run end to end.",
+  "summary": "TOI Community lets members buy TOIN with USDT, stake it into packages, earn maturity bonuses and referral rewards, and withdraw as USDT — with KYC-gated accounts and an admin panel for wallet operations, approvals and reports.",
+  "industry": "Blockchain & Web3",
+  "platforms": "Member Panel + Admin Panel",
+  "image": "/cms/3ddc236196de-toi-poster-web.webp",
+  "imageAlt": "TOI Coin brand film poster",
+  "accent": "#137960",
+  "timeline": "Jan 2025 → Dec 2026 (~2 years)",
+  "challenge": [
+   "Member balances were static — staked, withdrawn and current balance did not reflect real staking activity",
+   "Withdrawals moved real funds, so identity checks and approvals had to be airtight",
+   "Referral commissions were static numbers in a table, not calculated from actual stakes",
+   "Manual transfers and corrections had no safe admin path with a permanent audit trail",
+   "Weekly challenges and airdrops needed rewards that settle into the same wallet economy"
+  ],
+  "risk": "A community token lives on trust: slow, opaque withdrawals or weak identity checks would stop staking and erode confidence fast.",
+  "goals": {
+   "business": [
+    "Grow the community through a referral structure that pays on retained stakes",
+    "Run wallet operations — credits, corrections, approvals — with a permanent audit trail",
+    "Fund bonuses, airdrops and weekly challenges from one accounted token pool"
+   ],
+   "user": [
+    "Stake in USDT and always see staked, withdrawn and current balance",
+    "Withdraw only after verification, from a specific staking entry",
+    "Earn referral rewards from a real, visible calculation"
+   ],
+   "engineering": [
+    "Admin-tunable maturity cycles without code changes",
+    "Wallet automation and AML screening behind withdrawals",
+    "Reports for members, downlines and commissions in one panel"
+   ]
+  },
+  "deliverables": [
+   "Member panel — staking packages, history and withdrawals",
+   "Staking engine — buy, convert, stake, maturity bonuses",
+   "Referral system — 15-level commissions after first maturity",
+   "KYC — email + phone verification, OTP contact changes, audit history",
+   "USDT withdrawals — per-entry requests, admin approval, payment payout",
+   "Admin panel — wallet management, packages, reports, sub-admins",
+   "Payments — NOWPayments USDT (TRC20/BEP20), QR and manual-proof flows",
+   "Wallet automation — BitHide addresses, balances and AML checks",
+   "TOIN airdrop pool — registration, invite, staking and weekly challenge bonuses"
+  ],
+  "approach": [
+   "Discovery: business-logic workshops turning staking, referral and withdrawal rules into buildable specs",
+   "Member panel: packages, staking history, withdrawal history and live balance totals",
+   "Staking engine: purchase-to-stake conversion, 7-day first maturity, admin-tunable cycles, bonus credited to wallet on withdrawal",
+   "Referral engine: principal-based commission paid once after first maturity, up to 15 levels",
+   "Trust layer: email + phone KYC, OTP-protected contact changes, change limits and audit history",
+   "Admin operations: wallet management, withdrawal approvals, member and downline reports, package management",
+   "Payments and wallets: USDT rails, BitHide addresses, AML checks and balances, airdrop pool accounting for bonuses and weekly challenges"
+  ],
+  "cadence": "Weekly challenge events · admin-reviewed withdrawals · ongoing package tuning",
+  "solutions": [
+   {
+    "problem": "Members could not see their true staking position",
+    "decision": "Built a member panel with staking packages, staking history and withdrawal history tabs, headed by total staked, total withdrawn and current balance",
+    "whyItWorked": "Every number on screen comes from real staking entries"
+   },
+   {
+    "problem": "Withdrawals needed identity and approval controls",
+    "decision": "Gated withdrawals behind email + phone KYC, added fraud-resistant contact-change rules (OTP to the verified alternate contact, re-verification, change limits, full history), and an admin approve/reject queue that pays out through the payment API",
+    "whyItWorked": "Funds move only for verified members, with a human decision on sensitive requests"
+   },
+   {
+    "problem": "Referral rewards were unearned and opaque",
+    "decision": "Calculated commission from staked principal, paid once after the first 7-day maturity — 5% to the direct inviter, 2% at level two, 1% up to fifteen levels",
+    "whyItWorked": "Networks grow on real stakes that stay, not on sign-ups alone"
+   },
+   {
+    "problem": "Manual wallet credits broke package rules",
+    "decision": "Super-admin TOIN add/deduct that automatically maps balances to Starter, Silver, Gold and Platinum package rules, with an Admin ID audit trail and the same transaction visible in the member panel",
+    "whyItWorked": "Corrections behave exactly like normal staking, with a permanent record"
+   },
+   {
+    "problem": "Payouts and wallets needed reliable rails",
+    "decision": "USDT buy, stake and withdraw flows over NOWPayments (TRC20 and BEP20, QR and manual-proof options), with BitHide wallet addresses, balances and AML checks behind withdrawals",
+    "whyItWorked": "Members fund and cash out in USDT while operations keep screening and balances in one place"
+   }
+  ],
+  "results": {
+   "operational": [
+    "Live member panel replaced static balances with real staking, bonus and withdrawal position",
+    "KYC-gated, admin-approved USDT withdrawals from individual staking entries",
+    "Referral commissions calculated from staked principal after first maturity, across 15 levels",
+    "Admin wallet adjustments follow package rules and leave a permanent audit trail"
+   ],
+   "qualitative": [
+    "Weekly challenges and invite milestones keep the community active inside the same wallet economy",
+    "Compliance basics — privacy, terms and disclaimer flows — built into the member journey"
+   ]
+  },
+  "gallery": [
+   {
+    "src": "/cms/3ddc236196de-toi-poster-web.webp",
+    "caption": "TOI Coin brand film — identity in motion"
+   },
+   {
+    "src": "/cms/d8fd17951c4e-toi-frame-a-web.webp",
+    "caption": "Opening sequence of the TOI Coin brand film"
+   },
+   {
+    "src": "/cms/b6b6e78e22c7-toi-frame-b-web.webp",
+    "caption": "TOI Wallet identity from the brand film"
+   }
+  ],
+  "services": [
+   "SaaS Application Development",
+   "Custom Web Application Development",
+   "UI/UX Design"
+  ],
+  "tech": [
+   "USDT",
+   "BitHide",
+   "NOWPayments",
+   "SendGrid"
+  ],
+  "stats": [
+   {
+    "value": "USDT",
+    "label": "TRC20 & BEP20 wallets"
+   },
+   {
+    "value": "7 days",
+    "label": "First maturity"
+   },
+   {
+    "value": "15 levels",
+    "label": "Referral depth"
+   },
+   {
+    "value": "5%",
+    "label": "Direct referral reward"
    }
   ]
  }

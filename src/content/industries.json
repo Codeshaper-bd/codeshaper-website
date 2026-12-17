@@ -2,7 +2,7 @@
  {
   "label": "Artificial Intelligence",
   "href": "/industries/ai",
-  "icon": "brain",
+  "icon": "building-2",
   "desc": "AI products people trust",
   "summary": "AI-native products, copilots, agents, and search over your own data, designed so people understand and trust every answer.",
   "outcome": "Intelligent products, safely shipped",
@@ -12,13 +12,13 @@
    "RAG search"
   ],
   "challenge": "AI pilots that never reach production, and answers users can't check or trust.",
-  "ctaLabel": "Talk about your AI product",
+  "ctaLabel": "Talk about your project",
   "accent": "#7c6cff"
  },
  {
   "label": "Healthcare",
   "href": "/industries/healthcare",
-  "icon": "heart-pulse",
+  "icon": "building-2",
   "desc": "Care that works digitally",
   "summary": "Patient portals, telehealth, appointment booking, clinical dashboards, and secure records, built with privacy and compliance in mind.",
   "outcome": "Better care, less admin",
@@ -28,13 +28,13 @@
    "Scheduling"
   ],
   "challenge": "Patient data scattered across systems, manual booking, and compliance slowing every release.",
-  "ctaLabel": "Talk about your care platform",
-  "accent": "#e0607e"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Crypto & Web3",
   "href": "/industries/crypto",
-  "icon": "bitcoin",
+  "icon": "building-2",
   "desc": "Web3 products people can use",
   "summary": "Wallets, exchanges, token dashboards, on-chain analytics, and onboarding flows that make crypto feel simple and secure.",
   "outcome": "Secure, simple Web3 experiences",
@@ -44,13 +44,13 @@
    "On-chain data"
   ],
   "challenge": "Onboarding that scares new users away, and security that can't be an afterthought.",
-  "ctaLabel": "Talk about your Web3 product",
-  "accent": "#e0a030"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "SaaS",
   "href": "/industries/saas",
-  "icon": "cloud",
+  "icon": "building-2",
   "desc": "Scalable B2B & B2C products",
   "summary": "Dashboards, onboarding, billing, analytics, and product workflows that can scale past the first launch.",
   "outcome": "Retention-ready product systems",
@@ -60,13 +60,13 @@
    "Analytics"
   ],
   "challenge": "Trials that don't convert, onboarding that leaks users, and billing that can't keep up with new plans.",
-  "ctaLabel": "See the SaaS playbook",
-  "accent": "#8a7bff"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "eCommerce & Retail",
   "href": "/industries/ecommerce",
-  "icon": "shopping-cart",
+  "icon": "building-2",
   "desc": "Stores that convert at scale",
   "summary": "Headless storefronts, Shopify/WooCommerce builds, checkout flows, subscriptions, and owner-ready CMS operations.",
   "outcome": "Fast storefronts and cleaner ops",
@@ -76,13 +76,13 @@
    "CMS"
   ],
   "challenge": "Slow storefronts, cart abandonment, and a CMS the marketing team is afraid to touch.",
-  "ctaLabel": "Talk about your storefront",
-  "accent": "#5b9bdb"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "FinTech",
   "href": "/industries/fintech",
-  "icon": "credit-card",
+  "icon": "building-2",
   "desc": "Finance built to move fast",
   "summary": "Secure workflows, data-heavy dashboards, onboarding journeys, reporting, and integration-ready platforms.",
   "outcome": "Trusted product and data flows",
@@ -92,8 +92,8 @@
    "Security"
   ],
   "challenge": "Compliance requirements that slow every release, and dashboards users don't trust.",
-  "ctaLabel": "Talk about your platform",
-  "accent": "#3fae82"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Real Estate",
@@ -108,13 +108,13 @@
    "Portal"
   ],
   "challenge": "Listings that go stale, leads that fall through the cracks between portal and CRM.",
-  "ctaLabel": "Talk about your portal",
-  "accent": "#d99a4e"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Logistics",
   "href": "/industries/logistics",
-  "icon": "truck",
+  "icon": "building-2",
   "desc": "Ops that move without friction",
   "summary": "Tracking dashboards, dispatch tools, approval flows, route visibility, reporting, and AI-assisted operations.",
   "outcome": "Operational visibility in motion",
@@ -124,13 +124,13 @@
    "Reports"
   ],
   "challenge": "Dispatch decisions made from spreadsheets, with no live visibility once a job leaves the yard.",
-  "ctaLabel": "Talk about your operations",
-  "accent": "#db5a89"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Travel & Hospitality",
   "href": "/industries/travel",
-  "icon": "plane",
+  "icon": "building-2",
   "desc": "Experiences that book",
   "summary": "Booking experiences, itinerary flows, vendor integrations, membership journeys, and premium CMS systems.",
   "outcome": "Premium planning experiences",
@@ -140,13 +140,13 @@
    "Membership"
   ],
   "challenge": "Booking flows that lose people at payment, and itineraries that break the moment plans change.",
-  "ctaLabel": "Talk about your booking flow",
-  "accent": "#d97fc4"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "EdTech",
   "href": "/industries/edtech",
-  "icon": "graduation-cap",
+  "icon": "building-2",
   "desc": "Learning products that engage",
   "summary": "Learning platforms, LMS and course products, student and teacher portals, assessments, live classes, and AI tutoring.",
   "outcome": "Learners who stay and finish",
@@ -156,13 +156,13 @@
    "AI tutor"
   ],
   "challenge": "Courses that learners abandon halfway, with no clear view of who is struggling or why.",
-  "ctaLabel": "Talk about your learning product",
-  "accent": "#4ea8b8"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Luxury & Lifestyle",
   "href": "/industries/luxury",
-  "icon": "gem",
+  "icon": "building-2",
   "desc": "Brands built to endure",
   "summary": "Premium brand websites, curated e-commerce, and CRM systems built for high-touch, relationship-driven sales.",
   "outcome": "Brand experiences built to endure",
@@ -172,13 +172,13 @@
    "Content"
   ],
   "challenge": "Brand experiences that feel templated the moment a customer looks closely.",
-  "ctaLabel": "Talk about your brand experience",
-  "accent": "#b08d57"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "RMG & Fashion",
   "href": "/industries/rmg",
-  "icon": "shirt",
+  "icon": "building-2",
   "desc": "Supply chain to storefront",
   "summary": "Production tracking, inventory visibility, approval systems, reporting, and operational dashboards.",
   "outcome": "Cleaner production control",
@@ -188,13 +188,13 @@
    "Dashboards"
   ],
   "challenge": "Production visibility that lives in spreadsheets, with no real-time view from floor to shipment.",
-  "ctaLabel": "Talk about your production systems",
-  "accent": "#6b7fd7"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Restaurant & Food",
   "href": "/industries/restaurant-food",
-  "icon": "utensils",
+  "icon": "building-2",
   "desc": "Hospitality that scales",
   "summary": "Ordering systems, reservation flows, loyalty programs, and multi-location dashboards for hospitality operations.",
   "outcome": "Smoother ordering and operations",
@@ -204,13 +204,13 @@
    "Loyalty"
   ],
   "challenge": "Ordering, reservations, and loyalty systems that don't talk to each other across locations.",
-  "ctaLabel": "Talk about your operations",
-  "accent": "#e0755a"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  },
  {
   "label": "Enterprise",
   "href": "/industries/enterprise",
-  "icon": "network",
+  "icon": "building-2",
   "desc": "Systems that scale across teams",
   "summary": "ERP integrations, internal tools, workflow automation, secure portals, data platforms, and AI copilots for large organisations.",
   "outcome": "Fewer manual handoffs at scale",
@@ -220,7 +220,7 @@
    "AI copilots"
   ],
   "challenge": "Teams working across disconnected systems, with approvals, data and reporting stitched together by hand.",
-  "ctaLabel": "Talk about your enterprise systems",
-  "accent": "#5b6cd6"
+  "ctaLabel": "Talk about your project",
+  "accent": "#7c6cff"
  }
 ]

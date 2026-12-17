@@ -30,7 +30,19 @@ const META: Record<string, CaseMeta> = {
   essentialist: {
     markets: ["US", "EU"],
     // the canal from Essentialist's own homepage (our screenshot), upper part only (buildings and sky): no site text
-    backdrop: { src: "/cms/973d82f0ff47-essentialist-home-web.webp", size: "250% auto", position: "42% 17%" },
+    backdrop: { src: "/cms/75b8db192a02-essentialist-home-web.webp", size: "250% auto", position: "42% 17%" },
+  },
+  "toi-coin": {
+    // the TOI Coin film poster (repo asset in /public/media, not the CMS), cropped across the top
+    backdrop: { src: "/media/case-studies/toi-poster.jpg" },
+  },
+  acculance: {
+    // the product dashboard screenshot (repo asset in /public/media), cropped across the top
+    backdrop: { src: "/media/products/acculance.jpg" },
+  },
+  fennec: {
+    // the Fennec film poster (repo asset in /public/media, not the CMS), cropped across the top
+    backdrop: { src: "/media/case-studies/fennec-poster.jpg" },
   },
 };
 

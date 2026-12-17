@@ -5,10 +5,8 @@
   "stage": "live",
   "tagline": "Sales, inventory and accounting in one system.",
   "summary": "Acculance is a point-of-sale, inventory and accounting system for retailers, wholesalers and distributors. Sell at the counter, track stock across warehouses and keep the books up to date from one dashboard. Run it on your own server, or as SaaS for many businesses at once.",
-  "category": "Business software",
-  "image": "/media/products/acculance.jpg",
+  "image": "/cms/bfcae4a71018-acculance-web.webp",
   "imageAlt": "The Acculance dashboard with sales, purchases, profit and stock at a glance",
-  "accent": "#1d5f9e",
   "platforms": [
    "Web",
    "Self-hosted",
@@ -90,10 +88,8 @@
     "a": "Yes. We can install it, move your existing data in and train your team."
    }
   ],
-  "seo": {
-   "title": "Acculance: POS, Inventory & Accounting Software",
-   "description": "Point-of-sale, inventory and accounting for retailers, wholesalers and distributors. Sell at the counter, track stock across warehouses, keep the books.",
-   "image": "/media/products/acculance.jpg"
+  "links": {
+   "demo": "https://acculance.codeshaper.net"
   }
  },
  {
@@ -102,10 +98,8 @@
   "stage": "live",
   "tagline": "The admin dashboard template teams ship with.",
   "summary": "Dashcode is a premium admin dashboard template built with Tailwind CSS, available in React, Next.js, Vue, Laravel and plain HTML. Ready dashboards, pages and components for analytics, eCommerce, CRM, projects, banking and chat help teams launch internal tools and SaaS products in days instead of months.",
-  "category": "Developer tools",
-  "image": "/media/products/dashcode.jpg",
+  "image": "/cms/ab2af97deed1-dashcode-web.webp",
   "imageAlt": "The Dashcode analytics dashboard with revenue, users and traffic charts",
-  "accent": "#6366f1",
   "platforms": [
    "React",
    "Next.js",
@@ -186,12 +180,7 @@
    }
   ],
   "links": {
-   "site": "https://themeforest.net/item/dashcode-admin-dashboard-template/42600453"
-  },
-  "seo": {
-   "title": "Dashcode: Tailwind CSS Admin Dashboard Template",
-   "description": "Premium Tailwind CSS admin dashboard template for React, Next.js, Vue, Laravel and HTML, with ready dashboards for analytics, eCommerce, CRM and more.",
-   "image": "/media/products/dashcode.jpg"
+   "demo": "https://dashcode.codeshaper.tech"
   }
  },
  {
@@ -200,10 +189,8 @@
   "stage": "soon",
   "tagline": "Run your online store from one place.",
   "summary": "Banizo brings orders, products, customers and payments together for growing retailers, so you can sell online and in store without juggling separate tools.",
-  "category": "Business software",
-  "image": "/media/products/banizo.png",
+  "image": "/cms/5e65e7a75a02-banizo-web.webp",
   "imageAlt": "The Banizo store dashboard with orders, revenue and best sellers",
-  "accent": "#f59e0b",
   "platforms": [
    "Web"
   ],
@@ -227,10 +214,71 @@
   "pricing": {
    "mode": "demo"
   },
-  "seo": {
-   "title": "Banizo: Retail Platform for Online & In-Store",
-   "description": "Banizo brings orders, products, customers and payments together for growing retailers, so you can sell online and in store without juggling tools.",
-   "image": "/media/products/banizo.png"
+  "links": {
+   "demo": "https://banizo.com"
+  }
+ },
+ {
+  "slug": "viteerp",
+  "title": "ViteERP",
+  "stage": "live",
+  "tagline": "Cloud ERP that automates your business processes.",
+  "summary": "Cloud ERP that automates your business processes.",
+  "image": "/cms/ea10f71eb64a-viteerp-web.webp",
+  "imageAlt": "ViteERP screen",
+  "logo": "/media/products/marks/viteerp.png",
+  "pricing": {
+   "mode": "demo"
+  },
+  "links": {
+   "demo": "http://viteerp.com"
+  }
+ },
+ {
+  "slug": "clientbees",
+  "title": "ClientBees",
+  "stage": "live",
+  "tagline": "Client portal infrastructure for agencies.",
+  "summary": "Client portal infrastructure for agencies.",
+  "image": "/cms/2993e32dbb12-clientbees-web.webp",
+  "imageAlt": "ClientBees screen",
+  "pricing": {
+   "mode": "demo"
+  },
+  "links": {
+   "demo": "https://clientbees.com"
+  }
+ },
+ {
+  "slug": "dashtail",
+  "title": "Dashtail",
+  "stage": "live",
+  "tagline": "Tailwind, React and Next.js admin dashboard template.",
+  "summary": "Tailwind, React and Next.js admin dashboard template.",
+  "image": "/cms/5deaa2378d14-dashtail-web.webp",
+  "imageAlt": "Dashtail screen",
+  "logo": "/media/products/marks/dashtail.png",
+  "pricing": {
+   "mode": "demo"
+  },
+  "links": {
+   "demo": "https://dash-tail.vercel.app/en"
+  }
+ },
+ {
+  "slug": "cs-size-chart",
+  "title": "CS Size Chart",
+  "stage": "live",
+  "tagline": "AI-driven size recommendations for WordPress stores.",
+  "summary": "AI-driven size recommendations for WordPress stores.",
+  "image": "/cms/215bfb7844e1-cs-size-chart-web.webp",
+  "imageAlt": "CS Size Chart screen",
+  "logo": "/media/products/marks/cs-size-chart.png",
+  "pricing": {
+   "mode": "demo"
+  },
+  "links": {
+   "demo": "https://wordpress.org/plugins/cs-size-chart"
   }
  }
 ]
