@@ -425,7 +425,8 @@
   },
   "acculance": {
    "html": "<p>Acculance unifies point-of-sale, inventory, and accounting into one platform, built on Laravel and Vue for businesses that have outgrown spreadsheets and disconnected tools.</p>"
-  }
+  },
+  "toi-coin": {}
  },
  "industryPage": {
   "phases": [

@@ -222,5 +222,144 @@
     "label": "Stack"
    }
   ]
+ },
+ {
+  "slug": "toi-coin",
+  "project": "TOI Coin",
+  "headline": "Built the TOI Community platform where staking, referrals and USDT withdrawals run end to end.",
+  "summary": "TOI Community lets members buy TOIN with USDT, stake it into packages, earn maturity bonuses and referral rewards, and withdraw as USDT — with KYC-gated accounts and an admin panel for wallet operations, approvals and reports.",
+  "industry": "Blockchain & Web3",
+  "platforms": "Member Panel + Admin Panel",
+  "image": "/cms/3ddc236196de-toi-poster-web.webp",
+  "imageAlt": "TOI Coin brand film poster",
+  "accent": "#137960",
+  "challenge": [
+   "Member balances were static — staked, withdrawn and current balance did not reflect real staking activity",
+   "Withdrawals moved real funds, so identity checks and approvals had to be airtight",
+   "Referral commissions were static numbers in a table, not calculated from actual stakes",
+   "Manual transfers and corrections had no safe admin path with a permanent audit trail",
+   "Weekly challenges and airdrops needed rewards that settle into the same wallet economy"
+  ],
+  "risk": "A community token lives on trust: slow, opaque withdrawals or weak identity checks would stop staking and erode confidence fast.",
+  "goals": {
+   "business": [
+    "Grow the community through a referral structure that pays on retained stakes",
+    "Run wallet operations — credits, corrections, approvals — with a permanent audit trail",
+    "Fund bonuses, airdrops and weekly challenges from one accounted token pool"
+   ],
+   "user": [
+    "Stake in USDT and always see staked, withdrawn and current balance",
+    "Withdraw only after verification, from a specific staking entry",
+    "Earn referral rewards from a real, visible calculation"
+   ],
+   "engineering": [
+    "Admin-tunable maturity cycles without code changes",
+    "Wallet automation and AML screening behind withdrawals",
+    "Reports for members, downlines and commissions in one panel"
+   ]
+  },
+  "deliverables": [
+   "Member panel — staking packages, history and withdrawals",
+   "Staking engine — buy, convert, stake, maturity bonuses",
+   "Referral system — 15-level commissions after first maturity",
+   "KYC — email + phone verification, OTP contact changes, audit history",
+   "USDT withdrawals — per-entry requests, admin approval, payment payout",
+   "Admin panel — wallet management, packages, reports, sub-admins",
+   "Payments — NOWPayments USDT (TRC20/BEP20), QR and manual-proof flows",
+   "Wallet automation — BitHide addresses, balances and AML checks",
+   "TOIN airdrop pool — registration, invite, staking and weekly challenge bonuses"
+  ],
+  "approach": [
+   "Discovery: business-logic workshops turning staking, referral and withdrawal rules into buildable specs",
+   "Member panel: packages, staking history, withdrawal history and live balance totals",
+   "Staking engine: purchase-to-stake conversion, 7-day first maturity, admin-tunable cycles, bonus credited to wallet on withdrawal",
+   "Referral engine: principal-based commission paid once after first maturity, up to 15 levels",
+   "Trust layer: email + phone KYC, OTP-protected contact changes, change limits and audit history",
+   "Admin operations: wallet management, withdrawal approvals, member and downline reports, package management",
+   "Payments and wallets: USDT rails, BitHide addresses, AML checks and balances, airdrop pool accounting for bonuses and weekly challenges"
+  ],
+  "cadence": "Weekly challenge events · admin-reviewed withdrawals · ongoing package tuning",
+  "solutions": [
+   {
+    "problem": "Members could not see their true staking position",
+    "decision": "Built a member panel with staking packages, staking history and withdrawal history tabs, headed by total staked, total withdrawn and current balance",
+    "whyItWorked": "Every number on screen comes from real staking entries"
+   },
+   {
+    "problem": "Withdrawals needed identity and approval controls",
+    "decision": "Gated withdrawals behind email + phone KYC, added fraud-resistant contact-change rules (OTP to the verified alternate contact, re-verification, change limits, full history), and an admin approve/reject queue that pays out through the payment API",
+    "whyItWorked": "Funds move only for verified members, with a human decision on sensitive requests"
+   },
+   {
+    "problem": "Referral rewards were unearned and opaque",
+    "decision": "Calculated commission from staked principal, paid once after the first 7-day maturity — 5% to the direct inviter, 2% at level two, 1% up to fifteen levels",
+    "whyItWorked": "Networks grow on real stakes that stay, not on sign-ups alone"
+   },
+   {
+    "problem": "Manual wallet credits broke package rules",
+    "decision": "Super-admin TOIN add/deduct that automatically maps balances to Starter, Silver, Gold and Platinum package rules, with an Admin ID audit trail and the same transaction visible in the member panel",
+    "whyItWorked": "Corrections behave exactly like normal staking, with a permanent record"
+   },
+   {
+    "problem": "Payouts and wallets needed reliable rails",
+    "decision": "USDT buy, stake and withdraw flows over NOWPayments (TRC20 and BEP20, QR and manual-proof options), with BitHide wallet addresses, balances and AML checks behind withdrawals",
+    "whyItWorked": "Members fund and cash out in USDT while operations keep screening and balances in one place"
+   }
+  ],
+  "results": {
+   "operational": [
+    "Live member panel replaced static balances with real staking, bonus and withdrawal position",
+    "KYC-gated, admin-approved USDT withdrawals from individual staking entries",
+    "Referral commissions calculated from staked principal after first maturity, across 15 levels",
+    "Admin wallet adjustments follow package rules and leave a permanent audit trail"
+   ],
+   "qualitative": [
+    "Weekly challenges and invite milestones keep the community active inside the same wallet economy",
+    "Compliance basics — privacy, terms and disclaimer flows — built into the member journey"
+   ]
+  },
+  "gallery": [
+   {
+    "src": "/cms/3ddc236196de-toi-poster-web.webp",
+    "caption": "TOI Coin brand film — identity in motion"
+   },
+   {
+    "src": "/cms/d8fd17951c4e-toi-frame-a-web.webp",
+    "caption": "Opening sequence of the TOI Coin brand film"
+   },
+   {
+    "src": "/cms/b6b6e78e22c7-toi-frame-b-web.webp",
+    "caption": "TOI Wallet identity from the brand film"
+   }
+  ],
+  "services": [
+   "SaaS Application Development",
+   "Custom Web Application Development",
+   "UI/UX Design"
+  ],
+  "tech": [
+   "USDT",
+   "BitHide",
+   "NOWPayments",
+   "SendGrid"
+  ],
+  "stats": [
+   {
+    "value": "USDT",
+    "label": "TRC20 & BEP20 wallets"
+   },
+   {
+    "value": "7 days",
+    "label": "First maturity"
+   },
+   {
+    "value": "15 levels",
+    "label": "Referral depth"
+   },
+   {
+    "value": "5%",
+    "label": "Direct referral reward"
+   }
+  ]
  }
 ]
