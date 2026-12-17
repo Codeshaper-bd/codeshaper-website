@@ -3,86 +3,64 @@
   {
    "slug": "ai-agents-automation",
    "title": "AI Agents & Automation",
-   "count": 2
+   "seo": {
+    "title": "AI Agents & Automation Articles",
+    "description": "Guides on AI agents, copilots and workflow automation from the CodeShaper team: how to plan, build and run them in production."
+   },
+   "count": 1
   },
   {
    "slug": "product-strategy",
    "title": "Product Strategy",
-   "count": 3
+   "seo": {
+    "title": "Product Strategy Articles",
+    "description": "Articles on MVPs, product discovery and launch planning for founders and product teams, from the CodeShaper team."
+   },
+   "count": 6
   },
   {
    "slug": "commerce",
    "title": "Commerce",
-   "count": 2
+   "seo": {
+    "title": "eCommerce Articles",
+    "description": "Articles on Shopify, WooCommerce, headless commerce and online store growth from the CodeShaper team."
+   },
+   "count": 3
   },
   {
    "slug": "ux-ui",
    "title": "UX/UI",
-   "count": 1
+   "seo": {
+    "title": "UX/UI Design Articles",
+    "description": "Articles on UI/UX design, design systems and product usability from the CodeShaper design team."
+   },
+   "count": 2
   },
   {
    "slug": "web-engineering",
    "title": "Web Engineering",
-   "count": 1
+   "seo": {
+    "title": "Web Engineering Articles",
+    "description": "Articles on web development with Next.js, Laravel, Webflow and WordPress: architecture, performance and choosing the right stack."
+   },
+   "count": 14
   },
   {
-   "slug": "integrations",
-   "title": "Integrations",
-   "count": 1
+   "slug": "teams-outsourcing",
+   "title": "Teams & Outsourcing",
+   "seo": {
+    "title": "Teams & Outsourcing Articles",
+    "description": "Articles on dedicated teams, staff augmentation and offshore software development from the CodeShaper team in Dhaka, Bangladesh."
+   },
+   "count": 11
   }
  ],
- "tags": [
-  {
-   "slug": "llm",
-   "title": "LLM",
-   "count": 1
-  },
-  {
-   "slug": "vector-db",
-   "title": "Vector DB",
-   "count": 1
-  },
-  {
-   "slug": "nextjs",
-   "title": "Next.js",
-   "count": 1
-  },
-  {
-   "slug": "figma",
-   "title": "Figma",
-   "count": 1
-  },
-  {
-   "slug": "react",
-   "title": "React",
-   "count": 1
-  },
-  {
-   "slug": "shopify",
-   "title": "Shopify",
-   "count": 1
-  },
-  {
-   "slug": "headless",
-   "title": "Headless",
-   "count": 1
-  },
-  {
-   "slug": "rest",
-   "title": "REST",
-   "count": 1
-  },
-  {
-   "slug": "webhooks",
-   "title": "Webhooks",
-   "count": 1
-  }
- ],
+ "tags": [],
  "authors": [
   {
    "slug": "the-codeshaper-team",
    "title": "The CodeShaper Team",
-   "count": 10
+   "count": 37
   }
  ]
 }

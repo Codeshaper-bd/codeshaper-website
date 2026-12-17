@@ -26,14 +26,9 @@
   },
   {
    "key": "japan",
-   "title": "Office · Ota",
-   "city": "Ota",
+   "title": "Office · Japan",
+   "city": "Japan",
    "country": "Japan",
-   "lines": [
-    "〒373-0851 群馬県太田市飯田町1108",
-    "ピュアメゾン丸水306号"
-   ],
-   "tel": "+817090160206",
    "zone": "Asia/Tokyo"
   },
   {
@@ -268,6 +263,10 @@
    {
     "label": "Blog",
     "href": "/blog"
+   },
+   {
+    "label": "Products",
+    "href": "/products"
    }
   ],
   "products": [
@@ -313,6 +312,6 @@
  "seo": {},
  "tracking": {},
  "crawlers": {
-  "indexnow": "05d03e1bde642cd00b4ee8671ecf8e6d"
+  "indexnow": "8f5763f2d65a5628b042750da02c9e05"
  }
 }

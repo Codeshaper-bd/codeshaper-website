@@ -93,7 +93,7 @@ const FILMS: Record<string, { video: string; poster: string }> = {
 
 /** Real covers (the product's own screenshot) for projects whose CMS cover is still a stock placeholder. */
 const COVERS: Record<string, string> = {
-  acculance: "/cms/ad350b46fe00-acculance-web.webp",
+  acculance: "/cms/a55840af591a-acculance-web.webp",
 };
 
 /** Adds the project's film. The CMS cover stays, unless it is still a stock placeholder. */
