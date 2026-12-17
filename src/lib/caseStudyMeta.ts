@@ -32,6 +32,10 @@ const META: Record<string, CaseMeta> = {
     // the canal from Essentialist's own homepage (our screenshot), upper part only (buildings and sky): no site text
     backdrop: { src: "/cms/75b8db192a02-essentialist-home-web.webp", size: "250% auto", position: "42% 17%" },
   },
+  "toi-coin": {
+    // the TOI Coin film poster (repo asset in /public/media, not the CMS), cropped across the top
+    backdrop: { src: "/media/case-studies/toi-poster.jpg" },
+  },
 };
 
 export const caseMeta = (slug: string): CaseMeta => META[slug] ?? {};
