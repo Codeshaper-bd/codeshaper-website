@@ -36,6 +36,10 @@ const META: Record<string, CaseMeta> = {
     // the TOI Coin film poster (repo asset in /public/media, not the CMS), cropped across the top
     backdrop: { src: "/media/case-studies/toi-poster.jpg" },
   },
+  acculance: {
+    // the product dashboard screenshot (repo asset in /public/media), cropped across the top
+    backdrop: { src: "/media/products/acculance.jpg" },
+  },
 };
 
 export const caseMeta = (slug: string): CaseMeta => META[slug] ?? {};
