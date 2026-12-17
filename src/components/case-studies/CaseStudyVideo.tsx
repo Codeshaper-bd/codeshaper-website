@@ -3,7 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 
-/** Silent project films load on approach and only play while visible. */
+/**
+ * Silent project films load on approach and only play while visible.
+ * Phones, Data Saver and slow connections get the poster with a play button
+ * instead: the film (up to several MB) downloads only on a tap
+ * (performance, owner 15 Dec 2026).
+ */
+type NetInfo = { saveData?: boolean; effectiveType?: string };
+const lightMode = () => {
+  const net = (navigator as Navigator & { connection?: NetInfo }).connection;
+  return window.matchMedia("(max-width: 639.98px)").matches || Boolean(net?.saveData) || /(^|-)2g$|^3g$/.test(net?.effectiveType ?? "");
+};
 export default function CaseStudyVideo({
   src,
   poster,
@@ -29,6 +39,7 @@ export default function CaseStudyVideo({
     if (!video) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const manualOnly = lightMode();
     let visible = false;
     const load = () => {
       if (!video.getAttribute("src")) {
@@ -41,7 +52,7 @@ export default function CaseStudyVideo({
         visible &&
         !document.hidden &&
         !userPaused.current &&
-        (!reducedMotion.matches || manuallyStarted.current)
+        ((!reducedMotion.matches && !manualOnly) || manuallyStarted.current)
       ) {
         load();
         void video.play().catch(() => {
@@ -100,15 +111,21 @@ export default function CaseStudyVideo({
           className="h-full w-full object-contain"
         />
       ) : (
+        <>
+        {/* the poster as a lazy image under the video, not the video's poster
+            attribute: that one downloads at page load even far down the page
+            (phone LCP, performance audit 15 Dec 2026). An unplayed video is
+            transparent, so the image shows until the film's frames cover it. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={poster} alt="" aria-hidden loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-contain" />
         <video
           ref={videoRef}
-          poster={poster}
           muted
           loop
           playsInline
           preload="none"
           aria-label={`${project} project film`}
-          className="h-full w-full object-contain"
+          className="relative h-full w-full object-contain"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={() => {
@@ -116,12 +133,13 @@ export default function CaseStudyVideo({
             setPlaying(false);
           }}
         />
+        </>
       )}
       {!failed && (
         <button
           type="button"
           onClick={togglePlayback}
-          aria-label={`${playing ? "Pause" : "Play"} ${project} project film`}
+          aria-label={`${playing ? "Pause" : "Play film"}: ${project} project film`}
           className="absolute bottom-3 left-3 z-10 inline-flex h-10 items-center gap-2 rounded-full border border-white/25 bg-black/60 px-3.5 font-urbanist text-xs font-semibold text-white shadow-sm backdrop-blur-md transition-colors hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
           {playing ? (

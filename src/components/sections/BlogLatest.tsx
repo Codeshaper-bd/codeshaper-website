@@ -41,10 +41,10 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
   if (!lead) return null;
 
   return (
-    <section aria-labelledby="blog-latest-heading" className="theme-light relative overflow-clip bg-light-surface py-16 font-urbanist lg:py-24">
+    <section aria-labelledby="blog-latest-heading" className="theme-light relative overflow-clip bg-light-surface py-8 font-urbanist sm:py-16 lg:py-24">
       {/* the shared dotted background (as Human + AI), fading out at the top and bottom */}
       <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
-        <div className="relative mx-auto max-w-7xl px-6 lg:px-10">
+        <div className="relative mx-auto max-w-7xl px-7 sm:px-6 lg:px-10">
           <Reveal>
             <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -55,7 +55,7 @@ export default function BlogLatest({ copy }: { copy?: CopyOf<"blogPosts"> }) {
               </div>
               <Link
                 href="/blog"
-                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-card px-5 py-2.5 text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-aurora-indigo/30 hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.35)]"
+                className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-hairline-light bg-card px-5 py-2.5 text-[13px] max-sm:py-2 max-sm:px-4 max-sm:text-[13px] font-semibold text-ink transition-[border-color,box-shadow] duration-300 hover:border-aurora-indigo/30 hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.35)]"
               >
                 {c.button}
                 <ArrowRight size={14} strokeWidth={1.9} aria-hidden />

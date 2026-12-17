@@ -34,7 +34,7 @@ export default function Offices() {
             <span className="h-1.5 w-1.5 rounded-full bg-aurora-amber" />
             Where we work
           </p>
-          <h2 id="offices-heading" className="font-urbanist text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+          <h2 id="offices-heading" className="font-urbanist text-[28px] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
             Six offices, one team.
           </h2>
           <p className="mt-4 max-w-md font-urbanist text-[16px] leading-relaxed text-ink-dim">

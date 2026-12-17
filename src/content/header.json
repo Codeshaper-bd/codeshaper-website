@@ -33,6 +33,11 @@
      "icon": "building-2"
     },
     {
+     "label": "Partners",
+     "href": "/partner-program",
+     "icon": "handshake"
+    },
+    {
      "label": "Contact",
      "href": "/contact",
      "icon": "message-circle"

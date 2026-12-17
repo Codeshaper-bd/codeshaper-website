@@ -57,7 +57,7 @@ const CARDS: Card[] = [
       <Link
         href="/contact"
         data-booking
-        className="relative z-20 inline-flex w-fit items-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-[13px] font-semibold text-[#06231f] transition-transform duration-300 hover:scale-[1.03]"
+        className="relative z-20 inline-flex w-fit items-center gap-2 rounded-full bg-teal-300 px-5 py-2.5 text-[13px] max-sm:py-2 max-sm:px-4 max-sm:text-[13px] font-semibold text-[#06231f] transition-transform duration-300 hover:scale-[1.03]"
       >
         Get a 5-day audit <ArrowRight size={14} strokeWidth={2} aria-hidden />
       </Link>
@@ -103,7 +103,7 @@ const SHELL = `group/card cursor-pointer ${s.card} relative flex h-full flex-col
 const accentVar = (accent: string) => ({ "--accent": accent }) as CSSProperties;
 
 /** the only way into a card's pop-up */
-function Expand({ label, onOpen }: { label: string; onOpen: () => void }) {
+function Expand({ label, onOpen, className = "relative -mr-3 -mt-0.5" }: { label: string; onOpen: () => void; className?: string }) {
   return (
     <button
       type="button"
@@ -113,7 +113,7 @@ function Expand({ label, onOpen }: { label: string; onOpen: () => void }) {
         e.stopPropagation();
         onOpen();
       }}
-      className="relative z-20 -mr-3 -mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-card text-ink-dim transition-colors group-hover/card:border-[var(--accent)] group-hover/card:text-ink"
+      className={`${className} z-20 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-[var(--line)] bg-card text-ink-dim transition-colors group-hover/card:border-[var(--accent)] group-hover/card:text-ink`}
     >
       <ExpandIcon />
     </button>
@@ -122,9 +122,9 @@ function Expand({ label, onOpen }: { label: string; onOpen: () => void }) {
 
 function Title({ accent, badge, tinted, children }: { accent: string; badge?: string; tinted?: boolean; children: ReactNode }) {
   return (
-    <h3 className="flex items-start gap-3 text-[22px] font-bold leading-tight tracking-[-0.01em] text-ink">
-      <span aria-hidden className="mt-2 h-2 w-2 shrink-0 rounded-full" style={{ background: accent }} />
-      <span>
+    <h3 className="flex min-w-0 items-start gap-2.5 text-[17px] font-bold leading-tight tracking-[-0.01em] text-ink sm:gap-3 sm:text-[22px]">
+      <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 rounded-full sm:mt-2" style={{ background: accent }} />
+      <span className="min-w-0 truncate sm:overflow-visible sm:whitespace-normal">
         {children}
         {badge && <span className={`ml-2.5 inline-block align-middle rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${tinted ? "bg-teal-300 text-[#06231f]" : "bg-fg text-on-fg"}`}>{badge}</span>}
       </span>
@@ -189,7 +189,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
 
   const section = (
     <section
-      className={`${framed ? "overflow-hidden rounded-[32px] bg-canvas dark:rounded-none dark:bg-light-surface" : "bg-light-surface"} py-16 lg:pb-24 lg:pt-[92px]`}
+      className={`${framed ? "overflow-hidden rounded-section bg-canvas py-8 sm:py-16 dark:rounded-none dark:bg-light-surface" : "bg-light-surface py-16"} lg:pb-24 lg:pt-[92px]`}
       aria-labelledby={headingId}
     >
     <div className="mx-auto max-w-[1248px] px-4 sm:px-6">
@@ -199,7 +199,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
               <span aria-hidden className="h-[5px] w-[5px] rounded-full bg-current" /> {copy?.eyebrow ?? "Our services"}
             </p>
-            <h2 id={headingId} className="max-w-[760px] text-balance mt-3 text-[32px] font-bold leading-[1.12] tracking-[-0.01em] text-ink sm:text-[44px] sm:leading-[51px]">
+            <h2 id={headingId} className="max-w-[760px] text-balance mt-3 text-[28px] font-bold leading-[1.12] tracking-[-0.01em] text-ink sm:text-[44px] sm:leading-[51px]">
               {copy?.title ?? (
                 <>
                   One team to build, secure <br className="hidden lg:block" />
@@ -210,14 +210,14 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
           </div>
           <a
             href={exploreHref}
-            className="inline-flex h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-fg px-5 text-[14px] font-semibold text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-fg-hover"
+            className="hidden h-10 w-fit shrink-0 items-center gap-2 rounded-full bg-fg px-5 sm:inline-flex text-[14px] font-semibold text-on-fg transition-[background-color,transform] duration-300 hover:scale-[1.02] hover:bg-fg-hover"
           >
             {copy?.button ?? "Explore all services"} →
           </a>
         </div>
       </Reveal>
 
-      <ul className="mt-10 grid gap-4 md:grid-cols-2 lg:mt-10 xl:grid-cols-3">
+      <ul className="mt-6 grid grid-cols-1 gap-3 sm:mt-10 sm:gap-4 md:grid-cols-2 lg:mt-10 xl:grid-cols-3">
         {CARDS.map((card, i) => {
           const Visual = card.visual;
           return (
@@ -226,22 +226,22 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
                 <div className="h-full" style={{ ...accentVar(card.accent), "--glow": card.glow } as CSSProperties}>
                   <PlayOnView className={`${SHELL} ${card.tinted ? s.tinted : ""} ${card.span ? "sm:h-[480px]" : i === 1 ? "sm:h-[480px] md:h-[500px] xl:h-[480px]" : "sm:h-[470px] md:h-[480px] xl:h-[470px]"}`}>
                     <Link href={pageFor(card.key)} aria-hidden tabIndex={-1} className="absolute inset-0 z-10" />
-                    <div className="relative p-7 pb-0">
+                    <div className="relative p-4 pb-0 pr-12 sm:p-7 sm:pb-0 sm:pr-7">
                       <div className="flex items-start justify-between gap-2">
                         <Title accent={card.accent} badge={card.badge} tinted={card.tinted}>
                           {card.title}
                         </Title>
-                        <Expand label={card.title} onOpen={() => setOpen(card.key)} />
+                        <Expand label={card.title} onOpen={() => setOpen(card.key)} className="absolute right-3 top-3 sm:relative sm:right-auto sm:top-auto sm:-mr-3 sm:-mt-0.5" />
                       </div>
                       <Link href={pageFor(card.key)} className="relative z-20 mt-2 inline-block text-[13px] font-semibold leading-snug text-ink-dim underline-offset-4 transition-colors hover:text-ink group-hover/card:text-ink group-hover/card:underline">
                         {card.line} →
                       </Link>
                     </div>
                     {/* each mockup places itself in the space under the heading */}
-                    <div aria-hidden className={`pointer-events-none relative min-h-0 flex-1 select-none ${card.cta ? "px-7 pt-3" : ""}`}>
+                    <div aria-hidden className={`pointer-events-none relative min-h-0 flex-1 select-none ${card.cta ? "px-4 pt-3 sm:px-7" : ""}`}>
                       <Visual />
                     </div>
-                    {card.cta && <div className="relative z-20 w-fit px-7 pb-7 pt-6">{card.cta}</div>}
+                    {card.cta && <div className="relative z-20 w-fit px-4 pb-4 pt-5 sm:px-7 sm:pb-7 sm:pt-6">{card.cta}</div>}
                   </PlayOnView>
                 </div>
               </Reveal>
@@ -254,10 +254,10 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
             <div style={{ ...accentVar(RUN_ACCENT), "--glow": "100% 40%", "--glow-mix": "16%", "--glow-size": "55% 100%" } as CSSProperties}>
               <PlayOnView className={SHELL}>
                 <Link href={pageFor("run")} aria-hidden tabIndex={-1} className="absolute inset-0 z-10" />
-                <div className="absolute right-7 top-[18px] z-20">
+                <div className="absolute right-3 top-3 z-20 sm:right-7 sm:top-[18px]">
                   <Expand label="Run & Govern" onOpen={() => setOpen("run")} />
                 </div>
-                <div className="relative grid gap-8 p-7 sm:p-8 xl:min-h-[250px] xl:grid-cols-[minmax(0,1fr)_674px] xl:items-center xl:gap-5">
+                <div className="relative grid gap-6 p-4 sm:gap-8 sm:p-8 xl:min-h-[250px] xl:grid-cols-[minmax(0,1fr)_674px] xl:items-center xl:gap-5">
                   <div>
                     <Title accent={RUN_ACCENT}>Run &amp; Govern</Title>
                     <p className={`${s.display} mt-3 text-[24px] font-bold leading-[1.2] tracking-tight text-ink sm:max-w-[400px] sm:text-[26px]`}>
@@ -284,9 +284,18 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
         </li>
       </ul>
 
-      <div className="mt-11 flex flex-col items-center justify-center gap-3 text-center sm:flex-row sm:gap-4">
+      <div className="mt-6 flex justify-center sm:hidden">
+        <a
+          href={exploreHref}
+          className="inline-flex h-9 items-center gap-2 rounded-full border border-fg/10 bg-card px-4 text-[13px] font-semibold text-ink transition-colors hover:bg-[#f6f6f4] dark:hover:bg-surface-soft"
+        >
+          {copy?.button ?? "Explore all services"} →
+        </a>
+      </div>
+
+      <div className="mt-8 flex flex-col items-center justify-center gap-3 text-center sm:mt-11 sm:flex-row sm:gap-4">
         <p className="text-[15px] font-semibold text-ink">{copy?.helpText ?? "Not sure which one you need?"}</p>
-        <Link href="/contact" data-booking className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-[13px] font-semibold text-on-fg transition-colors hover:bg-fg-hover">
+        <Link href="/contact" data-booking className="inline-flex items-center gap-2 rounded-full bg-fg px-5 py-2.5 text-[13px] font-semibold text-on-fg max-sm:py-2 max-sm:px-4 max-sm:text-[13px] transition-colors hover:bg-fg-hover">
           {copy?.helpButton ?? "Book a free call"} <ArrowRight size={14} strokeWidth={1.9} aria-hidden />
         </Link>
       </div>
@@ -306,7 +315,7 @@ export default function ServicesGrid({ exploreHref, headingId = "pillars-heading
               <ServiceDialogBody
                 {...active}
                 dot={activeAccent}
-                visualClass={open === "run" ? "h-auto p-3 pb-4" : "h-[380px]"}
+                visualClass={open === "run" ? "h-auto p-3 pb-4" : "h-[300px] sm:h-[380px]"}
                 wash={<div className="absolute inset-0" style={{ background: `radial-gradient(90% 80% at 70% 110%, color-mix(in srgb, ${activeAccent} 30%, transparent), transparent)` }} />}
                 Visual={DialogVisual}
                 onClose={close}

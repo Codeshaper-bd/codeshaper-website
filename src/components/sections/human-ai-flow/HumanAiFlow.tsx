@@ -397,12 +397,12 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
 
 
   return (
-    <section aria-labelledby="human-ai-heading" className="theme-light relative overflow-hidden bg-light-surface py-16 lg:py-24">
+    <section aria-labelledby="human-ai-heading" className="theme-light relative overflow-hidden bg-light-surface py-8 sm:py-16 lg:py-24">
       {/* dot grid across the whole section, fading out at the top and bottom */}
       <DotField ref={dotsRef} className="[mask-image:linear-gradient(to_bottom,transparent,black_22%,black_78%,transparent)]" />
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+      <div className="relative mx-auto max-w-7xl px-3 sm:px-6 lg:px-10">
         <Reveal>
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-5 px-4 sm:px-0 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <SectionEyebrow>{c.eyebrow}</SectionEyebrow>
               <SectionTitle id="human-ai-heading" className="max-w-[18ch] text-balance">
@@ -436,7 +436,7 @@ export default function HumanAiFlow({ copy }: { copy?: CopyOf<"humanAiFlow"> }) 
               }}
             />
 
-            <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:py-4">
+            <div className="relative grid grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 sm:px-0 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:py-4">
               {/* diagram, scaled to fit */}
               <div ref={fitRef} className="w-full">
                 <div className="mx-auto" style={{ width: W * scale, height: H * scale }}>

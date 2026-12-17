@@ -91,9 +91,9 @@ export default function HomeBlock({ block, id }: { block: Block; id: string }) {
       return (
         <section className="theme-light bg-light-surface px-4 py-12 font-urbanist sm:px-6 lg:py-16" aria-labelledby={h}>
           <Reveal>
-            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-ink px-6 py-14 text-center sm:px-12 lg:py-20">
+            <div className="relative mx-auto max-w-6xl overflow-hidden rounded-section bg-ink px-6 py-14 text-center sm:px-12 lg:py-20">
               <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-64 w-[640px] -translate-x-1/2 rounded-full bg-aurora-violet/40 blur-[90px]" />
-              <h2 id={h} className="relative mx-auto max-w-[22ch] text-balance text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl">{block.title}</h2>
+              <h2 id={h} className="relative mx-auto max-w-[22ch] text-balance text-[28px] font-bold leading-tight tracking-tight text-white sm:text-4xl">{block.title}</h2>
               {block.text && <p className="relative mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-white/60">{block.text}</p>}
               <div className="relative mt-8 flex flex-wrap justify-center gap-3">
                 <Btn b={block.button} dark />

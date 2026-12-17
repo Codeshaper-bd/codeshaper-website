@@ -6,7 +6,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import * as Nav from "@radix-ui/react-navigation-menu";
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Phone } from "lucide-react";
 import { HEADER_BUTTON, HEADER_ITEMS, type MenuLink } from "@/lib/navigation";
 /*
  * The menus' insides (mega panels, dropdown rows, the mobile sheet) and the
@@ -292,8 +292,8 @@ export default function Navbar() {
                 // 3D; it flies here and lands in this slot) + the wordmark.
                 // The cursor bar blinks like a live prompt; a ring ripples
                 // out once when the intro mark lands (HeroIntro.tsx).
-                <span className="flex items-center gap-2">
-                  <span className="relative block h-9 w-9" data-header-mark>
+                <span className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="relative block h-8 w-8 sm:h-9 sm:w-9" data-header-mark>
                     <span
                       aria-hidden
                       className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#615fff]/40 opacity-0"
@@ -301,7 +301,7 @@ export default function Navbar() {
                     />
                     <MarkSvg premium pearls className="relative h-full w-full drop-shadow-[0_4px_10px_rgba(97,95,255,0.35)] transition-[filter,transform] duration-300 ease-out group-hover/logo:-translate-y-px group-hover/logo:drop-shadow-[0_6px_14px_rgba(97,95,255,0.5)]" id="header-mark-mask" />
                   </span>
-                  <span className="font-display text-[23px] font-extrabold leading-none tracking-[-0.02em] text-fg" data-nav-wordmark>
+                  <span className="font-display text-[20px] font-extrabold leading-none tracking-[-0.02em] text-fg sm:text-[23px]" data-nav-wordmark>
                     CodeShaper
                   </span>
                 </span>
@@ -387,20 +387,32 @@ export default function Navbar() {
                   {HEADER_BUTTON.label}
                 </Link>
               ) : (
-                <Magnetic>
+                <>
+                {/* phones: a small round icon; the hero's full-width button is the main action there (owner, 15 Dec 2026) */}
+                <Link
+                  href={HEADER_BUTTON.href}
+                  aria-label="Let’s Talk"
+                  title="Let’s Talk"
+                  className="cta-glossy grid size-[34px] place-items-center rounded-full text-white sm:hidden"
+                >
+                  <Phone size={15} strokeWidth={2} aria-hidden />
+                </Link>
+                <Magnetic className="max-sm:hidden">
                   <Link
                     href={HEADER_BUTTON.href}
-                    className="cta-glossy group inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-4 font-urbanist text-[15px] font-semibold text-white sm:px-5 sm:text-base lg:h-11 lg:pl-5 lg:pr-4"
+                    className="cta-glossy group inline-flex h-[34px] items-center gap-1 whitespace-nowrap rounded-full px-3.5 font-urbanist text-[13px] font-semibold text-white sm:h-10 sm:gap-1.5 sm:px-5 sm:text-base lg:h-11 lg:pl-5 lg:pr-4"
                   >
                     {HEADER_BUTTON.label}
                     <ArrowRight
                       size={16}
                       strokeWidth={2}
                       aria-hidden
-                      className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5"
+                      // phones: a compact pill, as the reference the owner shared (15 Dec 2026)
+                      className="size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 sm:size-4"
                     />
                   </Link>
                 </Magnetic>
+                </>
               )}
             </div>
           </div>

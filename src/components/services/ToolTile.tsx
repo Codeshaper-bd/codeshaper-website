@@ -77,18 +77,19 @@ export function toolIcon(name: string) {
 export default function ToolTile({ name, category }: { name: string; category?: string }) {
   const t = toolIcon(name);
   const Mark = t.icon;
+  // phones: icon on top, then name and category, two to a row (owner, 15 Dec 2026)
   return (
-    <div className="flex h-full items-center gap-4 rounded-2xl border border-hairline-light bg-light-raised p-4 transition-colors duration-300 hover:border-aurora-violet/40 lg:p-5">
+    <div className="flex h-full flex-col items-center gap-2.5 rounded-xl text-center sm:text-left border border-hairline-light bg-light-raised px-2 py-3 transition-colors duration-300 hover:border-aurora-violet/40 sm:flex-row sm:items-center sm:gap-4 sm:rounded-2xl sm:p-4 lg:p-5">
       <span
         aria-hidden
-        className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-hairline-light ${t.brand ? "bg-light-raised" : "bg-light-surface text-ink-dim"} ${t.brand && !t.color ? "text-ink" : ""}`}
+        className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-hairline-light max-sm:[&_svg]:size-5 sm:h-12 sm:w-12 sm:rounded-xl ${t.brand ? "bg-light-raised" : "bg-light-surface text-ink-dim"} ${t.brand && !t.color ? "text-ink" : ""}`}
         style={t.brand && t.color ? { color: t.color } : undefined}
       >
         <Mark size={t.brand ? 26 : 22} strokeWidth={t.brand ? undefined : 1.75} />
       </span>
       <span className="min-w-0">
-        <span className="block font-urbanist text-[15px] font-semibold leading-snug text-ink">{name}</span>
-        {category && <span className="mt-0.5 block font-urbanist text-[12.5px] leading-snug text-ink-dim">{category}</span>}
+        <span className="block font-urbanist text-[12.5px] font-semibold leading-tight text-ink sm:text-[15px] sm:leading-snug">{name}</span>
+        {category && <span className="mt-0.5 block font-urbanist text-[12px] leading-snug text-ink-dim sm:text-[12.5px]">{category}</span>}
       </span>
     </div>
   );

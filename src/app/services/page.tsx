@@ -88,7 +88,7 @@ export default function ServicesIndexPage() {
         {/* the heading and the five groups in one rounded white card, the homepage pattern (owner, 14 Dec 2026) */}
         <div className="bg-light-surface p-3 sm:p-4">
           {/* overflow-clip, not overflow-hidden: it rounds the corners and keeps the sticky parts working */}
-          <div className="overflow-clip rounded-[32px] bg-canvas">
+          <div className="overflow-clip rounded-section bg-canvas">
             {/* the heading over the five groups (owner, 14 Dec 2026) */}
             <section className="relative z-20 rounded-t-[32px] bg-canvas pt-14 lg:pt-20" aria-labelledby="services-groups-heading">
               <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -168,7 +168,7 @@ export default function ServicesIndexPage() {
 
       {/* 15. Final CTA */}
       <div className="bg-light-surface p-3 sm:p-4">
-      <section id="services-cta" className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24" aria-labelledby="services-cta-heading">
+      <section id="services-cta" className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24" aria-labelledby="services-cta-heading">
 
         <div className="relative z-10 mx-auto grid max-w-7xl gap-14 px-6 lg:grid-cols-2 lg:gap-20 lg:px-10">
           <div>

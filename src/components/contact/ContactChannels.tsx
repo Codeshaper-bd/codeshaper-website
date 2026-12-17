@@ -39,7 +39,7 @@ export default function ContactChannels() {
               <span className="h-1.5 w-1.5 rounded-full bg-aurora-amber" />
               Reach us directly
             </p>
-            <h2 id="channels-heading" className="max-w-xl font-urbanist text-3xl font-bold leading-tight tracking-tight text-ink sm:text-4xl">
+            <h2 id="channels-heading" className="max-w-xl font-urbanist text-[28px] font-bold leading-tight tracking-tight text-ink sm:text-4xl">
               Rather talk to a person? Pick the way that suits you.
             </h2>
           </div>

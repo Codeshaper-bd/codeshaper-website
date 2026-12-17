@@ -44,10 +44,10 @@ export default function Newsletter() {
   };
 
   return (
-    <section aria-labelledby="newsletter-heading" className="theme-light relative overflow-clip bg-light-surface pb-10 pt-16 lg:pb-14 lg:pt-24">
+    <section aria-labelledby="newsletter-heading" className="theme-light relative overflow-clip bg-light-surface pb-10 pt-8 sm:pt-16 lg:pb-14 lg:pt-24">
       {/* dots fade in from the top and are gone before the footer's colour begins */}
       <DotField className="[mask-image:linear-gradient(to_bottom,transparent,black_30%,black_55%,transparent_90%)]" />
-      <div className="relative mx-auto grid max-w-7xl items-end gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-16 lg:px-10">
+      <div className="relative mx-auto grid max-w-7xl items-end gap-8 px-7 sm:px-6 lg:grid-cols-[1fr_minmax(0,520px)] lg:gap-16 lg:px-10">
         <Reveal>
           <SectionEyebrow>{COPY.eyebrow}</SectionEyebrow>
           <SectionTitle id="newsletter-heading" className="max-w-[16ch] text-balance">
@@ -83,7 +83,7 @@ export default function Newsletter() {
                 <button
                   type="submit"
                   disabled={status === "sending"}
-                  className="group/btn inline-flex shrink-0 items-center gap-2 rounded-full bg-fg py-2.5 pl-5 pr-3 font-urbanist text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
+                  className="group/btn inline-flex shrink-0 items-center gap-2 rounded-full bg-fg py-2 pl-4 pr-3 font-urbanist text-[13px] sm:py-2.5 sm:pl-5 sm:text-[13.5px] font-semibold text-on-fg transition-colors hover:bg-fg-hover disabled:opacity-60"
                 >
                   {status === "sending" ? "Subscribing…" : COPY.button}
                   <ArrowRight size={15} strokeWidth={2} aria-hidden className="transition-transform duration-200 group-hover/btn:translate-x-0.5" />

@@ -70,7 +70,25 @@ const ALWAYS_LAID_OUT = new Set<string>(["techStack"]);
 const EARLY_WAKE = new Set<string>(["techStack", "servicesBento"]);
 const EARLY_ROOT_MARGIN = "2500px 0px";
 
-export default function LazySection({ name, props, rootMargin }: { name: SectionName; props?: Record<string, unknown>; rootMargin?: string }) {
+/**
+ * `placeholder` (a height class) makes the section client-only: the server
+ * sends just an empty box of about its height instead of the section's HTML,
+ * so phones download, parse and lay out far less on the first load. The
+ * section renders when it comes near, like any other here. For sections whose
+ * words matter little to search (reviews, tools, engagement models; owner's
+ * choice, performance audit 15 Dec 2026).
+ */
+export default function LazySection({
+  name,
+  props,
+  rootMargin,
+  placeholder,
+}: {
+  name: SectionName;
+  props?: Record<string, unknown>;
+  rootMargin?: string;
+  placeholder?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   // server: render the section; client: start dormant (keep the server HTML)
   const [awake, setAwake] = useState(() => typeof window === "undefined");
@@ -115,11 +133,14 @@ export default function LazySection({ name, props, rootMargin }: { name: Section
   }, [awake, margin, name]);
 
   const dormant = ALWAYS_LAID_OUT.has(name) ? undefined : DORMANT;
+  if (placeholder && (!awake || typeof window === "undefined")) {
+    return <div ref={ref} className={placeholder} aria-hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;
+  }
   if (!awake) return <div ref={ref} style={dormant} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />;
   const Section = SECTIONS[name];
   return (
     <div ref={ref} style={typeof window === "undefined" ? dormant : undefined}>
-      <Suspense fallback={serverHtml.current ? <div dangerouslySetInnerHTML={{ __html: serverHtml.current }} /> : null}>
+      <Suspense fallback={serverHtml.current ? <div dangerouslySetInnerHTML={{ __html: serverHtml.current }} /> : placeholder ? <div className={placeholder} /> : null}>
         <Section {...props} />
       </Suspense>
     </div>

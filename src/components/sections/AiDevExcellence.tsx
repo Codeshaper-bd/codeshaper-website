@@ -361,7 +361,7 @@ export default function AiDevExcellence() {
         </Reveal>
 
         <Reveal delay={80}>
-          <div className="relative mt-10 overflow-hidden rounded-[32px] bg-[#eeeeec] dark:bg-surface-soft p-6 sm:p-8 lg:p-10">
+          <div className="relative mt-10 overflow-hidden rounded-section bg-[#eeeeec] dark:bg-surface-soft p-6 sm:p-8 lg:p-10">
             <div aria-hidden className="pointer-events-none absolute inset-0 opacity-70">
               <div
                 className="absolute -left-16 -top-16 h-64 w-64 rounded-full blur-3xl"

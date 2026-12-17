@@ -87,7 +87,7 @@ export default function Leadership({ copy }: { copy?: CopyOf<"leadership"> }) {
 
   return (
     <div className="bg-light-surface p-3 sm:p-4">
-      <section aria-labelledby="leadership-heading" className="theme-light relative overflow-hidden rounded-[32px] bg-canvas py-16 lg:py-24">
+      <section aria-labelledby="leadership-heading" className="theme-light relative overflow-hidden rounded-section bg-canvas py-16 lg:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
           <Reveal>
             <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-end lg:gap-16">

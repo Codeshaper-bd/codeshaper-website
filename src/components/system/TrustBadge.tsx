@@ -67,7 +67,7 @@ export default function TrustBadge({ b }: { b: Badge }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${b.title}${b.text ? `, ${b.text}` : ""} (opens the source)`}
-      className={`${cls} transition-[border-color,box-shadow] hover:border-border-strong hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.3)]`}
+      className={`${cls} transition-[border-color,box-shadow] sm:hover:border-border-strong sm:hover:shadow-[0_10px_24px_-14px_rgba(11,15,25,0.3)]`}
     >
       {inner}
     </a>
@@ -92,25 +92,25 @@ export function BadgeCard({ b }: { b: Badge }) {
   const line = b.text || SOURCE[kind];
   const inner = (
     <>
-      <span className="grid h-[88px] place-items-center">
+      <span className="grid h-11 place-items-center sm:h-[88px]">
         {kind === "clutch" ? (
-          <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={164} height={176} style={{ width: 82, height: 88 }} className="object-contain" />
+          <Image src="/media/badges/clutch-top-software-developers-auckland-2026.png" alt="" width={164} height={176} className="h-11 w-auto object-contain sm:h-[88px]" />
         ) : (
-          <span className="grid h-[72px] w-[72px] place-items-center rounded-full border border-border bg-surface-soft">
-            <Icon size={32} className={tint} aria-hidden />
+          <span className="grid size-11 place-items-center rounded-full border border-border bg-surface-soft sm:size-[72px]">
+            <Icon className={`size-5 sm:size-8 ${tint}`} aria-hidden />
           </span>
         )}
       </span>
-      <span className="mt-4 block text-balance font-urbanist text-[15px] font-bold leading-snug text-content">{b.title}</span>
+      <span className="mt-2 block text-balance font-urbanist text-[11px] font-semibold leading-tight sm:mt-4 sm:text-[15px] sm:font-bold sm:leading-snug text-content">{b.title}</span>
       {STARRED.includes(kind) && (
-        <span aria-label="Five stars" className="mt-1.5 block text-[12px] leading-none tracking-[0.08em] text-[#f5a524]">
+        <span aria-label="Five stars" className="mt-1.5 hidden text-[12px] leading-none tracking-[0.08em] text-[#f5a524] sm:block">
           ★★★★★
         </span>
       )}
-      {line && <span className="mt-1.5 block font-urbanist text-[13px] leading-snug text-content-muted">{line}</span>}
+      {line && <span className="mt-1.5 hidden font-urbanist text-[13px] leading-snug text-content-muted sm:block">{line}</span>}
     </>
   );
-  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-card px-3 py-6 text-center sm:px-5 sm:py-7";
+  const cls = "flex h-full w-full flex-col items-center rounded-2xl border border-border bg-card text-center max-sm:border-0 max-sm:bg-transparent max-sm:p-0 sm:px-5 sm:py-7";
   return proof ? (
     <a
       href={b.href}

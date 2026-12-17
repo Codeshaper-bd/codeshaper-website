@@ -41,3 +41,24 @@ export const holdBox = (b: NonNullable<typeof box>) => {
     if (box === b) box = null;
   };
 };
+
+/**
+ * The compact floating chat (FloatingAiChat): opened by the desktop "Ask AI" pill, and on phones by the
+ * CodeShaper logo button in the middle of the bottom tab bar (MobileTabBar), where it shows just above the logo.
+ */
+let dock = false;
+const dockListeners = new Set<() => void>();
+const setDock = (next: boolean) => {
+  if (dock === next) return;
+  dock = next;
+  dockListeners.forEach((l) => l());
+};
+export const useChatDock = () =>
+  useSyncExternalStore(
+    (l) => (dockListeners.add(l), () => void dockListeners.delete(l)),
+    () => dock,
+    () => false,
+  );
+export const openChatDock = () => setDock(true);
+export const closeChatDock = () => setDock(false);
+export const toggleChatDock = () => setDock(!dock);

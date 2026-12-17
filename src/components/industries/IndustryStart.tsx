@@ -102,12 +102,12 @@ export default function IndustryStart({ card = false }: { card?: boolean }) {
       <div ref={outer} data-hold={pinned ? "" : undefined}>
         <section
           aria-labelledby="start-heading"
-          className={`theme-light ${pinned ? "sticky top-24" : ""} py-14 lg:py-20 ${card ? "rounded-[32px] bg-canvas" : ""}`}
+          className={`theme-light ${pinned ? "sticky top-24" : ""} py-14 lg:py-20 ${card ? "rounded-section bg-canvas" : ""}`}
         >
           <div className="mx-auto grid w-full max-w-[1200px] items-start gap-14 px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-20 lg:px-10">
             <div>
               <SectionEyebrow>How we start</SectionEyebrow>
-              <h2 id="start-heading" className="max-w-xl text-balance font-urbanist text-[40px] font-bold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[60px]">
+              <h2 id="start-heading" className="max-w-xl text-balance font-urbanist text-[28px] font-bold leading-[1.05] tracking-[-0.03em] text-ink sm:text-[52px] lg:text-[60px]">
                 Start with one task. Build from there.
               </h2>
               <p className="mt-6 max-w-lg text-pretty font-urbanist text-[18px] leading-relaxed text-ink-dim sm:text-[20px]">
