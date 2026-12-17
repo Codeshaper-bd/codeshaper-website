@@ -191,35 +191,130 @@
   "slug": "acculance",
   "project": "Acculance",
   "headline": "Built a SaaS-ready POS, inventory, and accounting platform for growing businesses.",
-  "summary": "Acculance unifies point-of-sale, inventory, and accounting into one platform, built on Laravel and Vue for businesses that have outgrown spreadsheets and disconnected tools.",
+  "summary": "Acculance unifies point-of-sale, inventory, and accounting into one platform, built on Laravel and Vue for businesses that have outgrown spreadsheets and disconnected tools. It ships twice from one codebase: a self-hosted system for a single business, and a multitenant SaaS edition that hosts many businesses on subscription plans.",
   "industry": "Retail & Business Ops",
   "market": "Global",
   "platforms": "Web (Admin + POS)",
   "image": "/cms/a55840af591a-acculance-web.webp",
-  "accent": "#615fff",
+  "accent": "#6d5df6",
+  "liveUrl": "https://acculance.top",
+  "challenge": [
+   "Small retailers ran the counter, the stockroom and the books in separate tools — or on paper",
+   "Stock sold at the POS never reached inventory or accounts, so nobody trusted the numbers",
+   "Owners could not see sales, dues and expenses for the day without closing by hand",
+   "Software built for one shop could not be resold or hosted for many businesses",
+   "Growing teams shared logins instead of roles, approvals and reports"
+  ],
+  "risk": "A system a shop depends on all day: if stock or accounts drift from what was sold, the counter stops trusting it.",
+  "goals": {
+   "business": [
+    "Replace spreadsheets and disconnected tools with one system",
+    "Sell the platform on subscription, with a private database per tenant",
+    "Give owners a daily view across sales, stock and accounts"
+   ],
+   "user": [
+    "Sell at the counter in seconds, with barcode, tax and receipt handled",
+    "Always know what is in stock, what is owed and what came in today",
+    "Grow from one shop to many branches without changing tools"
+   ],
+   "engineering": [
+    "One Laravel + Vue codebase for self-hosted and SaaS editions",
+    "Roles, backups and reports built in, not bolted on",
+    "Multilingual and custom-domain ready for any market"
+   ]
+  },
   "deliverables": [
-   "Point-of-sale module",
-   "Inventory tracking module",
-   "Accounting module",
-   "SaaS-ready multi-tenant foundation"
+   "Point-of-sale with barcode scanning, discounts, taxes and receipts",
+   "Inventory across warehouses — transfers, adjustments, low-stock alerts",
+   "Purchases, quotations and sales invoicing",
+   "Accounting — accounts, payments, expenses, loans and assets",
+   "Payroll and employee management",
+   "Customer and supplier management",
+   "Multitenant SaaS — subscription plans, custom domains, multilingual",
+   "Role management, reports, database backup and style customizer"
   ],
   "approach": [
-   "Discovery and module scoping",
-   "UX/UI design for POS and back-office flows",
-   "Engineering build across all three modules",
-   "QA, release, and iteration"
+   "Mapped a retailer\\u2019s day — purchase, stock, sale, payment, book — into one module list",
+   "POS first: a fast counter screen with barcode scanning, discounts, taxes and printed or emailed receipts",
+   "Core modules: customers, suppliers, employees, expenses, purchases, quotations, sales, loans, assets, payroll and accounting",
+   "SaaS layer: multitenancy, subscription plans, custom domains and multilingual support",
+   "Operations built in: role management, reports and insights, database backup, style customizer",
+   "Two editions from one codebase: self-hosted for one business, hosted SaaS for many tenants"
   ],
   "cadence": "Weekly demos · shared board visibility · release checkpoints",
-  "services": [],
-  "tech": [],
-  "stats": [
+  "solutions": [
    {
-    "value": "3 Modules",
-    "label": "POS · Inventory · Accounting"
+    "problem": "POS, stock and books lived in disconnected tools",
+    "decision": "Built Acculance as one Laravel and Vue system: POS at the counter, inventory and purchases behind it, accounting underneath — a sale updates stock and books together",
+    "whyItWorked": "One dashboard instead of three tools that disagree"
    },
    {
-    "value": "Laravel / Vue",
-    "label": "Stack"
+    "problem": "Stock counts drifted from what was sold",
+    "decision": "Purchases automatically increase inventory, with per-warehouse stock, transfers, adjustments and low-stock alerts",
+    "whyItWorked": "The stock number is trusted because every sale and purchase moves it"
+   },
+   {
+    "problem": "Owners had no daily picture of the business",
+    "decision": "A 360° dashboard over sales, purchases, payments, expenses, loans, assets and payroll — quotations become invoices, invoices get paid, and reminders go out by email in one click",
+    "whyItWorked": "Daily numbers without closing the day by hand"
+   },
+   {
+    "problem": "One shop\\u2019s software could not serve many businesses",
+    "decision": "Made it SaaS-ready: multitenancy with an individual database per tenant, subscription plans, custom domains and multilingual UI — alongside the self-hosted edition for a single business",
+    "whyItWorked": "The same codebase sells as a product and hosts tenants as a service"
+   },
+   {
+    "problem": "Teams shared logins with no control",
+    "decision": "Role management, employee invites, on-demand database backup and a style customizer so each business runs its own setup",
+    "whyItWorked": "Staff get exactly the access their role needs"
+   }
+  ],
+  "results": {
+   "operational": [
+    "POS, inventory and accounting in one system — a sale updates stock and books together",
+    "400+ copies sold, in self-hosted and SaaS editions",
+    "SaaS tenants each get their own database, subscription plan and domain",
+    "Owners see daily sales, payment and stock numbers from one dashboard"
+   ],
+   "qualitative": [
+    "Built for small businesses first — digitalization without enterprise complexity",
+    "Multilingual, custom-domain ready, so tenants put their own brand on it"
+   ]
+  },
+  "gallery": [
+   {
+    "src": "/cms/a55840af591a-acculance-web.webp",
+    "caption": "Acculance dashboard — POS, inventory and accounting in one system"
+   },
+   {
+    "src": "/cms/f115ed29dda8-acculance-landing-web.webp",
+    "caption": "Acculance SaaS product site with multitenant subscriptions"
+   }
+  ],
+  "services": [
+   "SaaS Application Development",
+   "Custom Web Application Development"
+  ],
+  "tech": [
+   "Laravel",
+   "Vue.js"
+  ],
+  "stats": [
+   {
+    "value": "400+",
+    "label": "Copies sold"
+   },
+   {
+    "value": "11",
+    "label": "Core modules"
+   },
+   {
+    "value": "2",
+    "label": "Editions: self-hosted & SaaS"
+   },
+   {
+    "value": "Laravel + Vue",
+    "label": "SPA stack"
    }
   ]
  },
